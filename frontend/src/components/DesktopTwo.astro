@@ -1,0 +1,154 @@
+---
+// Figma "HC-27 Web Design" · Mid-fi · Desktop - 2 (node 704:1218).
+// In the Figma canvas this frame sits to the RIGHT of the bottom of Desktop-1,
+// so it is presented here as a horizontal-scroll ("pinned") section: once the
+// sea floor is reached, vertical scrolling pans this wide band left→right.
+const UNDERSEA = "/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png";
+const SUNLIGHT = "/figma/1daed09dd1323dccea6cbae57b77ae8dce46de01.png";
+const COIN = "/figma/b54c2090c1f6a3d0ccad142c3ff2c51587a6e1bb.png";
+const TREASURE = "/figma/3681852b9c8b8f6ab5a8b1527c41dbe20d1d41bd.png";
+const ROCK = "/figma/c692718dbc8e8b7911bd948971cb96f4c15ba52b.png";
+const SCROLL = "/figma/29b74a321813af8926ebb336d7d4569084dde7f2.svg";
+const SANDSHORE = "/figma/35b26bda0e5f77f7a2cacd3e6528a7c795c14a6a.png";
+
+// Wide horizontal band design size (px). Height maps to the viewport height.
+const TRACK_W = 2320;
+const TRACK_H = 900;
+
+const scrolls = [
+  { left: 160, top: 470 },
+  { left: 480, top: 300 },
+];
+---
+
+<section class="hpin" data-track-w={TRACK_W} data-track-h={TRACK_H}>
+  <div class="hpin-sticky">
+    <div
+      class="hpin-track bg-[#2f6fb0]"
+      style={`width:${TRACK_W}px; height:${TRACK_H}px;`}
+    >
+      <!-- Undersea background, tiled across the width -->
+      <div
+        class="absolute inset-0 bg-repeat-x"
+        style={`background-image:url(${UNDERSEA}); background-size:auto 100%;`}
+      >
+      </div>
+
+      <!-- Sunlight rays -->
+      {
+        [300, 1350].map((x) => (
+          <div
+            class="absolute flex h-[1300px] w-[1400px] items-center justify-center mix-blend-plus-lighter"
+            style={`left:${x}px; top:-260px;`}
+          >
+            <div class="rotate-[20.61deg]">
+              <div class="relative h-[980px] w-[1120px] overflow-hidden opacity-[0.34]">
+                <img
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class="absolute left-[-160.84%] top-[-8.79%] h-[215.5%] w-[269.53%] max-w-none"
+                  src={SUNLIGHT}
+                />
+              </div>
+            </div>
+          </div>
+        ))
+      }
+
+      <!-- Sea-floor sandshore along the bottom -->
+      <div
+        class="absolute bottom-[-120px] left-[-120px] h-[300px] bg-repeat-x"
+        style={`width:${TRACK_W + 240}px; background-image:url(${SANDSHORE}); background-size:auto 300px; background-position:0 -120px;`}
+      >
+      </div>
+
+      <!-- ===== FAQs zone (left) ===== -->
+      <p
+        class="absolute left-[90px] top-[80px] font-display text-[130px] text-white [text-shadow:0px_4px_24px_rgba(0,0,0,0.25)]"
+      >
+        FAQs
+      </p>
+
+      {
+        scrolls.map((s) => (
+          <div
+            class="absolute h-[560px] w-[230px]"
+            style={`left:${s.left}px; top:${s.top}px;`}
+          >
+            <img
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="absolute inset-0 block size-full max-w-none"
+              src={SCROLL}
+            />
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                class="absolute left-[24px] w-[186px] -rotate-8"
+                style={`top:${70 + i * 120}px;`}
+              >
+                <div class="flex h-[54px] items-center rounded-[6px] bg-[#239b15] px-[16px]">
+                  <span class="font-display text-[18px] text-white whitespace-nowrap">
+                    question?!
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))
+      }
+
+      <!-- Rock -->
+      <div class="absolute left-[820px] top-[770px] h-[137px] w-[131px]">
+        <div class="absolute inset-0 overflow-hidden">
+          <img
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="absolute left-[-457.26%] top-[-336.65%] h-[436.65%] w-[654.25%] max-w-none"
+            src={ROCK}
+          />
+        </div>
+      </div>
+
+      <!-- ===== Meet the Team zone (right) ===== -->
+      <p
+        class="absolute left-[1320px] top-[110px] w-[460px] font-display text-[80px] text-white [text-shadow:0px_4px_32px_rgba(0,0,0,0.25)]"
+      >
+        Meet the Team
+      </p>
+
+      <!-- Gold coins around the treasure -->
+      <img alt="" loading="lazy" decoding="async" class="absolute left-[1260px] top-[300px] size-[241px]" src={COIN} />
+      <img alt="" loading="lazy" decoding="async" class="absolute left-[1200px] top-[600px] size-[147px]" src={COIN} />
+      <img alt="" loading="lazy" decoding="async" class="absolute left-[1980px] top-[330px] size-[146px]" src={COIN} />
+      <img alt="" loading="lazy" decoding="async" class="absolute left-[1920px] top-[560px] size-[236px]" src={COIN} />
+
+      <!-- Treasure chest -->
+      <div
+        class="absolute left-[1340px] top-[330px] flex h-[620px] w-[780px] items-center justify-center"
+      >
+        <div class="-rotate-[6.46deg]">
+          <div class="relative h-[540px] w-[728px] overflow-hidden">
+            <img
+              alt="Treasure chest"
+              loading="lazy"
+              decoding="async"
+              class="absolute left-[-228.63%] top-[-76.41%] h-[349.36%] w-[370.61%] max-w-none"
+              src={TREASURE}
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Scroll hint -->
+      <div
+        class="absolute bottom-[40px] left-1/2 flex -translate-x-1/2 items-center gap-[10px] font-switzer text-[20px] text-white/80"
+      >
+        <span>scroll</span>
+        <span class="text-[26px]">→</span>
+      </div>
+    </div>
+  </div>
+</section>

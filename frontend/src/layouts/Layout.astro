@@ -1,23 +1,110 @@
+---
+import "../styles/global.css";
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = "Hack Canada 2027",
+	description = "Hack Canada — March 6-8, In Person. Canada's biggest beach-to-deep-sea hackathon adventure.",
+} = Astro.props;
+---
+
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<meta name="description" content={description} />
+		<title>{title}</title>
+		<!-- Fonts: Londrina Solid (display) + Inter (body) from Google Fonts, Switzer from Fontshare -->
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Londrina+Solid:wght@400&display=swap"
+			rel="stylesheet"
+		/>
+		<link
+			href="https://api.fontshare.com/v2/css?f[]=switzer@700&display=swap"
+			rel="stylesheet"
+		/>
 	</head>
 	<body>
 		<slot />
+		<script is:inline>
+			// Scale each fixed 1440px canvas down to fit the viewport and reserve
+			// the correct (scaled) height. A ResizeObserver keeps it correct even
+			// when the element gains its size after first paint (e.g. hidden pane).
+			function fitCanvas(vp) {
+				const canvas = vp.querySelector(".canvas");
+				if (!canvas) return;
+				const w = vp.clientWidth;
+				if (w <= 0) return; // don't collapse to scale 0 while hidden
+				const scale = w / 1440; // fill full viewport width (may scale up past 1)
+				canvas.style.setProperty("--canvas-scale", String(scale));
+				vp.style.height = canvas.offsetHeight * scale + "px";
+			}
+			const ro = new ResizeObserver((entries) => {
+				for (const e of entries) fitCanvas(e.target);
+			});
+			for (const vp of document.querySelectorAll(".canvas-viewport")) {
+				fitCanvas(vp);
+				ro.observe(vp);
+			}
+
+			// Horizontal-scroll ("pinned") sections: while pinned, vertical scroll
+			// pans the wide track left→right. Section height (the pin distance) is
+			// the horizontal travel, so scrolling that far pans the whole band.
+			const pins = [...document.querySelectorAll(".hpin")].map((section) => {
+				const sticky = section.querySelector(".hpin-sticky");
+				const track = section.querySelector(".hpin-track");
+				const trackW = Number(section.dataset.trackW) || 2800;
+				const trackH = Number(section.dataset.trackH) || 900;
+				return { section, sticky, track, trackW, trackH, scale: 1, travel: 0 };
+			});
+
+			function measurePins() {
+				const vh = window.innerHeight;
+				for (const p of pins) {
+					const vw = p.sticky.clientWidth;
+					if (vw <= 0 || vh <= 0) continue;
+					p.scale = vh / p.trackH;
+					p.travel = Math.max(0, p.trackW * p.scale - vw);
+					p.section.style.height = vh + p.travel + "px";
+				}
+				renderPins();
+			}
+
+			function renderPins() {
+				for (const p of pins) {
+					const top = p.section.getBoundingClientRect().top;
+					const scrolled = Math.min(Math.max(-top, 0), p.travel);
+					p.track.style.transform = `translateX(${-scrolled}px) scale(${p.scale})`;
+				}
+			}
+
+			if (pins.length) {
+				measurePins();
+				addEventListener("resize", measurePins);
+				const pinRo = new ResizeObserver(() => measurePins());
+				for (const p of pins) pinRo.observe(p.sticky);
+				// Drive the pan from a rAF loop reading scrollY — robust across
+				// browsers/environments where programmatic scroll skips events.
+				let lastY = -1;
+				(function tick() {
+					const y = window.scrollY;
+					if (y !== lastY) {
+						lastY = y;
+						renderPins();
+					}
+					requestAnimationFrame(tick);
+				})();
+			}
+		</script>
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

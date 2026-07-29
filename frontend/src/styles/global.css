@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Fonts loaded via <link> in Layout.astro (Google Fonts + Fontshare) */
+@theme {
+  --font-display: "Londrina Solid", "Inter", cursive;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-switzer: "Switzer", "Inter", system-ui, sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+/*
+ * Fixed 1440px-wide Figma canvas that scales down proportionally on
+ * narrower viewports (chosen behaviour: "scale the whole canvas").
+ * Each frame sets its own natural height via the --canvas-h variable so the
+ * scaled viewport reserves the correct vertical space.
+ */
+.canvas-viewport {
+  width: 100%;
+  overflow: hidden;
+  /* aspect-ratio is the no-JS fallback for reserved height; fit() below sets an
+     explicit pixel height once JS runs. --canvas-ar is "1440 / <naturalHeight>".
+     The canvas fills the full viewport width (scales up past 1440px too). */
+  aspect-ratio: var(--canvas-ar);
+}
+
+.canvas {
+  position: relative;
+  width: 1440px;
+  height: var(--canvas-h);
+  transform-origin: top left;
+  /* scale is applied by fit() in Layout.astro (can't divide two lengths in CSS). */
+  transform: scale(var(--canvas-scale, 1));
+}
+
+/*
+ * Horizontal-scroll ("pinned") section: the sticky viewport stays in place
+ * while the wide track pans left→right, driven by vertical scroll in the inline
+ * script in DesktopTwo.astro. Section height (the pin distance) is set by JS.
+ */
+.hpin {
+  position: relative;
+}
+
+.hpin-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.hpin-track {
+  position: relative;
+  transform-origin: top left;
+  will-change: transform;
+}
