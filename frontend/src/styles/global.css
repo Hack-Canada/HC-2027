@@ -88,3 +88,99 @@ body {
   transform-origin: center;
   filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.25));
 }
+
+/*
+ * Ambient "swim layer": colored sea creatures (Figma "Sea animals" +
+ * "Beavers swimming") that drift/bob through the Sponsors and Judges
+ * sections. Each layer is inserted in the DOM AFTER its section background
+ * but BEFORE the bubbles/text, so creatures pass behind the content while
+ * floating above the water. Two nested transforms compose without fighting:
+ * the outer element carries the long horizontal journey (or a slow vertical
+ * float), an inner wrapper adds a gentle bob / jelly-pulse / sway, and the
+ * <img> only holds the horizontal flip that faces the sprite into its travel.
+ */
+.swim-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.swim {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+}
+
+.swim-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.92;
+  filter: drop-shadow(0 8px 10px rgba(0, 20, 40, 0.28));
+}
+.swim-img.flip {
+  transform: scaleX(-1);
+}
+
+/* Motion drivers (outer element) */
+.swim--drift-r {
+  animation: swim-r var(--dur, 32s) linear var(--delay, 0s) infinite;
+}
+.swim--drift-l {
+  animation: swim-l var(--dur, 32s) linear var(--delay, 0s) infinite;
+}
+.swim--float {
+  animation: bob-v var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+}
+
+/* Secondary motion (inner wrapper) */
+.swim-bob {
+  animation: bob var(--bdur, 6s) ease-in-out var(--bdelay, 0s) infinite;
+}
+.swim-jelly {
+  transform-origin: center top;
+  animation: jelly var(--bdur, 5s) ease-in-out var(--bdelay, 0s) infinite;
+}
+.swim-sway {
+  transform-origin: center;
+  animation: sway var(--bdur, 5s) ease-in-out var(--bdelay, 0s) infinite;
+}
+
+@keyframes swim-r {
+  from { transform: translateX(-480px); }
+  to   { transform: translateX(1540px); }
+}
+@keyframes swim-l {
+  from { transform: translateX(1540px); }
+  to   { transform: translateX(-480px); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(var(--bob, 16px)); }
+}
+@keyframes bob-v {
+  0%, 100% { transform: translateY(calc(var(--bob, 22px) * -1)); }
+  50%      { transform: translateY(var(--bob, 22px)); }
+}
+@keyframes jelly {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50%      { transform: translateY(-22px) scale(1.05, 0.93); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(var(--swA, -7deg)); }
+  50%      { transform: rotate(var(--swB, 7deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swim,
+  .swim-bob,
+  .swim-jelly,
+  .swim-sway {
+    animation: none !important;
+  }
+  /* Park the horizontal swimmers at a sensible on-screen resting spot. */
+  .swim--drift-r,
+  .swim--drift-l {
+    transform: translateX(var(--rest, 620px));
+  }
+}
