@@ -93,6 +93,13 @@ const {
 				addEventListener("resize", measurePins);
 				const pinRo = new ResizeObserver(() => measurePins());
 				for (const p of pins) pinRo.observe(p.sticky);
+				// Drive the horizontal pan from a rAF loop (reads scroll position each
+				// frame) rather than a scroll listener: the in-app preview pane
+				// suppresses scroll events, which would otherwise freeze the pan.
+				(function pinLoop() {
+					renderPins();
+					requestAnimationFrame(pinLoop);
+				})();
 			}
 
 			// ----- Beaver mascot walking the footstep trail (sand section) -----

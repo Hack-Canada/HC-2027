@@ -62,6 +62,49 @@ body {
 }
 
 /*
+ * Desktop-2 (horizontal band) ambient motion: gently floating treasure coins
+ * and team profile-coins, twinkling sparkles, a bobbing chest, and swaying FAQ
+ * kelp. Purely decorative — disabled under prefers-reduced-motion.
+ */
+@keyframes coin-float {
+  0%, 100% { transform: translateY(calc(var(--fl, 12px) * -1)); }
+  50%      { transform: translateY(var(--fl, 12px)); }
+}
+@keyframes d2-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+  50%      { opacity: 1;    transform: scale(1) rotate(15deg); }
+}
+@keyframes chest-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--chestRot, 0deg)); }
+  50%      { transform: translateY(-9px) rotate(var(--chestRot, 0deg)); }
+}
+@keyframes kelp-sway {
+  0%, 100% { transform: rotate(var(--kA, -2.2deg)); }
+  50%      { transform: rotate(var(--kB, 2.2deg)); }
+}
+.d2-float {
+  animation: coin-float var(--fdur, 5s) ease-in-out var(--fdelay, 0s) infinite;
+}
+.d2-twinkle {
+  animation: d2-twinkle var(--tdur, 2.6s) ease-in-out var(--tdelay, 0s) infinite;
+}
+.d2-chest {
+  animation: chest-bob 6s ease-in-out infinite;
+}
+.d2-kelp {
+  transform-origin: bottom center;
+  animation: kelp-sway var(--kdur, 7s) ease-in-out var(--kdelay, 0s) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .d2-float,
+  .d2-twinkle,
+  .d2-chest,
+  .d2-kelp {
+    animation: none !important;
+  }
+}
+
+/*
  * Scroll-driven beaver mascot that walks the footstep trail through the sand
  * section. It lives inside the DesktopOne .canvas (canvas coordinates, so it
  * scales with the scene). Position + sprite + transform are set by the driver
