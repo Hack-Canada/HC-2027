@@ -7,16 +7,20 @@ import BeaverCompanion from "./BeaverCompanion.astro";
   <div class="canvas bg-white">
 
       <!-- ============ HERO SCENE (Website-Assets painterly art) ============ -->
-      <!-- Sky -->
-      <div class="absolute left-[-20px] top-0 w-[1480px] h-[640px] overflow-hidden pointer-events-none">
+      <!-- Backdrop: a sky→sea CSS gradient behind every hero image, so if a
+           large image tile fails to paint the gap blends in as sky/water. -->
+      <div class="absolute left-[-20px] top-0 w-[1480px] h-[1240px] pointer-events-none" style="background:linear-gradient(180deg,#8fb1e6 0px,#c4d3ec 210px,#efe9e2 548px,#c6d7ed 566px,#b7cfe8 660px,#aecae6 1240px);"></div>
+      <!-- Sky (bg gradient = fallback if the image tile fails to paint) -->
+      <div class="absolute left-[-20px] top-0 w-[1480px] h-[640px] overflow-hidden pointer-events-none" style="background:linear-gradient(180deg,#8fb1e6 0%,#c4d3ec 55%,#e6e6e2 100%);">
         <img alt="" loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 size-full object-cover" src="/figma/hero-sky.png" />
       </div>
       <!-- Clouds (slow drift) -->
       <img alt="" loading="lazy" decoding="async" class="hero-cloud absolute left-[110px] top-[74px] w-[262px] pointer-events-none" style="--drift:34px; --ddur:30s;" src="/figma/hero-cloud-beaver.png" />
       <img alt="" loading="lazy" decoding="async" class="hero-cloud absolute left-[965px] top-[84px] w-[420px] pointer-events-none" style="--drift:-28px; --ddur:36s;" src="/figma/hero-cloud-1.png" />
       <img alt="" loading="lazy" decoding="async" class="hero-cloud absolute left-[560px] top-[224px] w-[250px] pointer-events-none" style="--drift:24px; --ddur:26s;" src="/figma/hero-cloud-2.png" />
-      <!-- Ocean -->
-      <div class="absolute left-[-20px] top-[556px] w-[1480px] h-[548px] overflow-hidden pointer-events-none">
+      <!-- Ocean (extends past the fold so the beach can fade in over the water;
+           bg = fallback sea colour if the image tile fails to paint) -->
+      <div class="absolute left-[-20px] top-[556px] w-[1480px] h-[660px] overflow-hidden pointer-events-none" style="background:linear-gradient(180deg,#bcd2ec 0%,#aecae6 100%);">
         <img alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" src="/figma/hero-ocean.png" />
       </div>
       <!-- Lighthouse on the grass hill -->
@@ -70,7 +74,7 @@ import BeaverCompanion from "./BeaverCompanion.astro";
           </div>
         </div>
       </div>
-      <div class="absolute h-[3272px] left-0 top-[1082px] w-[1440px]">
+      <div class="absolute h-[3272px] left-0 top-[1082px] w-[1440px]" style="mask-image:linear-gradient(180deg,transparent 0px,#000 150px);-webkit-mask-image:linear-gradient(180deg,transparent 0px,#000 150px);">
         <img alt="" loading="lazy" decoding="async" class="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src="/figma/99f17a9906d2f308b250b4d72739f2b2c3206dcd.png" />
       </div>
       <div class="absolute flex items-center justify-center left-[141px] size-[199.324px] top-[2550px]">
