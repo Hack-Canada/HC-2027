@@ -6,68 +6,27 @@ import BeaverCompanion from "./BeaverCompanion.astro";
 <section class="canvas-viewport" style="--canvas-ar: 1440 / 16792; --canvas-h: 16792px;">
   <div class="canvas bg-white">
 
-      <div class="absolute h-[968px] left-[-21px] top-0 w-[1461px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src="/figma/d50478c99c0cf7e173034c1c2ed06cab53d58e94.png" />
+      <!-- ============ HERO SCENE (Website-Assets painterly art) ============ -->
+      <!-- Sky -->
+      <div class="absolute left-[-20px] top-0 w-[1480px] h-[640px] overflow-hidden pointer-events-none">
+        <img alt="" loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 size-full object-cover" src="/figma/hero-sky.png" />
       </div>
-      <div class="absolute flex h-[29px] items-center justify-center left-[1287px] top-[819px] w-[14px]">
-        <div class="-scale-y-100 flex-none rotate-180">
-          <div class="h-[29px] relative w-[14px]">
-            <div class="absolute inset-[-1.43%_-3.57%_-0.47%_-2.01%]">
-              <img alt="" loading="lazy" decoding="async" class="block max-w-none size-full" src="/figma/50660dedc661d372af335e4df2779be8fd5b447f.svg" />
-            </div>
-          </div>
-        </div>
+      <!-- Clouds (slow drift) -->
+      <img alt="" loading="lazy" decoding="async" class="hero-cloud absolute left-[110px] top-[74px] w-[262px] pointer-events-none" style="--drift:34px; --ddur:30s;" src="/figma/hero-cloud-beaver.png" />
+      <img alt="" loading="lazy" decoding="async" class="hero-cloud absolute left-[965px] top-[84px] w-[420px] pointer-events-none" style="--drift:-28px; --ddur:36s;" src="/figma/hero-cloud-1.png" />
+      <img alt="" loading="lazy" decoding="async" class="hero-cloud absolute left-[560px] top-[224px] w-[250px] pointer-events-none" style="--drift:24px; --ddur:26s;" src="/figma/hero-cloud-2.png" />
+      <!-- Ocean -->
+      <div class="absolute left-[-20px] top-[556px] w-[1480px] h-[548px] overflow-hidden pointer-events-none">
+        <img alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" src="/figma/hero-ocean.png" />
       </div>
-      <div class="absolute h-[29px] left-[1275px] top-[818px] w-[9px]">
-        <div class="absolute inset-[-1.19%_-5.55%_-0.31%_-4.03%]">
-          <img alt="" loading="lazy" decoding="async" class="block max-w-none size-full" src="/figma/fb9eac357ef02a3a2509ee2d79958bcffe4b2e4d.svg" />
-        </div>
-      </div>
-      <div class="absolute h-[29px] left-[1284px] top-[818px] w-[9px]">
-        <div class="absolute inset-[-1.19%_-5.55%_-0.31%_-4.03%]">
-          <img alt="" loading="lazy" decoding="async" class="block max-w-none size-full" src="/figma/fb9eac357ef02a3a2509ee2d79958bcffe4b2e4d.svg" />
-        </div>
-      </div>
-      <p class="[word-break:break-word] absolute font-sans font-bold font-bold h-[298px] leading-[normal] left-[781.81px] not-italic text-[32px] text-shadow-[0px_4px_28px_rgba(0,0,0,0.25)] text-white top-[6197px] w-[415px]">
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip. Lorem ipsum dolor sit amet, consectetur.
-      </p>
-      <p class="[word-break:break-word] absolute font-sans font-bold font-bold h-[45px] leading-[normal] left-[776px] not-italic text-[48px] text-shadow-[0px_4px_27px_rgba(0,0,0,0.25)] text-white top-[4957.87px] w-[416px]">
-        Project Name 1
-      </p>
-      <p class="[word-break:break-word] absolute font-sans font-bold font-bold h-[49px] leading-[normal] left-[780px] not-italic text-[48px] text-white top-[5941px] w-[476px]">
-        Project Name 2
-      </p>
-      <div class="absolute flex h-[29px] items-center justify-center left-[1296px] top-[819px] w-[14px]">
-        <div class="-scale-y-100 flex-none rotate-180">
-          <div class="h-[29px] relative w-[14px]">
-            <div class="absolute inset-[-1.43%_-3.57%_-0.47%_-2.01%]">
-              <img alt="" loading="lazy" decoding="async" class="block max-w-none size-full" src="/figma/50660dedc661d372af335e4df2779be8fd5b447f.svg" />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="absolute h-[29px] left-[1284px] top-[818px] w-[9px]">
-        <div class="absolute inset-[-1.19%_-5.55%_-0.31%_-4.03%]">
-          <img alt="" loading="lazy" decoding="async" class="block max-w-none size-full" src="/figma/fb9eac357ef02a3a2509ee2d79958bcffe4b2e4d.svg" />
-        </div>
-      </div>
-      <div class="absolute h-[29px] left-[1293px] top-[818px] w-[9px]">
-        <div class="absolute inset-[-1.19%_-5.55%_-0.31%_-4.03%]">
-          <img alt="" loading="lazy" decoding="async" class="block max-w-none size-full" src="/figma/fb9eac357ef02a3a2509ee2d79958bcffe4b2e4d.svg" />
-        </div>
-      </div>
-      <div class="absolute h-[81.184px] left-[252px] top-[211px] w-[167.108px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/6d1f7cb5082738a308c254f7b7c203f7aac4a942.svg" />
-      </div>
-      <div class="absolute h-[81.184px] left-[1023px] top-[325px] w-[167.108px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/6d1f7cb5082738a308c254f7b7c203f7aac4a942.svg" />
-      </div>
-      <div class="absolute h-[138.371px] left-[1142px] top-[343px] w-[96.5px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/32476f8a3a6af318db69bf858d5ad96cb7b269ae.svg" />
-      </div>
-      <div class="absolute h-[117.267px] left-[1133px] top-[503.23px] w-[116px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/d1c5ffdc9e6577ad67070bcbe61e833ddce278bc.svg" />
-      </div>
+      <!-- Lighthouse on the grass hill -->
+      <img alt="" loading="lazy" decoding="async" class="absolute left-[1045px] top-[132px] w-[398px] pointer-events-none drop-shadow-[0px_8px_20px_rgba(0,0,0,0.12)]" src="/figma/hero-lighthouse-hill.png" />
+      <!-- Beaver in the boat, waving the "Apply Now" flag (CTA) -->
+      <a href="#apply" aria-label="Apply Now" class="hero-bob absolute left-[545px] top-[512px] w-[450px] block group" style="--bdur:5.5s;">
+        <img alt="" loading="lazy" decoding="async" class="absolute left-0 top-[150px] w-[430px] drop-shadow-[0px_10px_16px_rgba(0,20,40,0.22)]" src="/figma/hero-boat.png" />
+        <img alt="Beaver mascot" loading="lazy" decoding="async" class="absolute left-[12px] top-0 w-[350px] transition-transform duration-300 group-hover:-translate-y-1" src="/figma/hero-beaver-flag.png" />
+        <span class="absolute left-[168px] top-[46px] -rotate-[7deg] font-display text-white text-[36px] whitespace-nowrap [text-shadow:0px_3px_7px_rgba(0,0,0,0.4)]">Apply Now</span>
+      </a>
       <div class="[word-break:break-word] absolute content-stretch flex flex-col font-display gap-[22px] items-start leading-[0.829] left-[148px] not-italic opacity-90 text-white top-[376px] w-[781px]">
         <p class="relative shrink-0 text-[160px] w-full">
           Hack Canada
@@ -75,67 +34,6 @@ import BeaverCompanion from "./BeaverCompanion.astro";
         <p class="relative shrink-0 text-[32px] w-full">
           March 6-8 | In Person
         </p>
-      </div>
-      <div class="absolute h-[463px] left-[370px] top-[417px] w-[775px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/b8f24925de087b1aaf0ea1c59587e788af10386c.svg" />
-      </div>
-      <div class="absolute h-[11.5px] left-[1074.5px] top-[482.5px] w-[217.5px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/a20d2fb3dbd234ddf40565cea39e68783c4e26ee.svg" />
-      </div>
-      <div class="absolute h-[51px] left-[1143.5px] top-[492px] w-[94px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/8f4b08857b04b127de9fe149ed3868cd1a47be84.svg" />
-      </div>
-      <div class="absolute h-[81.184px] left-[684.78px] top-[615.87px] w-[167.108px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/6d1f7cb5082738a308c254f7b7c203f7aac4a942.svg" />
-      </div>
-      <div class="absolute h-[275.5px] left-[1093.5px] top-[619.5px] w-[206px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/04e44f232259d7ce5862cae17d16bcc9fd582a8d.svg" />
-      </div>
-      <div class="absolute flex h-[195px] items-center justify-center left-[284px] top-[628px] w-[168px]">
-        <div class="-scale-y-100 flex-none rotate-180">
-          <div class="h-[195px] relative rounded-[4px] w-[168px]">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none rounded-[4px]">
-              <img alt="" loading="lazy" decoding="async" class="absolute h-[108.04%] left-[-105.53%] max-w-none top-[-8.04%] w-[205.66%]" src="/figma/8b0ccda5d94ff9323dfd4a3eb38c1e0ecb566bf1.png" />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="absolute flex h-[132.982px] items-center justify-center left-[313.93px] top-[655.76px] w-[209.632px]">
-        <div class="-rotate-3 flex-none">
-          <div class="h-[122.5px] relative w-[203.5px]">
-            <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/228cd8701fdc17f76dc8522a27dc8715b4423e04.svg" />
-          </div>
-        </div>
-      </div>
-      <div class="absolute flex h-[121.628px] items-center justify-center left-[368px] top-[641px] w-[390.289px]">
-        <div class="-rotate-3 flex-none">
-          <div class="h-[101.592px] relative w-[385.5px]">
-            <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/1456e3311f9522c53c5ea07ecb61e64d82c90e57.svg" />
-          </div>
-        </div>
-      </div>
-      <p class="[word-break:break-word] absolute font-display leading-[0.829] left-[504px] not-italic text-[50px] text-white top-[676px] whitespace-nowrap">
-        Apply Now
-      </p>
-      <div class="absolute h-[307px] left-[785px] top-[702px] w-[678px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/635c1d3f85d3e13a3331e5f680fceaac21c12f14.svg" />
-      </div>
-      <div class="absolute h-[215px] left-[-11px] top-[870px] w-[1451px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/a0d0a385dde8efda14475492360c474cafdefaf6.svg" />
-      </div>
-      <div class="absolute h-[29px] left-[1280px] top-[818px] w-[9px]">
-        <div class="absolute inset-[-1.19%_-5.55%_-0.31%_-4.03%]">
-          <img alt="" loading="lazy" decoding="async" class="block max-w-none size-full" src="/figma/fb9eac357ef02a3a2509ee2d79958bcffe4b2e4d.svg" />
-        </div>
-      </div>
-      <div class="absolute flex h-[29px] items-center justify-center left-[1284px] top-[818px] w-[9px]">
-        <div class="-scale-y-100 flex-none rotate-180">
-          <div class="h-[29px] relative w-[9px]">
-            <div class="absolute inset-[-1.19%_-5.55%_-0.31%_-4.03%]">
-              <img alt="" loading="lazy" decoding="async" class="block max-w-none size-full" src="/figma/bdf80beb59601bc9f3393ffeea073c003b0e3d55.svg" />
-            </div>
-          </div>
-        </div>
       </div>
       <div class="absolute bg-[rgba(255,255,255,0.25)] content-stretch flex h-[71px] items-center justify-between left-[169px] px-[24px] py-[12px] rounded-[30px] top-[51px] w-[1120px]">
         <div class="content-stretch flex gap-[25px] items-center relative shrink-0">
@@ -171,9 +69,6 @@ import BeaverCompanion from "./BeaverCompanion.astro";
             <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/6c454f11831123ebf789c02642f73e30c088482b.svg" />
           </div>
         </div>
-      </div>
-      <div class="absolute h-[108px] left-[226.5px] top-[787px] w-[304px]">
-        <img alt="" loading="lazy" decoding="async" class="absolute block inset-0 max-w-none size-full" src="/figma/f617f17212c5d9b03731047885277376e7bcd569.svg" />
       </div>
       <div class="absolute h-[3272px] left-0 top-[1082px] w-[1440px]">
         <img alt="" loading="lazy" decoding="async" class="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src="/figma/99f17a9906d2f308b250b4d72739f2b2c3206dcd.png" />

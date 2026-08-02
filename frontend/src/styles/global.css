@@ -62,6 +62,31 @@ body {
 }
 
 /*
+ * Hero scene ambient motion: clouds drift slowly across the sky, and the beaver
+ * + boat bob together on the water. Decorative — off under reduced motion.
+ */
+@keyframes hero-drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(var(--drift, 40px)); }
+}
+@keyframes hero-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50%      { transform: translateY(-12px) rotate(calc(var(--r, 0deg) + 1.2deg)); }
+}
+.hero-cloud {
+  animation: hero-drift var(--ddur, 28s) ease-in-out infinite alternate;
+}
+.hero-bob {
+  animation: hero-bob var(--bdur, 5.5s) ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-cloud,
+  .hero-bob {
+    animation: none !important;
+  }
+}
+
+/*
  * Desktop-2 (horizontal band) ambient motion: gently floating treasure coins
  * and team profile-coins, twinkling sparkles, a bobbing chest, and swaying FAQ
  * kelp. Purely decorative — disabled under prefers-reduced-motion.
