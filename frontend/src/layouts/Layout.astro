@@ -153,10 +153,7 @@ const {
 
 				let lastProg = -1;
 				let curSrc = S.idle;
-				let walkDist = 0;
 				let lastMoveAt = -9999;
-				let exprEndsAt = 0;
-				let nextExprAt = performance.now() + 3500;
 				const setSrc = (s) => {
 					if (s !== curSrc) {
 						curSrc = s;
@@ -200,28 +197,31 @@ const {
 					if (moving) lastMoveAt = now;
 					const walking = now - lastMoveAt < 160;
 
+					// The beaver's expression changes as it walks DOWN the trail: each
+					// stretch of the descent shows a different face (neutral → wink →
+					// excited → neutral → content on arrival).
+					const expr = reduceMotion
+						? S.idle
+						: prog < 0.2
+							? S.walk
+							: prog < 0.4
+								? S.rand1 // wink
+								: prog < 0.6
+									? S.rand2 // excited
+									: prog < 0.82
+										? S.walk
+										: S.idle; // content, arriving
+					setSrc(expr);
+
 					if (reduceMotion) {
-						setSrc(S.idle);
 						beaver.style.transform = `rotate(${rot}deg)`;
 					} else if (walking) {
-						walkDist += Math.abs(prog) * 1000;
 						const step = Math.floor(now / 180) % 2;
-						setSrc(S.walk);
 						const bob = step ? -8 : 0;
 						const flip = step ? -1 : 1;
 						beaver.style.transform = `rotate(${rot}deg) translateY(${bob}px) scaleX(${flip})`;
-						nextExprAt = now + 2500;
 					} else {
 						const bob = Math.sin(now / 450) * 3;
-						if (now < exprEndsAt) {
-							/* keep expression */
-						} else if (now >= nextExprAt) {
-							setSrc(Math.random() < 0.5 ? S.rand1 : S.rand2);
-							exprEndsAt = now + 700;
-							nextExprAt = now + 3000 + Math.random() * 3500;
-						} else {
-							setSrc(S.idle);
-						}
 						beaver.style.transform = `rotate(${rot}deg) translateY(${bob}px)`;
 					}
 					requestAnimationFrame(beaverFrame);
