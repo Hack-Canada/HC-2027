@@ -1,0 +1,187 @@
+---
+//background stuff
+import sandBackground from '../../assets/about/sand-background.png';
+import watergif from "../../assets/about/woosh-wave.gif"
+import footprints from '../../assets/about/footsteps-detailed.png';
+
+//beavers
+import beaver from '../../assets/about/chip-walk-id1.png';
+import beaver2 from "../../assets/about/chip-walk-id2.png";
+import beaver3 from "../../assets/about/chip-walk-lwalk.png";
+import beaver4 from "../../assets/about/chip-walk-r1.png";
+import beaver5 from "../../assets/about/chip-walk-r2.png";
+
+//photos
+import hackerPicture1 from "../../assets/about/Group 1.png"
+import hackerPicture2 from "../../assets/about/Group 2.png"
+import hackerPicture3 from "../../assets/about/Group 3.png"
+
+
+
+const trail = [
+	{ left: '38%', top: '3%', width: '8%', rotate: '-12deg' },
+	{ left: '43%', top: '6%', width: '8%', rotate: '-4deg' },
+	{ left: '47%', top: '9%', width: '8%', rotate: '8deg' },
+	{ left: '45%', top: '12%', width: '8%', rotate: '18deg' },
+];
+const trailTwo = [
+	{ left: '21.5%', top: '37.5%', width: '7%', rotate: '42deg' },
+	{ left: '15.8%', top: '40.2%', width: '7%', rotate: '30deg' },
+	{ left: '11.2%', top: '43.2%', width: '7%', rotate: '12deg' },
+	{ left: '11.4%', top: '46.2%', width: '7%', rotate: '16deg' },
+];
+const trailThree = [
+	{ left: '44%', top: '89.5%', width: '8%', rotate: '15deg' },
+	{ left: '43%', top: '92%', width: '8%', rotate: '30deg' },
+	{ left: '38%', top: '94.5%', width: '8%', rotate: '48deg' },
+];
+---
+
+<section class="relative w-full">
+    <!--background -->
+	<img
+		src={sandBackground.src}
+		alt="sand background"
+		class="h-auto w-full"
+	/>
+    <!-- water -->
+    <img 
+        src={watergif.src}
+        alt="water moving"
+        class="h-[90%] w-auto z-10 absolute right-0 bottom-0"
+    />
+    <!-- footprint trail 1-->
+	<div class="pointer-events-none absolute inset-0 z-10">
+		{
+			trail.map((step) => (
+				<img
+					src={footprints.src}
+					alt="foot steps"
+					aria-hidden="true"
+					class="absolute h-auto"
+					style={`
+						left: ${step.left};
+						top: ${step.top};
+						width: ${step.width};
+						transform:
+							translate(-50%, -50%)
+							rotate(${step.rotate});
+					`}
+				/>
+			))
+		}
+
+		<!-- beaver 1 -->
+		<img
+			src={beaver4.src}
+			alt="HackCanada beaver"
+			class="absolute"
+			style="
+				left: 37%;
+				top: 15%;
+				width: 12%;
+				transform: translate(-50%, -50%) rotate(25deg);
+			"
+		/>
+    </div>
+	<!-- paragraph 1 -->
+	<article
+		class="absolute top-[19%] left-[7.75%] z-10 w-[46%] londrina-solid-regular text-[#B18C56]"
+	>
+		<h2 class="text-[clamp(2rem,4.5vw,5.5rem)] leading-none font-normal">
+			About Hack Canada
+		</h2>
+
+		<div
+			class="mt-[5vw] space-y-[2.5vw] text-[clamp(0.85rem,1.65vw,2rem)] leading-[1.45]"
+		>
+			<p>
+				Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+				incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+				exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+			</p>
+
+			<p>
+				Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+				incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+				exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+			</p>
+		</div>
+	</article>
+	<!-- trail 2 -->
+	<div class="pointer-events-none absolute inset-0 z-10">
+		{trailTwo.map( (step) => {
+			return (<img 
+				src={footprints.src}
+				alt="foot steps"
+				class="absolute h-auto"
+				style={`
+						left: ${step.left};
+						top: ${step.top};
+						width: ${step.width};
+						transform:
+							translate(-50%, -50%)
+							rotate(${step.rotate});
+					`}
+			/>)
+		})}
+		<!-- beaver 2 -->
+		<img
+			src={beaver.src}
+			alt="HackCanada beaver"
+			class="absolute"
+			style="
+				left: 17%;
+				top: 50.5%;
+				width: 11%;
+				transform: translate(-50%, -50%) rotate(-25deg);
+			"
+		/>
+		<!-- hacker images -->
+		<img 
+			src={hackerPicture2.src}
+			alt="picture of hackers"
+			class="absolute top-[39.5%] left-[26%]"
+		/>
+		<img 
+			src={hackerPicture1.src}
+			alt="picture of hackers"
+			class="absolute top-[52.5%] left-[3%]"
+		/>
+		<img 
+			src={hackerPicture3.src}
+			alt="picture of hackers"
+			class="absolute top-[67%] left-[10%]"
+		/>
+	</div>
+	<div class="pointer-events-none absolute inset-0">
+		{trailThree.map( (step) => {
+			return (
+				<img
+					src={footprints.src}
+					alt="footprints"
+					class="absolute "
+					style={`
+					left: ${step.left};
+					top: ${step.top};
+					width: ${step.width};
+					transform:
+						translate(-50%, -50%)
+						rotate(${step.rotate});
+				`}
+				/>
+			)
+		})}
+		<img 
+			src={beaver5.src}
+			alt="beaver"
+			class="absolute "
+			style="
+			left: 27%;
+			top: 96%;
+			width: 12%;
+			transform: translate(-50%, -50%) rotate(30deg);
+			"
+			/>
+	</div>
+</section>
