@@ -1,0 +1,65 @@
+---
+import sandBackground from '../../assets/about/sand-background.png';
+import watergif from "../../assets/about/woosh-wave.gif"
+import footprints from '../../assets/about/footsteps-detailed.png';
+import beaver from '../../assets/about/chip-walk-id1.png';
+
+const trail = [
+	{ left: '45%', top: '11%', width: '8%', rotate: '-12deg' },
+	{ left: '51%', top: '15%', width: '8%', rotate: '-4deg' },
+	{ left: '55%', top: '19%', width: '8%', rotate: '8deg' },
+	{ left: '53%', top: '23%', width: '8%', rotate: '18deg' },
+];
+---
+
+<section class="relative w-full">
+    <!--background -->
+	<img
+		src={sandBackground.src}
+		alt="sand background"
+		class="h-auto w-full"
+	/>
+    <!-- water -->
+    <img 
+        src={watergif.src}
+        alt="water moving"
+        class="h-full w-auto z-10 absolute right-0 inset-y-0"
+    />
+    	<!-- footprint trail 1-->
+	<div class="pointer-events-none absolute inset-0 z-20">
+		{
+			trail.map((step) => (
+				<img
+					src={footprints.src}
+					alt=""
+					aria-hidden="true"
+					class="absolute h-auto"
+					style={`
+						left: ${step.left};
+						top: ${step.top};
+						width: ${step.width};
+						transform:
+							translate(-50%, -50%)
+							rotate(${step.rotate});
+					`}
+				/>
+			))
+		}
+
+		<!-- beaver 1 -->
+		<img
+			src={beaver.src}
+			alt="HackCanada beaver"
+			class="absolute h-auto w-[17%]"
+			style="
+				left: 42%;
+				top: 27%;
+				transform: translate(-50%, -50%) rotate(25deg);
+			"
+		/>
+    </div>
+
+	<div class="absolute inset-0 z-10">
+		
+	</div>
+</section>
