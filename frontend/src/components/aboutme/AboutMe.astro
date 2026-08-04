@@ -17,7 +17,6 @@ import hackerPicture2 from "../../assets/about/Group 2.png"
 import hackerPicture3 from "../../assets/about/Group 3.png"
 
 
-
 const trail = [
 	{ left: '38%', top: '3%', width: '8%', rotate: '-12deg' },
 	{ left: '43%', top: '6%', width: '8%', rotate: '-4deg' },
@@ -72,17 +71,24 @@ const trailThree = [
 		}
 
 		<!-- beaver 1 -->
-		<img
-			src={beaver4.src}
-			alt="HackCanada beaver"
-			class="absolute"
+		<div
+			class="pointer-events-none absolute"
 			style="
 				left: 37%;
 				top: 15%;
 				width: 12%;
 				transform: translate(-50%, -50%) rotate(25deg);
 			"
-		/>
+		>
+			<!-- draggable part -->
+			<img
+				data-gsap-drag
+				draggable="false"
+				src={beaver4.src}
+				alt="HackCanada beaver"
+				class="pointer-events-auto cursor-grab touch-none select-none"
+			/>
+		</div>
     </div>
 	<!-- paragraph 1 -->
 	<article
@@ -126,32 +132,46 @@ const trailThree = [
 			/>)
 		})}
 		<!-- beaver 2 -->
-		<img
-			src={beaver.src}
-			alt="HackCanada beaver"
-			class="absolute"
+		<div
+			class="pointer-events-none absolute"
 			style="
 				left: 17%;
 				top: 50.5%;
 				width: 11%;
 				transform: translate(-50%, -50%) rotate(-25deg);
 			"
-		/>
+		>
+			<!-- draggable part -->
+			<img
+				data-gsap-drag
+				draggable="false"
+				src={beaver.src}
+				alt="HackCanada beaver"
+				class="pointer-events-auto cursor-grab touch-none select-none"
+			/>
+		</div>
 		<!-- hacker images -->
+		 
 		<img 
+			data-gsap-drag
+			draggable="false"
 			src={hackerPicture2.src}
 			alt="picture of hackers"
-			class="absolute top-[39.5%] left-[26%]"
+			class="absolute top-[39.5%] left-[26%] pointer-events-auto cursor-grab touch-none select-none"
 		/>
 		<img 
+			data-gsap-drag
+			draggable="false"
 			src={hackerPicture1.src}
 			alt="picture of hackers"
-			class="absolute top-[52.5%] left-[3%]"
+			class="absolute top-[52.5%] left-[3%] pointer-events-auto cursor-grab touch-none select-none"
 		/>
 		<img 
+			data-gsap-drag
+			draggable="false"
 			src={hackerPicture3.src}
 			alt="picture of hackers"
-			class="absolute top-[67%] left-[10%]"
+			class="absolute top-[67%] left-[10%] pointer-events-auto cursor-grab touch-none select-none"
 		/>
 	</div>
 	<div class="pointer-events-none absolute inset-0">
@@ -172,16 +192,29 @@ const trailThree = [
 				/>
 			)
 		})}
-		<img 
-			src={beaver5.src}
-			alt="beaver"
-			class="absolute "
+		<div
+			class="pointer-events-none absolute"
 			style="
 			left: 27%;
 			top: 96%;
 			width: 12%;
 			transform: translate(-50%, -50%) rotate(30deg);
 			"
+		>
+			<!-- draggable part -->
+			<img
+				data-gsap-drag
+				draggable="false"
+				src={beaver5.src}
+				alt="HackCanada beaver"
+				class="pointer-events-auto cursor-grab touch-none select-none"
 			/>
+		</div>
 	</div>
 </section>
+
+<script>
+import {initializeSnapBackDragging} from "../../scripts/snapBackDrag"
+
+initializeSnapBackDragging();
+</script>
