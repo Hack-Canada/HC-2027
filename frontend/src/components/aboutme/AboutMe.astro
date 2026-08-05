@@ -36,7 +36,11 @@ const trailThree = [
 ];
 ---
 
-<section class="relative w-full">
+<section
+	data-about-section
+	data-beaver-sequence
+	class="relative w-full"
+>
     <!--background -->
 	<img
 		src={sandBackground.src}
@@ -82,11 +86,12 @@ const trailThree = [
 		>
 			<!-- draggable part -->
 			<img
+				data-scroll-frame
 				data-gsap-drag
 				draggable="false"
 				src={beaver4.src}
 				alt="HackCanada beaver"
-				class="pointer-events-auto cursor-grab touch-none select-none"
+				class="pointer-events-auto cursor-grab touch-none select-none "
 			/>
 		</div>
     </div>
@@ -143,6 +148,7 @@ const trailThree = [
 		>
 			<!-- draggable part -->
 			<img
+				data-scroll-frame
 				data-gsap-drag
 				draggable="false"
 				src={beaver.src}
@@ -174,7 +180,7 @@ const trailThree = [
 			class="absolute top-[67%] left-[10%] pointer-events-auto cursor-grab touch-none select-none"
 		/>
 	</div>
-	<div class="pointer-events-none absolute inset-0">
+	<div class="pointer-events-none absolute inset-0 z-20">
 		{trailThree.map( (step) => {
 			return (
 				<img
@@ -193,7 +199,7 @@ const trailThree = [
 			)
 		})}
 		<div
-			class="pointer-events-none absolute"
+			class="pointer-events-none absolute z-20"
 			style="
 			left: 27%;
 			top: 96%;
@@ -203,18 +209,33 @@ const trailThree = [
 		>
 			<!-- draggable part -->
 			<img
+				data-scroll-frame
 				data-gsap-drag
 				draggable="false"
 				src={beaver5.src}
 				alt="HackCanada beaver"
-				class="pointer-events-auto cursor-grab touch-none select-none"
+				class="pointer-events-auto cursor-grab touch-none select-none "
 			/>
 		</div>
 	</div>
+
 </section>
 
 <script>
-import {initializeSnapBackDragging} from "../../scripts/snapBackDrag"
+	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
+	import { initializeViewportFrameSequence } from '../../scripts/scrollFrameSequence';
 
-initializeSnapBackDragging();
+	initializeSnapBackDragging();
+
+	const sequence =
+		document.querySelector<HTMLElement>('[data-beaver-sequence]');
+
+	if (sequence) {
+		initializeViewportFrameSequence({
+			sequence,
+			frameSelector: '[data-scroll-frame]',
+			fadeDuration: 0.2,
+			transitionDelay: 0.15,
+		});
+	}
 </script>
