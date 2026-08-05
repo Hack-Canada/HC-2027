@@ -21,6 +21,7 @@ type ViewportFrameSequenceOptions = {
   reentryFrame?: HTMLElement | null;
   fadeDuration?: number;
   transitionDelay?: number;
+  keepLastVisibleOnScrollDown?: boolean;
 };
 
 export function initializeScrollFrameSequence({
@@ -114,6 +115,7 @@ export function initializeViewportFrameSequence({
   reentryFrame = null,
   fadeDuration = 0.45,
   transitionDelay = 0.2,
+  keepLastVisibleOnScrollDown = false,
 }: ViewportFrameSequenceOptions) {
   const frames = gsap.utils.toArray<HTMLElement>(frameSelector, sequence);
 
@@ -175,6 +177,9 @@ export function initializeViewportFrameSequence({
       onLeave() {
         if (isLastFrame && reentryFrame) {
           swapFrames(frame, reentryFrame);
+        } else if (isLastFrame && keepLastVisibleOnScrollDown) {
+          gsap.killTweensOf(frame);
+          gsap.set(frame, { autoAlpha: 1 });
         } else {
           fadeTo(frame, false);
         }
@@ -183,6 +188,9 @@ export function initializeViewportFrameSequence({
       onEnterBack() {
         if (isLastFrame && reentryFrame) {
           swapFrames(reentryFrame, frame);
+        } else if (isLastFrame && keepLastVisibleOnScrollDown) {
+          gsap.killTweensOf(frame);
+          gsap.set(frame, { autoAlpha: 1 });
         } else {
           fadeTo(frame, true);
         }
@@ -197,6 +205,16 @@ export function initializeViewportFrameSequence({
       },
 
       onRefresh(self) {
+        if (
+          isLastFrame &&
+          keepLastVisibleOnScrollDown &&
+          !reentryFrame &&
+          self.progress >= 1
+        ) {
+          gsap.set(frame, { autoAlpha: 1 });
+          return;
+        }
+
         if (!isLastFrame || !reentryFrame) {
           gsap.set(frame, { autoAlpha: self.isActive ? 1 : 0 });
           return;
