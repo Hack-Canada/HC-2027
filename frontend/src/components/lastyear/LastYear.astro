@@ -1,19 +1,144 @@
 ---
-import sandBackground2 from "../../assets/about/sandbackground2.png"
----
+import sandBackground2 from '../../assets/about/sandbackground2.png';
+import blueFish from '../../assets/about/bluefish 1.png';
+import crab from '../../assets/about/crab 1.png';
+import purpleFish from '../../assets/about/purpfish 1.png';
+import starFish from '../../assets/about/starfish 1.png';
+import turtle from '../../assets/about/turtlenobow 1.png';
 
+const stickers = [
+	{
+		image: purpleFish,
+		value: '10K+',
+		label: 'in prizes',
+		left: '23%',
+		top: '10%',
+		width: '40%',
+		rotate: '2deg',
+		textLeft: '70%',
+		textTop: '66%',
+        textRotate: '-15deg'
+	},
+	{
+		image: blueFish,
+		value: '85+',
+		label: 'projects',
+		left: '78%',
+		top: '10%',
+		width: '32%',
+		rotate: '4deg',
+		textLeft: '73%',
+		textTop: '66%',
+        textRotate: '5deg'
+	},
+	{
+		image: starFish,
+		value: '20+',
+		label: 'sponsors',
+		left: '50%',
+		top: '14%',
+		width: '38%',
+		rotate: '0deg',
+		textLeft: '53%',
+		textTop: '51%',
+        
+	},
+	{
+		image: crab,
+		value: '36',
+		label: 'hours hacking',
+		left: '24%',
+		top: '21%',
+		width: '42%',
+		rotate: '-4deg',
+		textLeft: '68%',
+		textTop: '63%',
+        textRotate: '-15deg'
+	},
+	{
+		image: turtle,
+		value: '800+',
+		label: 'hackers',
+		left: '78%',
+		top: '21%',
+		width: '38%',
+		rotate: '3deg',
+		textLeft: '69%',
+		textTop: '55%',
+        textRotate: '5deg'
+	},
+];
+---
 
 <section
 	data-last-year-section
 	class="relative w-full"
 >
-    <img 
-        src={sandBackground2.src}
-        class="block h-auto w-full"
-        alt="sand background"
-    />
-    <article class="absolute top-[8%] w-full flex justify-center londrina-solid-black text-[#87562B]">
-        <p class="text-[clamp(4rem,4.5vw,10.5rem)]">Last year we had...</p>
-    </article>
+	<img
+		src={sandBackground2.src}
+		class="block h-auto w-full"
+		alt=""
+		aria-hidden="true"
+	/>
 
+	<h2
+		class="londrina-solid-black absolute top-[0.7%] left-1/2 z-10 w-full -translate-x-1/2 text-center text-[clamp(3rem,7vw,9.5rem)] leading-none text-[#87562B] drop-shadow-[0_8px_4px_rgba(86,45,20,0.25)]"
+	>
+		Last year we had...
+	</h2>
+
+	<div class="pointer-events-none absolute inset-0 z-10">
+		{
+			stickers.map((sticker) => (
+				<div
+					class="absolute"
+					style={`
+						left: ${sticker.left};
+						top: ${sticker.top};
+						width: ${sticker.width};
+						transform: translate(-50%, -50%) rotate(${sticker.rotate});
+					`}
+				>
+					<div
+						data-gsap-drag
+						class="pointer-events-auto relative cursor-grab touch-none select-none"
+					>
+						<img
+							src={sticker.image.src}
+							alt=""
+							aria-hidden="true"
+							draggable="false"
+							class="block h-auto w-full"
+						/>
+
+						<p
+							class="londrina-solid-black absolute -translate-x-1/2 -translate-y-1/2 text-center leading-[0.82] text-white drop-shadow-[0_4px_2px_rgba(0,0,0,0.25)]"
+							style={`left: ${sticker.textLeft}; top: ${sticker.textTop}; transform: translate(-50%, -50%) rotate(${sticker.textRotate});`}
+						>
+							<span class="block whitespace-nowrap text-[clamp(1.5rem,5.5vw,7rem)]">
+								{sticker.value}
+							</span>
+							<span class="mt-[0.18em] block whitespace-nowrap text-[clamp(0.7rem,2.5vw,3.4rem)]">
+								{sticker.label}
+							</span>
+						</p>
+					</div>
+				</div>
+			))
+		}
+	</div>
+    <div>
+        
+    </div>
 </section>
+
+<script>
+	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
+
+	const lastYearSection =
+		document.querySelector<HTMLElement>('[data-last-year-section]');
+
+	if (lastYearSection) {
+		initializeSnapBackDragging(lastYearSection);
+	}
+</script>
