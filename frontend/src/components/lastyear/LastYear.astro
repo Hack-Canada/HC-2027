@@ -1,13 +1,290 @@
 ---
-import sandBackground2 from "../../assets/about/sandbackground2.png"
+import sandBackground2 from '../../assets/about/sandbackground2.png';
+import blueFish from '../../assets/about/bluefish 1.png';
+import crab from '../../assets/about/crab 1.png';
+import purpleFish from '../../assets/about/purpfish 1.png';
+import starFish from '../../assets/about/starfish 1.png';
+import turtle from '../../assets/about/turtlenobow 1.png';
+
+//docks
+import beaver from "../../assets/about/Group 4.png"
+import beaver2 from "../../assets/about/chip-walk-id2.png"
+import originalDock from "../../assets/about/orginal dock.png"
+import endingDock from "../../assets/about/ending dock.png"
+import walkTrail from "../../assets/about/footsteps-simple.png"
+import detailedWalkTrail from "../../assets/about/footsteps-detailed.png"
+import bridge from "../../assets/about/bridge.png"
+
+//hacker project 1
+import hackerProject1Card from "../../assets/about/Group 7.svg"
+import hackerProject1Img1 from "../../assets/about/image 101.png"
+import hackerProject1Img2 from "../../assets/about/image 102.png"
+
+//hacker project 2
+import hackerProject2Card from "../../assets/about/Group 8.svg"
+import hackerProject2Img1 from "../../assets/about/image 103.png"
+import hackerProject2Img2 from "../../assets/about/image 104.png"
+
+const stickers = [
+	{
+		image: purpleFish,
+		value: '10K+',
+		label: 'in prizes',
+		left: '23%',
+		top: '10%',
+		width: '40%',
+		rotate: '2deg',
+		textLeft: '70%',
+		textTop: '66%',
+        textRotate: '-15deg'
+	},
+	{
+		image: blueFish,
+		value: '85+',
+		label: 'projects',
+		left: '78%',
+		top: '10%',
+		width: '32%',
+		rotate: '4deg',
+		textLeft: '73%',
+		textTop: '66%',
+        textRotate: '5deg'
+	},
+	{
+		image: starFish,
+		value: '20+',
+		label: 'sponsors',
+		left: '50%',
+		top: '14%',
+		width: '38%',
+		rotate: '0deg',
+		textLeft: '53%',
+		textTop: '51%',
+        
+	},
+	{
+		image: crab,
+		value: '36',
+		label: 'hours hacking',
+		left: '24%',
+		top: '21%',
+		width: '42%',
+		rotate: '-4deg',
+		textLeft: '68%',
+		textTop: '63%',
+        textRotate: '-15deg'
+	},
+	{
+		image: turtle,
+		value: '800+',
+		label: 'hackers',
+		left: '78%',
+		top: '21%',
+		width: '38%',
+		rotate: '3deg',
+		textLeft: '69%',
+		textTop: '55%',
+        textRotate: '5deg'
+	},
+];
+
+const trailOne = [
+    	{ left: '29%', top: '39%', width: '8%', rotate: '25deg' },
+	{ left: '28%', top: '43%', width: '8%', rotate: '-5deg' },
+	{ left: '31.5%', top: '46.5%', width: '8%', rotate: '-18deg' },
+]
+const trailTwo = [
+    	{ left: '82.5%', top: '64.5%', width: '8%', rotate: '24deg' },
+	{ left: '80%', top: '67%', width: '8%', rotate: '10deg' },
+	{ left: '74%', top: '73%', width: '8%', rotate: '60deg' },
+]
+
+const hackerProjects = {
+	hackerOne: {
+		infoCard: {left: "68%", top: "52%", rotate: '0deg', image:hackerProject1Card},
+		pictureOne: {left: "35%", top: "54%", rotate: '0deg', image:hackerProject1Img1},
+		pictureTwo: {left: "55%", top: "62%", rotate: '0deg', image:hackerProject1Img2}
+	},
+	hackerTwo: {
+		infoCard: {left: "36%", top: "86%", rotate: '0deg', image:hackerProject2Card},
+		pictureOne: {left: "69%", top: "86%", rotate: '0deg', image:hackerProject2Img1},
+		pictureTwo: {left: "53%", top: "96%", rotate: '0deg', image:hackerProject2Img2}
+	}
+}
 ---
 
+<section
+	data-last-year-section
+	class="relative w-full"
+>
+	<img
+		src={sandBackground2.src}
+		class="block h-full w-full"
+		alt=""
+		aria-hidden="true"
+	/>
 
-<section class="h-full relative">
+	<h2
+		class="londrina-solid-black absolute top-[0.7%] left-1/2 z-10 w-full -translate-x-1/2 text-center text-[clamp(3rem,7vw,9.5rem)] leading-none text-[#87562B] drop-shadow-[0_8px_4px_rgba(86,45,20,0.25)]"
+	>
+		Last year we had...
+	</h2>
+
+	<div class="pointer-events-none absolute inset-0 z-10">
+		{
+			stickers.map((sticker) => (
+				<div
+					class="absolute"
+					style={`
+						left: ${sticker.left};
+						top: ${sticker.top};
+						width: ${sticker.width};
+						transform: translate(-50%, -50%) rotate(${sticker.rotate});
+					`}
+				>
+					<div
+						data-gsap-drag
+						class="pointer-events-auto relative cursor-grab touch-none select-none"
+					>
+						<img
+							src={sticker.image.src}
+							alt=""
+							aria-hidden="true"
+							draggable="false"
+							class="block h-auto w-full"
+						/>
+
+						<p
+							class="londrina-solid-black absolute -translate-x-1/2 -translate-y-1/2 text-center leading-[0.82] text-white drop-shadow-[0_4px_2px_rgba(0,0,0,0.25)]"
+							style={`left: ${sticker.textLeft}; top: ${sticker.textTop}; transform: translate(-50%, -50%) rotate(${sticker.textRotate});`}
+						>
+							<span class="block whitespace-nowrap text-[clamp(1.5rem,5.5vw,7rem)]">
+								{sticker.value}
+							</span>
+							<span class="mt-[0.18em] block whitespace-nowrap text-[clamp(0.7rem,2.5vw,3.4rem)]">
+								{sticker.label}
+							</span>
+						</p>
+					</div>
+				</div>
+			))
+		}
+	</div>
+    <div
+        class="pointer-events-none absolute top-[25%] left-1/2 z-10 -translate-x-1/2"
+    >
+        <div
+            data-gsap-drag
+            class="pointer-events-auto cursor-grab touch-none select-none"
+        >
+            <img
+                src={beaver.src}
+                alt="HackCanada beaver"
+                draggable="false"
+                class="block h-auto w-full"
+            />
+        </div>
+    </div>
     <img 
-        src={sandBackground2.src}
-        class="absolute inset-0"
-        alt="sand background"
+        src={originalDock.src}
+        class="absolute top-[30%] left-1/2 -translate-x-1/2 z-10"
     />
+    <img 
+        src={endingDock.src}
+        class="absolute top-[80%] ml-5 left-1/2 -translate-x-1/2 z-5"
+    />
+    <div class="absolute inset-0 z-20">
+        {trailOne.map((step) => {
+            return (
+                <img 
+                src={walkTrail.src}
+                class="absolute"
+                style = {`
+                    top: ${step.top};
+                    left: ${step.left};
+                    width: ${step.width};
+                    transform:
+                    translate(-50%, -50%)
+                    rotate(${step.rotate});
+
+                    `}
+                />
+            )
+        })}
+        {Object.values(hackerProjects).map( (project) => {
+			return (
+				<div data-gsap-drag class="absolute inset-0">
+					<img 
+					src={project.infoCard.image.src}
+					class="absolute z-20"
+					style={`
+						left: ${project.infoCard.left};
+						top: ${project.infoCard.top};
+						transform: translate(-50%, -50%) rotate(${project.infoCard.rotate})
+						`}
+					/>
+					<img 
+					src={project.pictureOne.image.src}
+					class="absolute z-20"
+					style={`
+						left: ${project.pictureOne.left};
+						top: ${project.pictureOne.top};
+						transform: translate(-50%, -50%) rotate(${project.pictureOne.rotate})
+						`}
+					/>
+					<img 
+					src={project.pictureTwo.image.src}
+					class="absolute z-20"
+					style={`
+						left: ${project.pictureTwo.left};
+						top: ${project.pictureTwo.top};
+						transform: translate(-50%, -50%) rotate(${project.pictureTwo.rotate})
+						`}
+					/>
+					
+				</div>
+			)
+		})}
+    </div>
+	{trailTwo.map((step) => {
+		return (
+			<img 
+			src={detailedWalkTrail.src}
+			class="absolute z-20"
+			style={`
+				top: ${step.top};
+				left: ${step.left};
+				width: ${step.width};
+				transform: translate(-50%, -50%) rotate(${step.rotate})
+				`}
+			/>
+		)
+	})}
+	<img 
+	src={beaver2.src}
+	class="absolute z-20"
+	style="
+				left: 65%;
+				top: 74%;
+				width: 12%;
+				transform: translate(-50%, -50%) rotate(4nd0deg);
+			"
+	/>
+	<img
+	src={bridge.src}
+	class="absolute top-[100%] left-1/2 -translate-x-1/2 z-20"
+	/>
+
 
 </section>
+
+<script>
+	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
+
+	const lastYearSection =
+		document.querySelector<HTMLElement>('[data-last-year-section]');
+
+	if (lastYearSection) {
+		initializeSnapBackDragging(lastYearSection);
+	}
+</script>
