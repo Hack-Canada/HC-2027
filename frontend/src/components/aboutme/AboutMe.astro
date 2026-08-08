@@ -18,40 +18,41 @@ import hackerPicture3 from "../../assets/about/Group 3.png"
 
 
 const trail = [
-	{ left: '38%', top: '3%', width: '8%', rotate: '-12deg' },
-	{ left: '43%', top: '6%', width: '8%', rotate: '-4deg' },
-	{ left: '47%', top: '9%', width: '8%', rotate: '8deg' },
-	{ left: '45%', top: '12%', width: '8%', rotate: '18deg' },
+	{ left: '38%', top: '3%', width: '8%', mobileWidth: '14%', rotate: '-12deg' },
+	{ left: '43%', top: '6%', width: '8%', mobileWidth: '14%', rotate: '-4deg' },
+	{ left: '47%', top: '9%', width: '8%', mobileWidth: '14%', rotate: '8deg' },
+	{ left: '45%', top: '12%', width: '8%', mobileWidth: '14%', rotate: '18deg' },
 ];
 const trailTwo = [
-	{ left: '21.5%', top: '37.5%', width: '7%', rotate: '42deg' },
-	{ left: '15.8%', top: '40.2%', width: '7%', rotate: '30deg' },
-	{ left: '11.2%', top: '43.2%', width: '7%', rotate: '12deg' },
-	{ left: '11.4%', top: '46.2%', width: '7%', rotate: '16deg' },
+	{ left: '24%', top: '45%', desktopLeft: '21.5%', desktopTop: '37.5%', width: '13%', desktopWidth: '7%', rotate: '42deg' },
+	{ left: '18%', top: '48%', desktopLeft: '15.8%', desktopTop: '40.2%', width: '13%', desktopWidth: '7%', rotate: '30deg' },
+	{ left: '13%', top: '51%', desktopLeft: '11.2%', desktopTop: '43.2%', width: '13%', desktopWidth: '7%', rotate: '12deg' },
+	{ left: '14%', top: '54%', desktopLeft: '11.4%', desktopTop: '46.2%', width: '13%', desktopWidth: '7%', rotate: '16deg' },
 ];
 const trailThree = [
-	{ left: '44%', top: '89.5%', width: '8%', rotate: '15deg' },
-	{ left: '43%', top: '92%', width: '8%', rotate: '30deg' },
-	{ left: '38%', top: '94.5%', width: '8%', rotate: '48deg' },
+	{ left: '44%', top: '90%', desktopTop: '89.5%', width: '14%', desktopWidth: '8%', rotate: '15deg' },
+	{ left: '43%', top: '93%', desktopTop: '92%', width: '14%', desktopWidth: '8%', rotate: '30deg' },
+	{ left: '38%', top: '96%', desktopTop: '94.5%', width: '14%', desktopWidth: '8%', rotate: '48deg' },
 ];
 ---
 
 <section
+	id="about"
 	data-about-section
 	data-beaver-sequence
-	class="relative w-full"
+	class="relative h-[clamp(70rem,300vw,98rem)] w-full overflow-x-clip min-[480px]:h-auto"
 >
     <!--background -->
 	<img
 		src={sandBackground.src}
 		alt="sand background"
-		class="h-auto w-full"
+		class="absolute inset-0 h-full w-full object-cover object-top min-[480px]:static min-[480px]:h-auto min-[480px]:object-fill"
 	/>
     <!-- water -->
     <img 
         src={watergif.src}
         alt="water moving"
-        class="h-[90%] w-auto z-10 absolute right-0 bottom-0"
+		class="absolute right-0 bottom-0 z-10 h-full w-auto min-[480px]:h-[90%]"
     />
     <!-- footprint trail 1-->
 	<div class="pointer-events-none absolute inset-0 z-10">
@@ -61,11 +62,12 @@ const trailThree = [
 					src={footprints.src}
 					alt="foot steps"
 					aria-hidden="true"
-					class="absolute h-auto"
+					class="absolute h-auto left-[var(--step-left)] top-[var(--step-top)] w-[var(--mobile-width)] min-[480px]:w-[var(--desktop-width)]"
 					style={`
-						left: ${step.left};
-						top: ${step.top};
-						width: ${step.width};
+						--step-left: ${step.left};
+						--step-top: ${step.top};
+						--mobile-width: ${step.mobileWidth};
+						--desktop-width: ${step.width};
 						transform:
 							translate(-50%, -50%)
 							rotate(${step.rotate});
@@ -76,13 +78,8 @@ const trailThree = [
 
 		<!-- beaver 1 -->
 		<div
-			class="pointer-events-none absolute"
-			style="
-				left: 37%;
-				top: 15%;
-				width: 12%;
-				transform: translate(-50%, -50%) rotate(25deg);
-			"
+			data-drag-layer
+			class="pointer-events-none absolute top-[13%] left-[34%] w-[24%] -translate-x-1/2 -translate-y-1/2 rotate-[25deg] min-[480px]:top-[15%] min-[480px]:left-[37%] min-[480px]:w-[12%]"
 		>
 			<!-- draggable part -->
 			<img
@@ -97,14 +94,14 @@ const trailThree = [
     </div>
 	<!-- paragraph 1 -->
 	<article
-		class="absolute top-[19%] left-[7.75%] z-10 w-[46%] londrina-solid-regular text-[#B18C56]"
+		class="londrina-solid-regular absolute top-[17%] left-[7%] z-10 w-[58%] text-[#B18C56] min-[480px]:top-[19%] min-[480px]:left-[7.75%] min-[480px]:w-[46%]"
 	>
-		<h2 class="text-[clamp(2rem,4.5vw,5.5rem)] leading-none font-normal">
+		<h2 class="text-[clamp(2rem,9vw,4.5rem)] leading-none font-normal min-[480px]:text-[clamp(2rem,4.5vw,5.5rem)]">
 			About Hack Canada
 		</h2>
 
 		<div
-			class="mt-[5vw] space-y-[2.5vw] text-[clamp(0.85rem,1.65vw,2rem)] leading-[1.45]"
+			class="mt-6 space-y-4 text-[clamp(0.55rem,2.4vw,0.95rem)] leading-[1.35] min-[480px]:mt-[5vw] min-[480px]:space-y-[2.5vw] min-[480px]:text-[1.65vw] min-[480px]:leading-[1.45] md:text-[clamp(0.85rem,1.65vw,2rem)]"
 		>
 			<p>
 				Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
@@ -125,11 +122,14 @@ const trailThree = [
 			return (<img 
 				src={footprints.src}
 				alt="foot steps"
-				class="absolute h-auto"
+				class="absolute h-auto left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[480px]:left-[var(--desktop-left)] min-[480px]:top-[var(--desktop-top)] min-[480px]:w-[var(--desktop-width)]"
 				style={`
-						left: ${step.left};
-						top: ${step.top};
-						width: ${step.width};
+						--mobile-left: ${step.left};
+						--mobile-top: ${step.top};
+						--mobile-width: ${step.width};
+						--desktop-left: ${step.desktopLeft};
+						--desktop-top: ${step.desktopTop};
+						--desktop-width: ${step.desktopWidth};
 						transform:
 							translate(-50%, -50%)
 							rotate(${step.rotate});
@@ -138,13 +138,8 @@ const trailThree = [
 		})}
 		<!-- beaver 2 -->
 		<div
-			class="pointer-events-none absolute"
-			style="
-				left: 17%;
-				top: 50.5%;
-				width: 11%;
-				transform: translate(-50%, -50%) rotate(-25deg);
-			"
+			data-drag-layer
+			class="pointer-events-none absolute top-[57%] left-[16%] w-[24%] -translate-x-1/2 -translate-y-1/2 -rotate-[25deg] min-[480px]:top-[50.5%] min-[480px]:left-[17%] min-[480px]:w-[11%]"
 		>
 			<!-- draggable part -->
 			<img
@@ -160,24 +155,27 @@ const trailThree = [
 		 
 		<img 
 			data-gsap-drag
+			data-drag-layer
 			draggable="false"
 			src={hackerPicture2.src}
 			alt="picture of hackers"
-			class="absolute top-[39.5%] left-[26%] pointer-events-auto cursor-grab touch-none select-none"
+			class="pointer-events-auto absolute top-[50%] left-[25%] w-[60%] cursor-default touch-pan-y select-none min-[480px]:top-[44%] min-[480px]:left-[26%] min-[480px]:w-[44%] md:top-[39.5%] md:cursor-grab md:touch-none"
 		/>
 		<img 
 			data-gsap-drag
+			data-drag-layer
 			draggable="false"
 			src={hackerPicture1.src}
 			alt="picture of hackers"
-			class="absolute top-[52.5%] left-[3%] pointer-events-auto cursor-grab touch-none select-none"
+			class="pointer-events-auto absolute top-[67%] -left-[4%] w-[64%] cursor-default touch-pan-y select-none min-[480px]:top-[58%] min-[480px]:left-[3%] min-[480px]:w-[48%] md:top-[52.5%] md:cursor-grab md:touch-none"
 		/>
 		<img 
 			data-gsap-drag
+			data-drag-layer
 			draggable="false"
 			src={hackerPicture3.src}
 			alt="picture of hackers"
-			class="absolute top-[67%] left-[10%] pointer-events-auto cursor-grab touch-none select-none"
+			class="pointer-events-auto absolute top-[83%] left-[14%] w-[68%] cursor-default touch-pan-y select-none min-[480px]:top-[72%] min-[480px]:left-[10%] min-[480px]:w-[52%] md:top-[67%] md:cursor-grab md:touch-none"
 		/>
 	</div>
 	<div class="pointer-events-none absolute inset-0 z-20">
@@ -186,11 +184,13 @@ const trailThree = [
 				<img
 					src={footprints.src}
 					alt="footprints"
-					class="absolute "
+					class="absolute left-[var(--step-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[480px]:top-[var(--desktop-top)] min-[480px]:w-[var(--desktop-width)]"
 					style={`
-					left: ${step.left};
-					top: ${step.top};
-					width: ${step.width};
+					--step-left: ${step.left};
+					--mobile-top: ${step.top};
+					--mobile-width: ${step.width};
+					--desktop-top: ${step.desktopTop};
+					--desktop-width: ${step.desktopWidth};
 					transform:
 						translate(-50%, -50%)
 						rotate(${step.rotate});
@@ -199,13 +199,8 @@ const trailThree = [
 			)
 		})}
 		<div
-			class="pointer-events-none absolute z-20"
-			style="
-			left: 27%;
-			top: 96%;
-			width: 12%;
-			transform: translate(-50%, -50%) rotate(30deg);
-			"
+			data-drag-layer
+			class="pointer-events-none absolute top-[98%] left-[28%] z-20 w-[24%] -translate-x-1/2 -translate-y-1/2 rotate-[30deg] min-[480px]:top-[96%] min-[480px]:left-[27%] min-[480px]:w-[12%]"
 		>
 			<!-- draggable part -->
 			<img
@@ -225,12 +220,12 @@ const trailThree = [
 	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
 	import { initializeViewportFrameSequence } from '../../scripts/scrollFrameSequence';
 
-	initializeSnapBackDragging();
-
 	const sequence =
 		document.querySelector<HTMLElement>('[data-beaver-sequence]');
 
 	if (sequence) {
+		initializeSnapBackDragging(sequence);
+
 		initializeViewportFrameSequence({
 			sequence,
 			frameSelector: '[data-scroll-frame]',

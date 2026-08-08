@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  min-width: 20rem;
+}
+
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  [data-gsap-drag] {
+    cursor: default !important;
+    touch-action: pan-y !important;
+  }
+}
+
 .londrina-solid-thin {
   font-family: "Londrina Solid", sans-serif;
   font-weight: 100;
