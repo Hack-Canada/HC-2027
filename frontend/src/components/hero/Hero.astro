@@ -49,45 +49,48 @@ import ripples from '../../assets/hero/ripples.png';
 		<img src={lightbeam.src} alt="" aria-hidden="true" class="h-full w-full object-contain object-bottom" />
 	</div>
 
+	{/* Headline. */}
+	<div class="pointer-events-none absolute top-[18%] left-[6%] z-20 text-white min-[480px]:top-[28%] min-[480px]:left-[5.35%]">
+		<h1 class="londrina-solid-regular whitespace-nowrap text-[17vw] leading-[0.84] min-[480px]:text-[11.1vw]">Hack Canada</h1>
+		<p class="londrina-solid-regular whitespace-nowrap text-[clamp(1rem,4.5vw,1.5rem)] font-bold min-[480px]:mt-[1.5vw] min-[480px]:text-[2.22vw]">March 6–8 | In Person</p>
+	</div>
+
 	{/* Lighthouse island. The inner crop values mirror the exported Figma layers. */}
-	<div class="pointer-events-none absolute right-[-8%] bottom-[16%] z-10 h-[58%] w-[58%] overflow-hidden min-[480px]:top-[20.1%] min-[480px]:right-[3.1%] min-[480px]:h-[75.5%] min-[480px]:w-[32.4%]">
+	<div class="pointer-events-none absolute right-[-8%] bottom-[16%] z-10 h-[58%] w-[58%] overflow-hidden min-[480px]:top-[10%] min-[480px]:right-[3.1%] min-[480px]:h-[75.5%] min-[480px]:w-[32.4%]">
 		<img src={lighthouse.src} alt="Lighthouse on the coast" class="absolute top-0 left-[22.45%] h-[74.12%] w-[102.45%] max-w-none" />
 	</div>
-	<div class="pointer-events-none absolute right-[-38%] bottom-[2%] z-[11] h-[45%] w-[104%] overflow-hidden min-[480px]:top-[38%] min-[480px]:right-[-0.6%] min-[480px]:h-[52.1%] min-[480px]:w-[41.1%]">
+	<div class="pointer-events-none absolute right-[-38%] bottom-[2%] z-[11] h-[45%] w-[104%] overflow-hidden min-[480px]:top-[39%] min-[480px]:right-[-0.6%] min-[480px]:h-[52.1%] min-[480px]:w-[41.1%]">
 		<img src={grass.src} alt="" class="absolute top-[-109.21%] left-[-112.81%] h-[204.5%] w-[212.81%] max-w-none" />
 		<img src={flowers.src} alt="" class="absolute top-[-109.19%] left-[-113.57%] h-[204.44%] w-[212.74%] max-w-none" />
 		<img src={fence.src} alt="" class="absolute top-[-109.21%] left-[-110.79%] h-[204.5%] w-[212.81%] max-w-none" />
 	</div>
 
-	{/* Beaver riding the boat — combined into one bounding box so neither gets clipped by the frame. */}
-	<div class="pointer-events-none absolute -bottom-[2%] -left-[2%] z-20 h-[57%] w-[82%] min-[480px]:top-[40.9%] min-[480px]:bottom-auto min-[480px]:left-[6.5%] min-[480px]:h-[44.2%] min-[480px]:w-[45.7%]">
-		{/* boat hull + ripples */}
-		<div class="absolute top-0 left-[7.3%] h-[54.4%] w-[92.7%] overflow-hidden min-[480px]:top-[43%] min-[480px]:left-0 min-[480px]:h-[57%] min-[480px]:w-[93.9%]">
-			<img src={ripples.src} alt="" class="absolute top-[-321.53%] left-[0.16%] h-[474.4%] w-[213.13%] max-w-none" />
-			<img src={boatBack.src} alt="" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
-		</div>
+	{/* Boat hull + ripples, floating beneath the beaver. */}
+	<div class="pointer-events-none absolute bottom-[8%] left-[4%] z-20 h-[31%] w-[76%] overflow-hidden min-[480px]:top-[52%] min-[480px]:bottom-[8.9%] min-[480px]:left-[6.5%] min-[480px]:h-[25.2%] min-[480px]:w-[42.9%]">
+		<img src={ripples.src} alt="" class="absolute top-[-321.53%] left-[0.16%] h-[474.4%] w-[213.13%] max-w-none" />
+		<img src={boatBack.src} alt="" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
+	</div>
 
-		{/* beaver standing in the boat */}
-		<div class="absolute top-0 left-0 h-[66.7%] w-[87.8%] overflow-hidden min-[480px]:top-0 min-[480px]:left-[28.7%] min-[480px]:h-[74%] min-[480px]:w-[71.3%]">
-			<img src={beaverStance.src} alt="Hack Canada beaver holding a flag" class="absolute top-[-41.29%] left-0 h-[141.36%] w-[139.82%] max-w-none" />
-			<img src={beaverPole.src} alt="" class="absolute top-[-41.98%] -left-[0.07%] h-[141.98%] w-[139.97%] max-w-none" />
-			<img src={beaverFlag.src} alt="" class="absolute top-[-41.55%] -left-[0.59%] h-[142.23%] w-[140.21%] max-w-none -rotate-[3.66deg]" />
-		</div>
+	{/* Beaver and flag, kept as separate artwork layers for crisp scaling. */}
+	<div class="pointer-events-none absolute bottom-[17%] left-[-2%] z-20 h-[38%] w-[72%] overflow-hidden min-[480px]:top-[38%] min-[480px]:bottom-auto min-[480px]:left-[19.6%] min-[480px]:h-[32.7%] min-[480px]:w-[32.6%]">
+		<img src={beaverStance.src} alt="Hack Canada beaver holding a flag" class="absolute top-[-41.29%] left-0 h-[141.36%] w-[139.82%] max-w-none" />
+		<img src={beaverPole.src} alt="" class="absolute top-[-41.98%] -left-[0.07%] h-[141.98%] w-[139.97%] max-w-none" />
+		<img src={beaverFlag.src} alt="" class="absolute top-[-41.55%] -left-[0.59%] h-[142.23%] w-[140.21%] max-w-none -rotate-[3.66deg]" />
+	</div>
 
-		{/* boat bow, drawn on top so the beaver reads as inside the boat */}
-		<div class="absolute top-0 left-[7.3%] h-[54.4%] w-[92.7%] overflow-hidden min-[480px]:top-[43%] min-[480px]:left-0 min-[480px]:h-[57%] min-[480px]:w-[93.9%]">
-			<img src={boatFront.src} alt="Wooden boat floating on the water" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
-		</div>
+	{/* Boat bow, drawn above the beaver so it reads as standing inside the boat. */}
+	<div class="pointer-events-none absolute bottom-[8%] left-[4%] z-30 h-[31%] w-[76%] overflow-hidden min-[480px]:top-[52%] min-[480px]:bottom-[8.9%] min-[480px]:left-[6.5%] min-[480px]:h-[25.2%] min-[480px]:w-[42.9%]">
+		<img src={boatFront.src} alt="Wooden boat floating on the water" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
 	</div>
 </section>
 
 <style>
 	@keyframes drift-right {
 		from {
-			transform: translateX(-35vw);
+			transform: translateX(-80vw);
 		}
 		to {
-			transform: translateX(135vw);
+			transform: translateX(180vw);
 		}
 	}
 
@@ -96,11 +99,12 @@ import ripples from '../../assets/hero/ripples.png';
 	}
 
 	.cloud-drift-slow {
-		animation-duration: 70s;
+		animation-duration: 90s;
+		animation-delay: -30s;
 	}
 
 	.cloud-drift-fast {
-		animation-duration: 52s;
-		animation-delay: -20s;
+		animation-duration: 65s;
+		animation-delay: -21.6s;
 	}
 </style>
