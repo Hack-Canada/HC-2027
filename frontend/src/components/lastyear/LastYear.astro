@@ -121,21 +121,21 @@ const stickers = [
 ];
 
 const trailOne = [
-	{ left: '29%', top: '15%', width: '8.5%', rotate: '17deg' },
-	{ left: '28%', top: '22%', width: '8.5%', rotate: '-7deg' },
-	{ left: '33%', top: '28%', width: '8.5%', rotate: '-24deg' },
+	{ left: '24%', top: '15%', width: '7%', rotate: '17deg' },
+	{ left: '23%', top: '22%', width: '7%', rotate: '-7deg' },
+	{ left: '28%', top: '28%', width: '7%', rotate: '-24deg' },
 ];
 
 const trailTwo = [
-	{ left: '82.5%', top: '60%', width: '8%', rotate: '25deg' },
-	{ left: '80%', top: '66%', width: '8%', rotate: '30deg' },
-	{ left: '74%', top: '75%', width: '8%', rotate: '55deg' },
+	{ left: '82.5%', top: '60%', width: '6.5%', rotate: '25deg' },
+	{ left: '80%', top: '66%', width: '6.5%', rotate: '30deg' },
+	{ left: '74%', top: '75%', width: '6.5%', rotate: '55deg' },
 ];
 
 const bridgeTrail = [
-	{ left: '28.13%', top: '2.51%', width: '8.1%', rotate: '3.3deg' },
-	{ left: '29.19%', top: '7.86%', width: '8.1%', rotate: '-23.82deg' },
-	{ left: '34.87%', top: '15.15%', width: '8.1%', rotate: '-31.93deg' },
+	{ left: '28.13%', mobileLeft: '36.5%', top: '2.51%', width: '8.1%', mobileWidth: '5.3%', rotate: '3.3deg' },
+	{ left: '29.19%', mobileLeft: '37.1%', top: '7.86%', width: '8.1%', mobileWidth: '5.3%', rotate: '-23.82deg' },
+	{ left: '34.87%', mobileLeft: '40.9%', top: '15.15%', width: '8.1%', mobileWidth: '5.3%', rotate: '-31.93deg' },
 ];
 
 const hackerProjectOne = [
@@ -224,22 +224,22 @@ const hackerProjectTwo = [
 >
 	<!-- Sand -->
 	<div
-		class="relative bg-[#f8dfc7] bg-cover bg-center min-[480px]:aspect-[1440/3580] min-[480px]:bg-[length:100%_100%]"
+		class="relative bg-[#f8dfc7] bg-cover bg-center min-[400px]:aspect-[1440/3580] min-[400px]:bg-[length:100%_100%]"
 		style={`background-image: url(${sandBackground.src});`}
 	>
-		<div class="relative z-10 px-4 pt-10 pb-14 min-[480px]:contents">
+		<div class="relative z-10 px-4 pt-10 pb-14 min-[400px]:contents">
 			<h2
-				class="londrina-solid-black whitespace-nowrap text-center text-[clamp(2rem,10vw,5rem)] leading-none text-[#87562B] drop-shadow-[0_4px_3px_rgba(86,45,20,0.25)] min-[480px]:absolute min-[480px]:top-[3.63%] min-[480px]:left-1/2 min-[480px]:w-[49.6%] min-[480px]:-translate-x-1/2 min-[480px]:text-[6.94vw] min-[480px]:drop-shadow-[0_0.28vw_0.44vw_rgba(86,45,20,0.25)]"
+				class="londrina-solid-black whitespace-nowrap text-center text-[clamp(2rem,10vw,5rem)] leading-none text-[#87562B] drop-shadow-[0_4px_3px_rgba(86,45,20,0.25)] min-[400px]:absolute min-[400px]:top-[3.63%] min-[400px]:left-1/2 min-[400px]:w-[49.6%] min-[400px]:-translate-x-1/2 min-[400px]:text-[6.94vw] min-[400px]:drop-shadow-[0_0.28vw_0.44vw_rgba(86,45,20,0.25)]"
 			>
 				Last year we had...
 			</h2>
 
-			<div class="relative -mx-4 mt-8 aspect-[2/3] w-[calc(100%+2rem)] max-w-[40rem] sm:mx-auto sm:w-full min-[480px]:contents">
+			<div class="relative -mx-4 mt-8 aspect-[2/3] w-[calc(100%+2rem)] max-w-[40rem] sm:mx-auto sm:w-full min-[400px]:contents">
 				{
 					stickers.map((sticker, index) => (
 						<div
 							data-drag-layer
-							class="absolute z-20 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[480px]:left-[var(--sticker-left)] min-[480px]:top-[var(--sticker-top)] min-[480px]:w-[var(--sticker-width)]"
+							class="absolute z-20 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--sticker-left)] min-[400px]:top-[var(--sticker-top)] min-[400px]:w-[var(--sticker-width)]"
 							style={`--mobile-left: ${sticker.mobileLeft}; --mobile-top: ${sticker.mobileTop}; --mobile-width: ${sticker.mobileWidth}; --sticker-left: ${sticker.left}; --sticker-top: ${sticker.top}; --sticker-width: ${sticker.width};`}
 						>
 							<div
@@ -259,14 +259,14 @@ const hackerProjectTwo = [
 								/>
 
 								<p
-									class="londrina-solid-black pointer-events-none absolute whitespace-nowrap text-center text-[15.3cqw] leading-none text-white drop-shadow-[0_4px_2px_rgba(0,0,0,0.25)] min-[480px]:text-[5.55vw]"
+									class="londrina-solid-black pointer-events-none absolute whitespace-nowrap text-center text-[15.3cqw] leading-none text-white drop-shadow-[0_4px_2px_rgba(0,0,0,0.25)] min-[400px]:text-[5.55vw]"
 									style={`left: ${sticker.valueLeft}; top: ${sticker.valueTop}; transform: translate(-50%, -50%) rotate(${sticker.valueRotate});`}
 								>
 									{sticker.value}
 								</p>
 
 								<p
-									class="londrina-solid-black pointer-events-none absolute whitespace-nowrap text-center text-[7cqw] leading-none text-white drop-shadow-[0_4px_2px_rgba(0,0,0,0.25)] min-[480px]:text-[2.5vw]"
+									class="londrina-solid-black pointer-events-none absolute whitespace-nowrap text-center text-[7cqw] leading-none text-white drop-shadow-[0_4px_2px_rgba(0,0,0,0.25)] min-[400px]:text-[2.5vw]"
 									style={`left: ${sticker.labelLeft}; top: ${sticker.labelTop}; transform: translate(-50%, -50%) rotate(${sticker.labelRotate});`}
 								>
 									{sticker.label}
@@ -279,23 +279,23 @@ const hackerProjectTwo = [
 		</div>
 
 		<!-- Long Dock. -->
-		<div class="relative left-1/2 aspect-[1341/1787] w-[145%] -translate-x-1/2 min-[480px]:static min-[480px]:contents">
+		<div class="relative left-1/2 -mt-20 aspect-[1341/1787] w-[115%] -translate-x-1/2 min-[400px]:static min-[400px]:mt-0 min-[400px]:contents">
 			<img
 				src={originalDock.src}
 				alt=""
 				aria-hidden="true"
-				class="pointer-events-none absolute inset-0 z-10 h-full w-full min-[480px]:inset-auto min-[480px]:top-[28.16%] min-[480px]:left-[0.28%] min-[480px]:h-auto min-[480px]:w-[93.13%]"
+				class="pointer-events-none absolute inset-0 z-10 h-full w-full min-[400px]:inset-auto min-[400px]:top-[28.16%] min-[400px]:left-[0.28%] min-[400px]:h-auto min-[400px]:w-[93.13%]"
 			/>
 
 			<h3
-				class="londrina-solid-regular pointer-events-none absolute top-[13%] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap text-[clamp(2rem,11vw,4rem)] text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.25)] min-[480px]:top-[33.41%] min-[480px]:text-[6.94vw]"
+				class="londrina-solid-regular pointer-events-none absolute top-[13%] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap text-[clamp(2rem,11vw,4rem)] text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.25)] min-[400px]:top-[33.41%] min-[400px]:text-[6.94vw]"
 			>
 				Get inspired
 			</h3>
 
 			<div
 				data-drag-layer
-				class="pointer-events-none absolute top-[-1%] left-1/2 z-30 w-[18%] -translate-x-1/2 min-[480px]:top-[23.83%] min-[480px]:left-[39.65%] min-[480px]:w-[19.97%] min-[480px]:translate-x-0"
+				class="pointer-events-none absolute top-[-5%] left-1/2 z-30 w-[28%] -translate-x-1/2 min-[400px]:top-[23.83%] min-[400px]:left-[39.65%] min-[400px]:w-[19.97%] min-[400px]:translate-x-0"
 			>
 				<img
 					data-gsap-drag
@@ -307,14 +307,14 @@ const hackerProjectTwo = [
 				/>
 			</div>
 
-			<div class="pointer-events-none absolute inset-0 z-20 min-[480px]:contents" aria-hidden="true">
+			<div class="pointer-events-none absolute inset-0 z-20 min-[400px]:contents" aria-hidden="true">
 				{
 					trailOne.map((step, index) => (
 						<img
 							data-trail-one
 							src={walkTrail.src}
 							alt=""
-							class="absolute z-20 h-auto left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[480px]:left-[var(--desktop-left)] min-[480px]:top-[var(--desktop-top)] min-[480px]:w-[7.92%]"
+							class="absolute z-20 h-auto left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[7.92%]"
 							style={`
 								--mobile-left: ${step.left};
 								--mobile-top: ${step.top};
@@ -328,12 +328,12 @@ const hackerProjectTwo = [
 				}
 			</div>
 
-			<div class="pointer-events-none absolute inset-0 z-30 min-[480px]:contents">
+			<div class="pointer-events-none absolute inset-0 z-30 min-[400px]:contents">
 				{
 					hackerProjectOne.map((piece) => (
 						<div
 							data-drag-layer
-							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[480px]:left-[var(--desktop-left)] min-[480px]:top-[var(--desktop-top)] min-[480px]:w-[var(--desktop-width)]"
+							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[var(--desktop-width)]"
 							style={`
 								--mobile-left: ${piece.mobileLeft};
 								--mobile-top: ${piece.mobileTop};
@@ -357,14 +357,14 @@ const hackerProjectTwo = [
 				}
 			</div>
 
-			<div class="pointer-events-none absolute inset-0 z-20 min-[480px]:contents" aria-hidden="true">
+			<div class="pointer-events-none absolute inset-0 z-20 min-[400px]:contents" aria-hidden="true">
 				{
 					trailTwo.map((step, index) => (
 						<img
 							data-trail-two
 							src={detailedWalkTrail.src}
 							alt=""
-							class="absolute z-20 h-auto left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[480px]:left-[var(--desktop-left)] min-[480px]:top-[var(--desktop-top)] min-[480px]:w-[7.5%]"
+							class="absolute z-20 h-auto left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[7.5%]"
 							style={`
 								--mobile-left: ${step.left};
 								--mobile-top: ${step.top};
@@ -380,7 +380,7 @@ const hackerProjectTwo = [
 
 			<div
 				data-drag-layer
-				class="pointer-events-none absolute top-[82.5%] left-[66%] z-30 w-[16.5%] -translate-x-1/2 -translate-y-1/2 rotate-[28deg] min-[480px]:top-[69.35%] min-[480px]:left-[61.63%] min-[480px]:w-[11.45%]"
+				class="pointer-events-none absolute top-[82.5%] left-[66%] z-30 w-[16.5%] -translate-x-1/2 -translate-y-1/2 rotate-[28deg] min-[400px]:top-[69.35%] min-[400px]:left-[61.63%] min-[400px]:w-[11.45%]"
 			>
 				<img
 					data-gsap-drag
@@ -394,20 +394,20 @@ const hackerProjectTwo = [
 		</div>
 
 		<!-- Second Dock -->
-		<div class="relative left-1/2 -mt-8 aspect-[1362/1114] w-[145%] -translate-x-1/2 min-[480px]:static min-[480px]:contents">
+		<div class="relative left-1/2 -mt-4 aspect-[1362/1114] w-[115%] -translate-x-1/2 min-[400px]:static min-[400px]:mt-0 min-[400px]:contents">
 			<img
 				src={endingDock.src}
 				alt=""
 				aria-hidden="true"
-				class="pointer-events-none absolute inset-0 z-10 h-full w-full min-[480px]:inset-auto min-[480px]:top-[75.53%] min-[480px]:left-[0.83%] min-[480px]:h-auto min-[480px]:w-[94.58%]"
+				class="pointer-events-none absolute inset-0 z-10 h-full w-full min-[400px]:inset-auto min-[400px]:top-[75.53%] min-[400px]:left-[0.83%] min-[400px]:h-auto min-[400px]:w-[94.58%]"
 			/>
 
-			<div class="pointer-events-none absolute inset-0 z-30 min-[480px]:contents">
+			<div class="pointer-events-none absolute inset-0 z-30 min-[400px]:contents">
 				{
 					hackerProjectTwo.map((piece) => (
 						<div
 							data-drag-layer
-							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[480px]:left-[var(--desktop-left)] min-[480px]:top-[var(--desktop-top)] min-[480px]:w-[var(--desktop-width)]"
+							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[var(--desktop-width)]"
 							style={`
 								--mobile-left: ${piece.mobileLeft};
 								--mobile-top: ${piece.mobileTop};
@@ -435,9 +435,9 @@ const hackerProjectTwo = [
 	</div>
 
 	<!-- Water -->
-	<div data-bridge-stage class="relative h-[calc(181.3vw-4.5rem)] overflow-visible bg-[#58c8ef] min-[480px]:h-auto min-[480px]:min-h-[105vw]">
+	<div data-bridge-stage class="relative h-[calc(181.3vw-4.5rem)] overflow-visible bg-[#58c8ef] min-[400px]:h-auto min-[400px]:min-h-[105vw]">
 		<div
-			class="pointer-events-none absolute inset-x-0 top-0 z-0 h-40 bg-cover bg-center min-[480px]:h-[28vw]"
+			class="pointer-events-none absolute inset-x-0 top-0 z-0 h-40 bg-cover bg-center min-[400px]:h-[28vw]"
 			style={`background-image: url(${sandBackground.src});`}
 			aria-hidden="true"
 		></div>
@@ -446,10 +446,10 @@ const hackerProjectTwo = [
 			src={waterSurface.src}
 			alt=""
 			aria-hidden="true"
-			class="pointer-events-none absolute top-0 left-1/2 z-[1] w-[190%] max-w-none -translate-x-1/2 min-[480px]:w-[135%]"
+			class="pointer-events-none absolute top-0 left-1/2 z-[1] w-[190%] max-w-none -translate-x-1/2 min-[400px]:w-[135%]"
 		/>
 
-		<div class="pointer-events-none absolute top-[-4.5rem] left-1/2 z-20 aspect-[1409/1703] w-[150%] -translate-x-1/2 min-[480px]:top-[-18.26vw] min-[480px]:left-[2.15%] min-[480px]:w-[97.85%] min-[480px]:translate-x-0">
+		<div class="pointer-events-none absolute top-[-4.5rem] left-1/2 z-20 aspect-[1409/1703] w-[150%] -translate-x-1/2 min-[400px]:top-[-18.26vw] min-[400px]:left-[2.15%] min-[400px]:w-[97.85%] min-[400px]:translate-x-0">
 			<img
 				src={bridge.src}
 				alt="Wooden HackCanada bridge crossing from the beach into the water"
@@ -462,11 +462,13 @@ const hackerProjectTwo = [
 						<img
 							src={walkTrail.src}
 							alt=""
-							class="absolute h-auto"
+							class="absolute h-auto left-[var(--mobile-left)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:w-[var(--desktop-width)]"
 							style={`
-								left: ${step.left};
+								--mobile-left: ${step.mobileLeft};
+								--desktop-left: ${step.left};
+								--mobile-width: ${step.mobileWidth};
+								--desktop-width: ${step.width};
 								top: ${step.top};
-								width: ${step.width};
 								transform: translate(-50%, -50%) rotate(${step.rotate});
 							`}
 						/>
