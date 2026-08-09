@@ -65,7 +65,13 @@ const {
 				const track = section.querySelector(".hpin-track");
 				const trackW = Number(section.dataset.trackW) || 2800;
 				const trackH = Number(section.dataset.trackH) || 900;
-				return { section, sticky, track, trackW, trackH, scale: 1, travel: 0 };
+				// data-scale-w: reference width of the canvas this track continues.
+				// When set, the track scales by vw/scaleW — the same formula
+				// fitCanvas() uses — so the artwork meets the section above it at
+				// identical magnification and the seam is invisible. Fitting to
+				// height instead (the fallback) only lines up at one aspect ratio.
+				const scaleW = Number(section.dataset.scaleW) || 0;
+				return { section, sticky, track, trackW, trackH, scaleW, scale: 1, travel: 0 };
 			});
 
 			function measurePins() {
@@ -73,7 +79,15 @@ const {
 				for (const p of pins) {
 					const vw = p.sticky.clientWidth;
 					if (vw <= 0 || vh <= 0) continue;
-					p.scale = vh / p.trackH;
+					p.scale = p.scaleW ? vw / p.scaleW : vh / p.trackH;
+					// Width-matched tracks aren't guaranteed to be as tall as the
+					// viewport, so publish the height the band must cover. The art
+					// (sea floor, water) extends past the Figma frame and simply
+					// shows more of itself rather than leaving a gap.
+					p.track.style.setProperty(
+						"--band-h",
+						Math.max(p.trackH, vh / p.scale) + "px",
+					);
 					p.travel = Math.max(0, p.trackW * p.scale - vw);
 					p.section.style.height = vh + p.travel + "px";
 				}

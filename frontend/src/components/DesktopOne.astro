@@ -3,7 +3,13 @@
 // Fixed 1440px artistic canvas; scales down on narrow viewports via .canvas-viewport.
 import BeaverCompanion from "./BeaverCompanion.astro";
 ---
-<section class="canvas-viewport" style="--canvas-ar: 1440 / 16792; --canvas-h: 16792px;">
+<!-- Canvas ends at 14970px, which is where Figma's "Desktop - 2" frame begins
+     (Desktop-2 y=16512 − Desktop-1 y=1542). Desktop-2 is NOT a section below this
+     one: it occupies Desktop-1's final 893px and continues it horizontally, so
+     that last slice — sea floor, rocks and all — belongs to the pinned track in
+     FaqTeam.astro. Cutting here lets the two share one continuous water column:
+     Desktop-2's undersea layer lands at local 13690 against DesktopOne's 13685. -->
+<section class="canvas-viewport" style="--canvas-ar: 1440 / 14970; --canvas-h: 14970px;">
   <div class="canvas bg-white">
 
       <!-- ============ HERO SCENE (Website-Assets painterly art) ============ -->
@@ -440,15 +446,6 @@ import BeaverCompanion from "./BeaverCompanion.astro";
           <img alt="" loading="lazy" decoding="async" class="absolute h-[188.84%] left-0 max-w-none top-[-89.3%] w-full" src="/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png" />
         </div>
       </div>
-      <div class="absolute flex h-[1020px] items-center justify-center left-[55px] top-[15752px] w-[1445px]">
-        <div class="flex-none rotate-180">
-          <div class="h-[1020px] relative w-[1445px]">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-              <img alt="" loading="lazy" decoding="async" class="absolute h-[401.57%] left-0 max-w-none top-[-302.55%] w-full" src="/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png" />
-            </div>
-          </div>
-        </div>
-      </div>
       <div class="swim-layer" aria-hidden="true">
       <div class="swim" style="left:460px; top:12770px; width:135px;">
         <div class="swim-jelly" style="--bdur:5.2s; --bdelay:-1s;">
@@ -632,34 +629,10 @@ import BeaverCompanion from "./BeaverCompanion.astro";
           <img alt="" loading="lazy" decoding="async" class="absolute h-[519.63%] left-[-48.1%] max-w-none top-[-211.84%] w-[696.21%]" src="/figma/2d91d9a71e935c4de4df5dc3bb7b505fb83b5c6c.png" />
         </div>
       </div>
-      <div class="absolute flex h-[428px] items-center justify-center left-[-91px] top-[15483px] w-[2443px]">
-        <div class="-scale-y-100 flex-none rotate-180">
-          <div class="h-[428px] relative w-[2443px]">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-              <img alt="" loading="lazy" decoding="async" class="absolute h-[398.9%] left-0 max-w-none top-[-298.86%] w-full" src="/figma/35b26bda0e5f77f7a2cacd3e6528a7c795c14a6a.png" />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="absolute h-[195px] left-[224px] top-[15557px] w-[186px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[436.65%] left-[-457.26%] max-w-none top-[-336.65%] w-[654.25%]" src="/figma/2d00ea631803b53c66a94bc7a85aaeea6e34a547.png" />
-        </div>
-      </div>
-      <div class="absolute h-[315px] left-[37px] top-[15483px] w-[301px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[436.65%] left-[-457.26%] max-w-none top-[-336.65%] w-[654.25%]" src="/figma/2d00ea631803b53c66a94bc7a85aaeea6e34a547.png" />
-        </div>
-      </div>
-      <div class="absolute flex h-[171.801px] items-center justify-center left-[1175.42px] top-[15588.95px] w-[229.433px]">
-        <div class="-scale-y-100 flex-none rotate-[176.83deg]">
-          <div class="h-[159.82px] relative w-[220.928px]">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-              <img alt="" loading="lazy" decoding="async" class="absolute h-[981.18%] left-[-441.7%] max-w-none top-[-881.18%] w-[1016.17%]" src="/figma/5325b10c63818fcb70530c330aacdfcd93d445fc.png" />
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- The trailing sea floor (sandshore, two rocks, pebble) that used to sit
+           here now lives at the LEFT END of the pinned track in FaqTeam.astro.
+           In Figma that artwork is inside Desktop-1's bottom 893px, which is the
+           same slice Desktop-2 continues sideways — so it has to pan with it. -->
       <div class="absolute contents left-[-150px] top-[7913px]">
         <div class="absolute h-[429.713px] left-[-12.76px] top-[8630.3px] w-[459.164px]">
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
