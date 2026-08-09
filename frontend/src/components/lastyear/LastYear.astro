@@ -158,6 +158,7 @@ const hackerProjectOne = [
 		mobileLeft: '35%',
 		mobileTop: '48%',
 		mobileWidth: '43%',
+		tabletWidth: '42%',
 		desktopLeft: '34.33%',
 		desktopTop: '51.92%',
 		desktopWidth: '36.17%',
@@ -170,6 +171,7 @@ const hackerProjectOne = [
 		mobileLeft: '55%',
 		mobileTop: '58%',
 		mobileWidth: '46%',
+		tabletWidth: '45%',
 		desktopLeft: '52.41%',
 		desktopTop: '57.08%',
 		desktopWidth: '39.13%',
@@ -197,6 +199,7 @@ const hackerProjectTwo = [
 		mobileLeft: '69%',
 		mobileTop: '16%',
 		mobileWidth: '37%',
+		tabletWidth: '37%',
 		desktopLeft: '66.98%',
 		desktopTop: '80.34%',
 		desktopWidth: '31.31%',
@@ -209,6 +212,7 @@ const hackerProjectTwo = [
 		mobileLeft: '53%',
 		mobileTop: '46%',
 		mobileWidth: '47%',
+		tabletWidth: '46%',
 		desktopLeft: '55.46%',
 		desktopTop: '89.97%',
 		desktopWidth: '40.78%',
@@ -333,11 +337,12 @@ const hackerProjectTwo = [
 					hackerProjectOne.map((piece) => (
 						<div
 							data-drag-layer
-							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[var(--desktop-width)]"
+							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[var(--tablet-width)] md:w-[var(--desktop-width)]"
 							style={`
 								--mobile-left: ${piece.mobileLeft};
 								--mobile-top: ${piece.mobileTop};
 								--mobile-width: ${piece.mobileWidth};
+								--tablet-width: ${piece.tabletWidth ?? piece.desktopWidth};
 								--desktop-left: ${piece.desktopLeft};
 								--desktop-top: ${piece.desktopTop};
 								--desktop-width: ${piece.desktopWidth};
@@ -407,11 +412,12 @@ const hackerProjectTwo = [
 					hackerProjectTwo.map((piece) => (
 						<div
 							data-drag-layer
-							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[var(--desktop-width)]"
+							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[var(--tablet-width)] md:w-[var(--desktop-width)]"
 							style={`
 								--mobile-left: ${piece.mobileLeft};
 								--mobile-top: ${piece.mobileTop};
 								--mobile-width: ${piece.mobileWidth};
+								--tablet-width: ${piece.tabletWidth ?? piece.desktopWidth};
 								--desktop-left: ${piece.desktopLeft};
 								--desktop-top: ${piece.desktopTop};
 								--desktop-width: ${piece.desktopWidth};
