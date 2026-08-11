@@ -339,11 +339,12 @@ const hackerProjectTwo = [
 				}
 			</div>
 
-			<div class="pointer-events-none absolute inset-0 z-30 min-[400px]:contents">
+			<div data-dock-photo-group class="pointer-events-none absolute inset-0 z-30 min-[400px]:contents">
 				{
 					hackerProjectOne.map((piece) => (
 						<div
 							data-drag-layer
+							data-dock-photo-layer
 							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[var(--tablet-width)] md:w-[var(--desktop-width)]"
 							style={`
 								--mobile-left: ${piece.mobileLeft};
@@ -356,14 +357,24 @@ const hackerProjectTwo = [
 								transform: translate(-50%, -50%) rotate(${piece.rotate});
 							`}
 						>
-							<img
-								data-gsap-drag
-								data-drag-id={piece.id}
-								src={piece.image.src}
-								alt={piece.alt}
-								draggable="false"
-								class="drag-surface pointer-events-auto block h-auto w-full cursor-grab touch-none select-none"
-							/>
+							<div data-dock-photo-stage class="w-full">
+								<div
+									data-gsap-drag
+									data-dock-photo
+									data-card-rotation={piece.rotate}
+									data-drag-id={piece.id}
+									class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
+								>
+									<div data-dock-photo-visual class="pointer-events-none w-full origin-center will-change-transform">
+										<img
+											src={piece.image.src}
+											alt={piece.alt}
+											draggable="false"
+											class="block h-auto w-full"
+										/>
+									</div>
+								</div>
+							</div>
 						</div>
 					))
 				}
@@ -420,11 +431,12 @@ const hackerProjectTwo = [
 				class="pointer-events-none absolute inset-0 z-10 h-full w-full min-[400px]:inset-auto min-[400px]:top-[75.53%] min-[400px]:left-[0.83%] min-[400px]:h-auto min-[400px]:w-[94.58%]"
 			/>
 
-			<div class="pointer-events-none absolute inset-0 z-30 min-[400px]:contents">
+			<div data-dock-photo-group class="pointer-events-none absolute inset-0 z-30 min-[400px]:contents">
 				{
 					hackerProjectTwo.map((piece) => (
 						<div
 							data-drag-layer
+							data-dock-photo-layer
 							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[var(--tablet-width)] md:w-[var(--desktop-width)]"
 							style={`
 								--mobile-left: ${piece.mobileLeft};
@@ -437,14 +449,24 @@ const hackerProjectTwo = [
 								transform: translate(-50%, -50%) rotate(${piece.rotate});
 							`}
 						>
-							<img
-								data-gsap-drag
-								data-drag-id={piece.id}
-								src={piece.image.src}
-								alt={piece.alt}
-								draggable="false"
-								class="drag-surface pointer-events-auto block h-auto w-full cursor-grab touch-none select-none"
-							/>
+							<div data-dock-photo-stage class="w-full">
+								<div
+									data-gsap-drag
+									data-dock-photo
+									data-card-rotation={piece.rotate}
+									data-drag-id={piece.id}
+									class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
+								>
+									<div data-dock-photo-visual class="pointer-events-none w-full origin-center will-change-transform">
+										<img
+											src={piece.image.src}
+											alt={piece.alt}
+											draggable="false"
+											class="block h-auto w-full"
+										/>
+									</div>
+								</div>
+							</div>
 						</div>
 					))
 				}
@@ -499,6 +521,7 @@ const hackerProjectTwo = [
 </section>
 
 <script>
+	import { initializeDockPhotoExperience } from '../../scripts/dockPhotoExperience';
 	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
 	import { initializeStickerScatter } from '../../scripts/stickerScatter';
 
@@ -506,6 +529,7 @@ const hackerProjectTwo = [
 
 	if (lastYearSection) {
 		initializeSnapBackDragging(lastYearSection);
+		initializeDockPhotoExperience({ root: lastYearSection });
 
 		initializeStickerScatter({
 			section: lastYearSection,
