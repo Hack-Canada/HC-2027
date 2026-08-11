@@ -25,9 +25,9 @@ const trail = [
 ];
 const trailTwo = [
 	{ left: '24%', top: '45%', desktopLeft: '21.5%', desktopTop: '43%', width: '13%', desktopWidth: '7%', rotate: '42deg' },
-	{ left: '18%', top: '48%', desktopLeft: '15.8%', desktopTop: '46%', width: '13%', desktopWidth: '7%', rotate: '30deg' },
-	{ left: '13%', top: '51%', desktopLeft: '11.2%', desktopTop: '49%', width: '13%', desktopWidth: '7%', rotate: '12deg' },
-	{ left: '14%', top: '54%', desktopLeft: '11.4%', desktopTop: '52%', width: '13%', desktopWidth: '7%', rotate: '16deg' },
+	{ left: '18%', top: '47%', desktopLeft: '15.8%', desktopTop: '45%', width: '13%', desktopWidth: '7%', rotate: '30deg' },
+	{ left: '13%', top: '49%', desktopLeft: '11.2%', desktopTop: '47%', width: '13%', desktopWidth: '7%', rotate: '12deg' },
+	{ left: '14%', top: '51%', desktopLeft: '11.4%', desktopTop: '49%', width: '13%', desktopWidth: '7%', rotate: '16deg' },
 ];
 const trailThree = [
 	{ left: '44%', top: '88%', desktopTop: '89.5%', width: '14%', desktopWidth: '8%', rotate: '15deg' },
@@ -79,17 +79,23 @@ const trailThree = [
 		<!-- beaver 1 -->
 		<div
 			data-drag-layer
-			class="pointer-events-none absolute top-[13%] left-[34%] w-[24%] -translate-x-1/2 -translate-y-1/2 rotate-[25deg] min-[400px]:top-[15%] min-[400px]:left-[37%] min-[400px]:w-[12%]"
+			class="pointer-events-none absolute top-[13%] left-[34%] z-20 w-[24%] -translate-x-1/2 -translate-y-1/2 min-[400px]:top-[15%] min-[400px]:left-[37%] min-[400px]:w-[12%]"
 		>
 			<!-- draggable part -->
-			<img
+			<div
 				data-scroll-frame
 				data-gsap-drag
-				draggable="false"
-				src={beaver4.src}
-				alt="HackCanada beaver"
-				class="pointer-events-auto cursor-grab touch-none select-none "
-			/>
+				data-alpha-drag
+				class="pointer-events-auto w-full cursor-grab touch-none select-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={beaver4.src}
+					alt="HackCanada beaver"
+					class="block h-auto w-full rotate-[25deg]"
+				/>
+			</div>
 		</div>
     </div>
 	<!-- paragraph 1 -->
@@ -139,44 +145,80 @@ const trailThree = [
 		<!-- beaver 2 -->
 		<div
 			data-drag-layer
-			class="pointer-events-none absolute top-[57%] left-[16%] w-[24%] -translate-x-1/2 -translate-y-1/2 -rotate-[25deg] min-[400px]:top-[50.5%] min-[400px]:left-[17%] min-[400px]:w-[12%]"
+			class="pointer-events-none absolute top-[56%] left-[15%] z-20 w-[24%] -translate-x-1/2 -translate-y-1/2 min-[400px]:top-[53%] min-[400px]:left-[15.5%] min-[400px]:w-[12%]"
 		>
 			<!-- draggable part -->
-			<img
+			<div
 				data-scroll-frame
 				data-gsap-drag
-				draggable="false"
-				src={beaver.src}
-				alt="HackCanada beaver"
-				class="pointer-events-auto cursor-grab touch-none select-none"
-			/>
+				data-alpha-drag
+				class="pointer-events-auto w-full cursor-grab touch-none select-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={beaver.src}
+					alt="HackCanada beaver"
+					class="block h-auto w-full -rotate-[25deg]"
+				/>
+			</div>
 		</div>
 		<!-- hacker images -->
 		 
-		<img 
-			data-gsap-drag
+		<div
 			data-drag-layer
-			draggable="false"
-			src={hackerPicture2.src}
-			alt="picture of hackers"
-			class="pointer-events-auto absolute top-[46%] left-[25%] w-[60%] cursor-default touch-pan-y select-none min-[400px]:top-[45%] min-[400px]:left-[26%] min-[400px]:w-[44%] md:top-[39.5%] md:cursor-grab md:touch-none"
-		/>
-		<img 
-			data-gsap-drag
+			class="pointer-events-none absolute top-[46%] left-[25%] w-[60%] min-[400px]:top-[45%] min-[400px]:left-[26%] min-[400px]:w-[44%] md:top-[39.5%]"
+		>
+			<div
+				data-gsap-drag
+				data-alpha-drag
+				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={hackerPicture2.src}
+					alt="picture of hackers"
+					class="block h-auto w-full"
+				/>
+			</div>
+		</div>
+		<div
 			data-drag-layer
-			draggable="false"
-			src={hackerPicture1.src}
-			alt="picture of hackers"
-			class="pointer-events-auto absolute top-[61%] -left-[4%] w-[64%] cursor-default touch-pan-y select-none min-[400px]:top-[59%] min-[400px]:left-[3%] min-[400px]:w-[48%] md:top-[52.5%] md:cursor-grab md:touch-none"
-		/>
-		<img 
-			data-gsap-drag
+			class="pointer-events-none absolute top-[61%] -left-[4%] w-[64%] min-[400px]:top-[59%] min-[400px]:left-[3%] min-[400px]:w-[48%] md:top-[52.5%]"
+		>
+			<div
+				data-gsap-drag
+				data-alpha-drag
+				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={hackerPicture1.src}
+					alt="picture of hackers"
+					class="block h-auto w-full"
+				/>
+			</div>
+		</div>
+		<div
 			data-drag-layer
-			draggable="false"
-			src={hackerPicture3.src}
-			alt="picture of hackers"
-			class="pointer-events-auto absolute top-[75%] left-[14%] w-[68%] cursor-default touch-pan-y select-none min-[400px]:top-[73.5%] min-[400px]:left-[10%] min-[400px]:w-[52%] md:top-[67%] md:cursor-grab md:touch-none"
-		/>
+			class="pointer-events-none absolute top-[75%] left-[14%] w-[68%] min-[400px]:top-[73.5%] min-[400px]:left-[10%] min-[400px]:w-[52%] md:top-[67%]"
+		>
+			<div
+				data-gsap-drag
+				data-alpha-drag
+				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={hackerPicture3.src}
+					alt="picture of hackers"
+					class="block h-auto w-full"
+				/>
+			</div>
+		</div>
 	</div>
 	<div class="pointer-events-none absolute inset-0 z-20">
 		{trailThree.map( (step) => {
@@ -200,17 +242,23 @@ const trailThree = [
 		})}
 		<div
 			data-drag-layer
-			class="pointer-events-none absolute top-[96%] left-[28%] z-20 w-[24%] -translate-x-1/2 -translate-y-1/2 rotate-[30deg] min-[400px]:left-[27%] min-[400px]:w-[12%]"
+			class="pointer-events-none absolute top-[96%] left-[28%] z-20 w-[24%] -translate-x-1/2 -translate-y-1/2 min-[400px]:left-[27%] min-[400px]:w-[12%]"
 		>
 			<!-- draggable part -->
-			<img
+			<div
 				data-scroll-frame
 				data-gsap-drag
-				draggable="false"
-				src={beaver5.src}
-				alt="HackCanada beaver"
-				class="pointer-events-auto cursor-grab touch-none select-none "
-			/>
+				data-alpha-drag
+				class="pointer-events-auto w-full cursor-grab touch-none select-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={beaver5.src}
+					alt="HackCanada beaver"
+					class="block h-auto w-full rotate-[30deg]"
+				/>
+			</div>
 		</div>
 	</div>
 

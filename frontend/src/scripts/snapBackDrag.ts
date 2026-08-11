@@ -10,7 +10,10 @@ let activeDragZIndex = 30;
 function addAlphaHitGuard(element: HTMLElement) {
   if (!element.hasAttribute("data-alpha-drag")) return;
 
-  const image = element.querySelector<HTMLImageElement>("[data-alpha-mask]");
+  const image =
+    element instanceof HTMLImageElement && element.hasAttribute("data-alpha-mask")
+      ? element
+      : element.querySelector<HTMLImageElement>("[data-alpha-mask]");
   if (!image) return;
 
   let alphaPixels: Uint8ClampedArray | null = null;

@@ -242,6 +242,7 @@ const hackerProjectTwo = [
 				{
 					stickers.map((sticker, index) => (
 						<div
+							data-stat-sticker
 							data-drag-layer
 							class="absolute z-20 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--sticker-left)] min-[400px]:top-[var(--sticker-top)] min-[400px]:w-[var(--sticker-width)]"
 							style={`--mobile-left: ${sticker.mobileLeft}; --mobile-top: ${sticker.mobileTop}; --mobile-width: ${sticker.mobileWidth}; --sticker-left: ${sticker.left}; --sticker-top: ${sticker.top}; --sticker-width: ${sticker.width};`}
@@ -301,14 +302,20 @@ const hackerProjectTwo = [
 				data-drag-layer
 				class="pointer-events-none absolute top-[-5%] left-1/2 z-30 w-[28%] -translate-x-1/2 min-[400px]:top-[23.83%] min-[400px]:left-[39.65%] min-[400px]:w-[19.97%] min-[400px]:translate-x-0"
 			>
-				<img
+				<div
 					data-gsap-drag
+					data-alpha-drag
 					data-drag-id="dock-beaver"
-					src={dockBeaver.src}
-					alt="HackCanada beaver in a net"
-					draggable="false"
-					class="drag-surface pointer-events-auto block h-auto w-full cursor-grab touch-none select-none"
-				/>
+					class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
+				>
+					<img
+						data-alpha-mask
+						src={dockBeaver.src}
+						alt="HackCanada beaver in a net"
+						draggable="false"
+						class="block h-auto w-full"
+					/>
+				</div>
 			</div>
 
 			<div class="pointer-events-none absolute inset-0 z-20 min-[400px]:contents" aria-hidden="true">
@@ -385,16 +392,22 @@ const hackerProjectTwo = [
 
 			<div
 				data-drag-layer
-				class="pointer-events-none absolute top-[82.5%] left-[66%] z-30 w-[16.5%] -translate-x-1/2 -translate-y-1/2 rotate-[28deg] min-[400px]:top-[69.35%] min-[400px]:left-[61.63%] min-[400px]:w-[11.45%]"
+				class="pointer-events-none absolute top-[82.5%] left-[66%] z-30 w-[16.5%] -translate-x-1/2 -translate-y-1/2 min-[400px]:top-[69.35%] min-[400px]:left-[61.63%] min-[400px]:w-[11.45%]"
 			>
-				<img
+				<div
 					data-gsap-drag
+					data-alpha-drag
 					data-drag-id="bridge-beaver"
-					src={bridgeBeaver.src}
-					alt="HackCanada beaver walking along the dock"
-					draggable="false"
-					class="drag-surface pointer-events-auto block h-auto w-full cursor-grab touch-none select-none"
-				/>
+					class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
+				>
+					<img
+						data-alpha-mask
+						src={bridgeBeaver.src}
+						alt="HackCanada beaver walking along the dock"
+						draggable="false"
+						class="block h-auto w-full rotate-[28deg]"
+					/>
+				</div>
 			</div>
 		</div>
 
@@ -487,10 +500,18 @@ const hackerProjectTwo = [
 
 <script>
 	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
+	import { initializeStickerScatter } from '../../scripts/stickerScatter';
 
 	const lastYearSection = document.querySelector<HTMLElement>('[data-last-year-section]');
 
 	if (lastYearSection) {
 		initializeSnapBackDragging(lastYearSection);
+
+		initializeStickerScatter({
+			section: lastYearSection,
+			itemSelector: '[data-stat-sticker]',
+			anchorIndex: 1,
+			minWidth: 700,
+		});
 	}
 </script>
