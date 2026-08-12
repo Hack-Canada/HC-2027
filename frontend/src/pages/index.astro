@@ -2,9 +2,21 @@
 import Layout from "../layouts/Layout.astro";
 import DesktopOne from "../components/DesktopOne.astro";
 import DesktopTwo from "../components/DesktopTwo.astro";
+import BubbleTransition from "../components/BubbleTransition.astro";
 ---
 
 <Layout>
 	<DesktopOne />
 	<DesktopTwo />
+	{/*
+	  Lives outside the canvases on purpose: the overlay is `position: fixed`, and a
+	  transformed ancestor (.canvas carries a scale) would make it fixed to that
+	  element instead of the viewport.
+
+	  at=8100 is the waterline on the DesktopOne canvas — the surface world (dock,
+	  bridge, "Get inspired") gives way to the undersea world below it, so the wash
+	  peaks exactly as the page dives under. Add more instances at other canvas Y
+	  values to put a wash on other section seams.
+	*/}
+	<BubbleTransition at={8100} span={1.8} />
 </Layout>
