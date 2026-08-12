@@ -95,7 +95,8 @@ const { at, span = 1.8 } = Astro.props;
     BUBBLES,
     bubbleState,
     tierFor,
-    sizeScaleFor,
+    sizeScaleFrom,
+    idleOffset,
     veilOpacity,
     LAYER_OPACITY,
     clamp01,
@@ -119,7 +120,7 @@ const { at, span = 1.8 } = Astro.props;
     // composite, but the big foreground bubbles are kept so the wash still lands.
     function measure() {
       const maxTier = tierFor(innerWidth);
-      sizeScale = sizeScaleFor(innerWidth);
+      sizeScale = sizeScaleFrom(innerWidth, innerHeight);
       active = [];
       BUBBLES.forEach((cfg, i) => {
         const el = els[i];
@@ -139,9 +140,9 @@ const { at, span = 1.8 } = Astro.props;
       });
     }
 
-    let lastT = -1;
+    let wasHidden = false;
 
-    function frame() {
+    function frame(now: number) {
       const scale = canvas
         ? parseFloat(getComputedStyle(canvas).getPropertyValue("--canvas-scale")) || 1
         : 1;
@@ -150,11 +151,16 @@ const { at, span = 1.8 } = Astro.props;
       // transition takes `span` viewport heights of scrolling.
       const len = vh * span;
       const t = len > 0 ? clamp01((scrollY + vh * 0.5 - (at * scale - len / 2)) / len) : 0;
+      const hidden = t <= 0.001 || t >= 0.999;
 
-      if (t !== lastT) {
-        lastT = t;
+      // While the wash is on screen this runs every frame even if the scroll has
+      // not moved, so the idle sway keeps going — otherwise the whole wall freezes
+      // solid the moment you stop scrolling and reads as a pasted-on image. Once
+      // it is off screen there is nothing to update, so bail after hiding it.
+      if (!hidden || !wasHidden) {
+        wasHidden = hidden;
 
-        if (t <= 0.001 || t >= 0.999) {
+        if (hidden) {
           root.style.opacity = "0";
         } else if (reduceMotion) {
           // A short crossfade in place of a travelling wall: nothing moves, the
@@ -176,9 +182,13 @@ const { at, span = 1.8 } = Astro.props;
             const s = bubbleState(cfg, t, vh, sizeScale);
             el.style.opacity = s.opacity.toFixed(3);
             if (!s.visible) continue;
+            // Scroll-driven travel plus a slow independent sway, so a bubble is
+            // never completely still even when the scroll is.
+            const idle = idleOffset(cfg, now);
             el.style.transform =
-              `translate3d(${s.dx.toFixed(1)}px, ${s.y.toFixed(1)}px, 0) ` +
-              `rotate(${s.rot.toFixed(2)}deg) scale(${s.scale.toFixed(3)})`;
+              `translate3d(${(s.dx + idle.dx).toFixed(1)}px, ${(s.y + idle.dy).toFixed(1)}px, 0) ` +
+              `rotate(${(s.rot + idle.rot).toFixed(2)}deg) ` +
+              `scale(${(s.scale * idle.scale).toFixed(3)})`;
           }
         }
       }

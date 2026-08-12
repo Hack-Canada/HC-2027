@@ -130,3 +130,41 @@ export function bubbleState(b, t, vh, sizeScale = 1) {
 export function veilOpacity(t) {
   return Math.sin(Math.PI * clamp01(t)) ** 1.5 * 0.62;
 }
+
+/**
+ * Continuous idle motion, layered on top of the scroll-driven travel.
+ *
+ * Without this the whole wall freezes solid the instant scrolling stops, which
+ * reads as a static image pasted over the page rather than bubbles suspended in
+ * water. The transition itself stays scroll-scrubbed — this only adds a slow
+ * sway, bob, tilt and breath, deliberately small and on long periods so it never
+ * looks like bouncing or like a self-playing animation.
+ *
+ * Pure given `ms`, and each bubble's `phase` keeps neighbours out of sync.
+ * Periods are prime-ish and mutually indivisible so the motion never visibly loops.
+ *
+ * @param {Bubble} b
+ * @param {number} ms elapsed time in milliseconds
+ */
+export function idleOffset(b, ms) {
+  // Foreground bubbles drift a little more than the distant ones.
+  const amp = 0.7 + 0.15 * b.depth;
+  const ph = b.phase;
+  return {
+    dx: Math.sin(ms / 2600 + ph * 2.0) * 6 * amp,
+    dy: Math.sin(ms / 3100 + ph * 1.7) * 4 * amp,
+    rot: Math.sin(ms / 4200 + ph) * 1.6 * amp,
+    scale: 1 + 0.012 * Math.sin(ms / 2900 + ph * 1.3),
+  };
+}
+
+/**
+ * Bubble size multiplier. Width sets the base (density and art scale step down on
+ * narrow screens) and height trims it further: the sizes are tuned against a
+ * 900px-tall viewport, and on a short window a 440px bubble would swallow most of
+ * the screen.
+ */
+export function sizeScaleFrom(viewportWidth, viewportHeight) {
+  const byHeight = Math.max(0.6, Math.min(1.1, viewportHeight / 900));
+  return sizeScaleFor(viewportWidth) * byHeight;
+}

@@ -8,14 +8,21 @@
  *
  *   node scripts/bubble-wash-check.mjs
  */
-import { BUBBLES, bubbleState, tierFor, sizeScaleFor, veilOpacity } from "../src/lib/bubbleWash.js";
+import {
+  BUBBLES,
+  bubbleState,
+  tierFor,
+  sizeScaleFrom,
+  idleOffset,
+  veilOpacity,
+} from "../src/lib/bubbleWash.js";
 
 const VW = 1440;
 const VH = 900;
 
 function sample(t, viewportWidth = VW, vh = VH) {
   const maxTier = tierFor(viewportWidth);
-  const scale = sizeScaleFor(viewportWidth);
+  const scale = sizeScaleFrom(viewportWidth, vh);
   const active = BUBBLES.filter((b) => b.tier <= maxTier);
 
   const G = 64;
@@ -148,11 +155,35 @@ check(
   }),
 );
 
+check(
+  "idle sway keeps bubbles moving with scroll held still",
+  (() => {
+    // Same t, two moments in time: every bubble should have shifted a little.
+    const a = BUBBLES.map((b) => idleOffset(b, 0));
+    const c = BUBBLES.map((b) => idleOffset(b, 1400));
+    return BUBBLES.every(
+      (_, i) => Math.abs(a[i].dx - c[i].dx) + Math.abs(a[i].dy - c[i].dy) + Math.abs(a[i].rot - c[i].rot) > 0.2,
+    );
+  })(),
+);
+check(
+  "idle sway stays subtle (under 8px, 2.5deg)",
+  BUBBLES.every((b) => {
+    for (let ms = 0; ms < 20000; ms += 137) {
+      const o = idleOffset(b, ms);
+      if (Math.abs(o.dx) > 8 || Math.abs(o.dy) > 8 || Math.abs(o.rot) > 2.5) return false;
+      if (Math.abs(o.scale - 1) > 0.02) return false;
+    }
+    return true;
+  }),
+);
+
 console.log("\nResponsive density:");
 for (const [label, w] of [["mobile", 390], ["tablet", 820], ["desktop", 1440]]) {
   const n = BUBBLES.filter((b) => b.tier <= tierFor(w)).length;
-  const big = BUBBLES.filter((b) => b.tier <= tierFor(w) && b.size * sizeScaleFor(w) >= 150).length;
-  const peak = sample(0.5, w, w < 640 ? 780 : 900);
+  const vhFor = w < 640 ? 780 : 900;
+  const big = BUBBLES.filter((b) => b.tier <= tierFor(w) && b.size * sizeScaleFrom(w, vhFor) >= 150).length;
+  const peak = sample(0.5, w, vhFor);
   console.log(
     `  ${label.padEnd(8)} ${String(n).padStart(2)} bubbles, ${big} large, peak coverage ${(peak.coverage * 100).toFixed(0)}%`,
   );
