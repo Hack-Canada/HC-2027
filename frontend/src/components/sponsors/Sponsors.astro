@@ -1,0 +1,109 @@
+---
+// ── Sponsors ──────────────────────────────────────────────────────────────────
+// The Mid-fi canvas (HC-27 Web Design, nodes 1039:50-71) builds the sponsor wall
+// out of three painterly "shelf" plaques — Website-Assets IMG_1494 / 1495 / 1496,
+// one per tier — at the canvas coordinates below.
+//
+// Each plaque's art is shorter than its Figma box, and `object-contain` centres it,
+// so the *painted band* is inset vertically by (box height - art height) / 2.
+// `labelTop` values sit in the gaps those insets open up between tiers:
+//   platinum bands 10648-10793 / 10866-11011 / 11105-11250
+//   gold bands     11363-11521 / 11563-11721
+//   silver band    11798-11993
+//
+// NOTE on the gold row: Figma has four IMG_1495 bars that pair up by y (11280 and
+// ~11480), but the right-hand pair sits at x=1389 — off the 1440px artboard. Read
+// as a 2x2 grid, so the right column is mirrored to x=690.
+//
+// To fill a slot, give a bar a `logo` (path under /public) and `name`.
+const sponsorTiers = [
+  {
+    name: "Platinum",
+    art: "/figma/sponsor-bar-platinum.png",
+    labelColor: "#e7ecf3",
+    labelSize: 46,
+    labelTop: 10556,
+    logoSize: 28,
+    bars: [
+      { left: 46, top: 10601, width: 1326, height: 239 },
+      { left: 46, top: 10819, width: 1326, height: 239 },
+      { left: 46, top: 11058, width: 1326, height: 239 },
+    ],
+  },
+  {
+    name: "Gold",
+    art: "/figma/sponsor-bar-gold.png",
+    labelColor: "#ffd76a",
+    labelSize: 44,
+    labelTop: 11274,
+    logoSize: 26,
+    bars: [
+      { left: 13, top: 11280, width: 754, height: 324 },
+      { left: 690, top: 11280, width: 737, height: 317 },
+      { left: 13, top: 11480, width: 754, height: 324 },
+      { left: 690, top: 11485, width: 737, height: 316 },
+    ],
+  },
+  {
+    name: "Silver",
+    art: "/figma/sponsor-bar-silver.png",
+    labelColor: "#cad7e1",
+    labelSize: 40,
+    labelTop: 11733,
+    logoSize: 24,
+    bars: [
+      { left: 33, top: 11751, width: 505, height: 290 },
+      { left: 440, top: 11751, width: 505, height: 290 },
+      { left: 850, top: 11751, width: 505, height: 290 },
+    ],
+  },
+].map((tier) => ({
+  ...tier,
+  bars: tier.bars.map((bar) => ({ ...bar, logo: null as string | null, name: null as string | null })),
+}));
+---
+<!-- ===== Sponsors: painterly shelf plaques, one logo slot per plaque ===== -->
+<p
+  class="[word-break:break-word] absolute font-display h-[212px] leading-[normal] left-[calc(50%-254px)] not-italic text-[#d3f9ff] text-[140px] text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] top-[10311px] w-[508px]"
+>
+  Sponsors
+</p>
+{sponsorTiers.map((tier) => (
+  <>
+    {/* Tier name, dropped into the gap above the tier's first painted band. */}
+    <p
+      class="absolute left-1/2 -translate-x-1/2 font-display text-center whitespace-nowrap [text-shadow:0px_3px_8px_rgba(0,0,0,0.35)]"
+      style={`top:${tier.labelTop}px; font-size:${tier.labelSize}px; color:${tier.labelColor};`}
+    >{tier.name}</p>
+    {tier.bars.map((bar) => (
+      <div class="absolute" style={`left:${bar.left}px; top:${bar.top}px; width:${bar.width}px; height:${bar.height}px;`}>
+        <img
+          src={tier.art}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 h-full w-full object-contain pointer-events-none"
+        />
+        {/* Logo slot — sits on the painted band, which object-contain centres. */}
+        <div class="absolute left-1/2 top-1/2 flex h-[42%] w-[46%] -translate-x-1/2 -translate-y-1/2 items-center justify-center">
+          {bar.logo ? (
+            <img src={bar.logo} alt={bar.name} loading="lazy" decoding="async" class="max-h-full max-w-full object-contain" />
+          ) : (
+            <span
+              class="font-switzer font-semibold text-[#1d5871] text-center leading-tight"
+              style={`font-size:${tier.logoSize}px;`}
+            >Your logo here</span>
+          )}
+        </div>
+      </div>
+    ))}
+  </>
+))}
+<!-- Clears the silver band (ends 11993) and stays above the Judges heading (12146). -->
+<a
+  href="#sponsor"
+  class="absolute left-1/2 top-[12018px] -translate-x-1/2 flex items-center rounded-full bg-white/90 px-[46px] py-[18px] shadow-[0px_8px_22px_rgba(0,0,0,0.28)] transition-colors hover:bg-white"
+>
+  <span class="font-display text-[#12688a] text-[34px] whitespace-nowrap">Become a sponsor</span>
+</a>
