@@ -1,0 +1,68 @@
+---
+// ── Judges ────────────────────────────────────────────────────────────────────
+// Each judge is a sea-creature line-art frame with a 197px circular window cut
+// for their photo — `frame` and `hole` come straight off the Mid-fi canvas
+// (nodes 1039:118-126). `hole` is the window's offset inside its frame.
+// The shark's window reads x=1234 in Figma, which lands outside its own frame;
+// normalised to 77 to match the offset every sibling uses.
+const JUDGE_HOLE = 197;
+const judges = [
+  { art: "/figma/judge-jellyfish.png",   creature: "Jellyfish",  frame: { left: 133,  top: 12457, width: 312, height: 395 }, hole: { dx: 38,  dy: 152 } },
+  { art: "/figma/judge-seal.png",        creature: "Seal",       frame: { left: 542,  top: 12439, width: 312, height: 395 }, hole: { dx: 57,  dy: 152 } },
+  { art: "/figma/judge-starfish.png",    creature: "Starfish",   frame: { left: 968,  top: 12439, width: 351, height: 395 }, hole: { dx: 63,  dy: 143 } },
+  { art: "/figma/judge-turtle.png",      creature: "Turtle",     frame: { left: 102,  top: 12979, width: 386, height: 330 }, hole: { dx: 75,  dy: 81 } },
+  { art: "/figma/judge-manatee.png",     creature: "Manatee",    frame: { left: 575,  top: 12967, width: 351, height: 308 }, hole: { dx: 27,  dy: 111 } },
+  { art: "/figma/judge-shark-side.png",  creature: "Shark",      frame: { left: 985,  top: 13008, width: 351, height: 300 }, hole: { dx: 77,  dy: 64 } },
+  { art: "/figma/judge-shark-front.png", creature: "Shark",      frame: { left: 119,  top: 13451, width: 351, height: 333 }, hole: { dx: 66,  dy: 122 } },
+  // Octopus is the one frame that needed normalising. Figma gives it a 513x518
+  // frame — far larger than every sibling (~310-390) — and, uniquely, offsets the
+  // image 216px BELOW the frame origin so the frame clips off the lower 40% of the
+  // creature. Reproduced literally it rendered a giant part-octopus. Re-sized to
+  // 423x440 about the same centre (687, 13601) so its line weight matches the
+  // others, with the window over its head (Figma puts the window at 55%/24% of the
+  // *image*, i.e. on the head once the 216px offset is accounted for).
+  // dx centres the window on the head, whose horizontal midpoint measures ~0.72 of
+  // the art width (the art fills this frame exactly — both are 0.961 aspect).
+  { art: "/figma/judge-octopus.png",     creature: "Octopus",    frame: { left: 476,  top: 13381, width: 423, height: 440 }, hole: { dx: 200, dy: 21 } },
+  { art: "/figma/judge-pufferfish.png",  creature: "Pufferfish", frame: { left: 971,  top: 13482, width: 329, height: 358 }, hole: { dx: 83,  dy: 99 } },
+].map((j) => ({ ...j, name: "Firstname Lastname", role: "Role · Company", photo: null as string | null }));
+---
+<!-- ===== Judges: sea-creature line-art frames with a photo window ===== -->
+<p
+  class="-translate-x-1/2 [word-break:break-word] absolute font-display h-[212px] leading-[normal] left-1/2 not-italic text-[#d3f9ff] text-[149px] text-center text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] top-[12146px] w-[454px]"
+>
+  Judges
+</p>
+{judges.map((judge) => (
+  <>
+    <div
+      class="absolute"
+      style={`left:${judge.frame.left}px; top:${judge.frame.top}px; width:${judge.frame.width}px; height:${judge.frame.height}px;`}
+    >
+      {/* Photo window sits under the line art so the creature frames it.
+          Solid #D9D9D9 with no stroke or shadow, matching the Ellipse fill in
+          Figma (e.g. node 1039:112) — it reads as a filled disc until a real
+          judge photo replaces it. */}
+      <div
+        class="absolute overflow-hidden rounded-full bg-[#D9D9D9]"
+        style={`left:${judge.hole.dx}px; top:${judge.hole.dy}px; width:${JUDGE_HOLE}px; height:${JUDGE_HOLE}px;`}
+      >
+        {judge.photo && (
+          <img src={judge.photo} alt={judge.name} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+        )}
+      </div>
+      <img
+        src={judge.art}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        class="absolute inset-0 h-full w-full object-contain pointer-events-none"
+      />
+    </div>
+    <div class="absolute text-center" style={`left:${judge.frame.left}px; top:${judge.frame.top + judge.frame.height + 10}px; width:${judge.frame.width}px;`}>
+      <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">{judge.name}</p>
+      <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">{judge.role}</p>
+    </div>
+  </>
+))}
