@@ -40,14 +40,18 @@ const trailThree = [
 	id="about"
 	data-about-section
 	data-beaver-sequence
-	class="relative h-[clamp(70rem,260vw,78rem)] w-full overflow-x-clip min-[400px]:h-auto"
+	class="relative isolate z-10 -mt-[clamp(5rem,24vw,31rem)] h-[clamp(70rem,260vw,78rem)] w-full overflow-x-clip min-[400px]:h-auto"
 >
     <!--background -->
 	<img
 		src={sandBackground.src}
 		alt="sand background"
-		class="absolute inset-0 h-full w-full object-cover object-top min-[400px]:static min-[400px]:h-auto min-[400px]:object-fill"
+		class="absolute inset-0 block h-full w-full object-cover object-top min-[400px]:static min-[400px]:h-auto min-[400px]:object-fill"
 	/>
+	<!-- The source artwork fades to transparent at its final pixels; this keeps the next sand canvas seamless. -->
+	<div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 h-8 bg-[#f8dfc7]"></div>
+
+	<div class="absolute inset-x-0 top-[clamp(5rem,24vw,31rem)] h-[calc(100%-clamp(5rem,24vw,31rem))]">
     <!-- water -->
     <img 
         src={watergif.src}
@@ -260,6 +264,7 @@ const trailThree = [
 				/>
 			</div>
 		</div>
+	</div>
 	</div>
 
 </section>
