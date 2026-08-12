@@ -2,6 +2,8 @@
 // AUTO-GENERATED from Figma "HC-27 Web Design" · Mid-fi · Desktop - 1 (node 698:13)
 // Fixed 1440px artistic canvas; scales down on narrow viewports via .canvas-viewport.
 import BeaverCompanion from "./BeaverCompanion.astro";
+import Sponsors from "./sponsors/Sponsors.astro";
+import Judges from "./judges/Judges.astro";
 ---
 <section class="canvas-viewport" style="--canvas-ar: 1440 / 16792; --canvas-h: 16792px;">
   <div class="canvas bg-white">
@@ -272,36 +274,22 @@ import BeaverCompanion from "./BeaverCompanion.astro";
           <img alt="" loading="lazy" decoding="async" class="absolute h-[205.11%] left-0 max-w-none top-0 w-full" src="/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png" />
         </div>
       </div>
-      <div class="absolute h-[509px] left-[-34px] top-[11678px] w-[1542px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[1008.87%] left-[-7.15%] max-w-none top-[-406.16%] w-[117.48%]" src="/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png" />
-        </div>
-      </div>
-      <div class="absolute h-[509px] left-[-1px] top-[11170px] w-[1542px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[1008.87%] left-[-7.15%] max-w-none top-[-406.16%] w-[117.48%]" src="/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png" />
-        </div>
-      </div>
-      <div class="absolute h-[509px] left-[-15px] top-[10944px] w-[1542px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[1008.87%] left-[-7.15%] max-w-none top-[-406.16%] w-[117.48%]" src="/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png" />
-        </div>
-      </div>
-      <div class="absolute h-[509px] left-[-34px] top-[12158px] w-[1542px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[1008.87%] left-[-7.15%] max-w-none top-[-406.16%] w-[117.48%]" src="/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png" />
-        </div>
-      </div>
-      <div class="absolute h-[509px] left-[-15px] top-[12667px] w-[1542px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[1008.87%] left-[-7.15%] max-w-none top-[-406.16%] w-[117.48%]" src="/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png" />
-        </div>
-      </div>
-      <div class="absolute h-[509px] left-[-34px] top-[13176px] w-[1542px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[1008.87%] left-[-7.15%] max-w-none top-[-406.16%] w-[117.48%]" src="/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png" />
-        </div>
-      </div>
+      <!-- Undersea backdrop for the sponsors + judges band.
+           Figma stacks six 509px "Undersea Background" tiles here (y=10944/11170/
+           11678/12158/12667/13176), every one cropping the SAME slice of
+           6331dbef….png — so each tile boundary left a visible horizontal seam
+           behind the judge frames.
+           That slice is effectively flat open water: rgb(26,129,237) ramping to
+           rgb(29,127,232), with <34/765 variation across any row. So one gradient
+           replaces all six tiles — seamless by construction, and it avoids the
+           image route entirely. (Stretching the bitmap over the full 2741px band
+           would size the <img> to ~1811x27651, past the max GPU texture size, and
+           it silently fails to paint.) End colours match the neighbouring
+           backdrops at both joins, which sit at ~rgb(28,128,235). -->
+      <div
+        class="absolute h-[2996px] left-[-34px] top-[10944px] w-[1542px] pointer-events-none"
+        style="background:linear-gradient(180deg, rgb(26,129,237) 0%, rgb(27,129,237) 40%, rgb(28,128,235) 75%, rgb(27,126,233) 91.5%, rgb(33,125,227) 100%);"
+      ></div>
       <div class="absolute h-[1114px] left-[12px] top-[7058px] w-[1362px]">
         <div class="absolute inset-0 overflow-hidden pointer-events-none">
           <img alt="" loading="lazy" decoding="async" class="absolute h-[163.06%] left-0 max-w-none top-[-63.02%] w-full" src="/figma/2a7020dbf907299fad78500f09a41092f746263c.png" />
@@ -367,75 +355,17 @@ import BeaverCompanion from "./BeaverCompanion.astro";
         </div>
       </div>
       </div>
-      <p class="[word-break:break-word] absolute font-display h-[212px] leading-[normal] left-[calc(50%-254px)] not-italic text-[#d3f9ff] text-[140px] text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] top-[10311px] w-[508px]">
-        Sponsors
-      </p>
-      <p class="-translate-x-1/2 [word-break:break-word] absolute font-display h-[212px] leading-[normal] left-1/2 not-italic text-[#d3f9ff] text-[149px] text-center text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] top-[12146px] w-[454px]">
-        Judges
-      </p>
-      <!-- ===== Sponsors: tiered logo bubbles + CTA ===== -->
-      <p class="absolute left-1/2 -translate-x-1/2 top-[10530px] font-switzer text-[#eaffff] text-[26px] text-center whitespace-nowrap [text-shadow:0px_2px_6px_rgba(0,0,0,0.3)]">Hack Canada is powered by our sponsors</p>
-      <p class="absolute left-1/2 -translate-x-1/2 top-[10610px] font-display text-[46px] text-[#e7ecf3] text-center whitespace-nowrap [text-shadow:0px_3px_8px_rgba(0,0,0,0.3)]">Platinum</p>
-      <div class="absolute" style="left:370px; top:10680px; width:300px; height:322px;">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-switzer font-semibold text-[17px] text-[#2c6f8c] text-center leading-tight">Your logo<br/>here</span>
-      </div>
-      <div class="absolute" style="left:770px; top:10680px; width:300px; height:322px;">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-switzer font-semibold text-[17px] text-[#2c6f8c] text-center leading-tight">Your logo<br/>here</span>
-      </div>
-      <p class="absolute left-1/2 -translate-x-1/2 top-[11070px] font-display text-[44px] text-[#ffd76a] text-center whitespace-nowrap [text-shadow:0px_3px_8px_rgba(0,0,0,0.3)]">Gold</p>
-      <div class="absolute" style="left:305px; top:11140px; width:230px; height:247px;">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-switzer font-semibold text-[14px] text-[#2c6f8c] text-center leading-tight">Your logo<br/>here</span>
-      </div>
-      <div class="absolute" style="left:605px; top:11140px; width:230px; height:247px;">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-switzer font-semibold text-[14px] text-[#2c6f8c] text-center leading-tight">Your logo<br/>here</span>
-      </div>
-      <div class="absolute" style="left:905px; top:11140px; width:230px; height:247px;">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-switzer font-semibold text-[14px] text-[#2c6f8c] text-center leading-tight">Your logo<br/>here</span>
-      </div>
-      <p class="absolute left-1/2 -translate-x-1/2 top-[11450px] font-display text-[40px] text-[#cad7e1] text-center whitespace-nowrap [text-shadow:0px_3px_8px_rgba(0,0,0,0.3)]">Silver</p>
-      <div class="absolute" style="left:288px; top:11510px; width:175px; height:188px;">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-switzer font-semibold text-[11px] text-[#2c6f8c] text-center leading-tight">Your logo<br/>here</span>
-      </div>
-      <div class="absolute" style="left:518px; top:11510px; width:175px; height:188px;">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-switzer font-semibold text-[11px] text-[#2c6f8c] text-center leading-tight">Your logo<br/>here</span>
-      </div>
-      <div class="absolute" style="left:748px; top:11510px; width:175px; height:188px;">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-switzer font-semibold text-[11px] text-[#2c6f8c] text-center leading-tight">Your logo<br/>here</span>
-      </div>
-      <div class="absolute" style="left:978px; top:11510px; width:175px; height:188px;">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-switzer font-semibold text-[11px] text-[#2c6f8c] text-center leading-tight">Your logo<br/>here</span>
-      </div>
-      <a href="#sponsor" class="absolute left-1/2 top-[11770px] -translate-x-1/2 flex items-center rounded-full bg-white/90 px-[46px] py-[18px] shadow-[0px_8px_22px_rgba(0,0,0,0.28)] transition-colors hover:bg-white">
-        <span class="font-display text-[#12688a] text-[34px] whitespace-nowrap">Become a sponsor</span>
-      </a>
-      <div class="absolute h-[2169px] left-0 top-[13685px] w-[1445px]">
+      <Sponsors />
+      <!-- Deep-water backdrop. Its top ~900px is flat open water (real seafloor art
+           only starts around y=14600), and it used to butt straight against the
+           gradient band above at 13685 — a 2-3 level colour step, but across a big
+           flat field that still read as a hard horizontal line through the judges.
+           Fading it in over 250px dissolves the join; the gradient above now runs
+           to 13940 and tracks this image's own colours through the overlap. -->
+      <div
+        class="absolute h-[2169px] left-0 top-[13685px] w-[1445px]"
+        style="mask-image:linear-gradient(to bottom, transparent 0px, black 250px); -webkit-mask-image:linear-gradient(to bottom, transparent 0px, black 250px);"
+      >
         <div class="absolute inset-0 overflow-hidden pointer-events-none">
           <img alt="" loading="lazy" decoding="async" class="absolute h-[188.84%] left-0 max-w-none top-[-89.3%] w-full" src="/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png" />
         </div>
@@ -476,157 +406,7 @@ import BeaverCompanion from "./BeaverCompanion.astro";
         </div>
       </div>
       </div>
-      <div class="absolute h-[290px] left-[137px] top-[12560px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Jellyfish judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-jellyfish.png" />
-      </div>
-      <div class="absolute h-[290px] left-[599px] top-[12560px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Seal judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-seal.png" />
-      </div>
-      <div class="absolute h-[290px] left-[1065px] top-[12560px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Starfish judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-starfish.png" />
-      </div>
-      <div class="absolute h-[290px] left-[137px] top-[12991px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Shark judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-shark-side.png" />
-      </div>
-      <div class="absolute h-[290px] left-[599px] top-[12991px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Manatee judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-manatee.png" />
-      </div>
-      <div class="absolute h-[290px] left-[1065px] top-[12991px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Turtle judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-turtle.png" />
-      </div>
-      <div class="absolute h-[290px] left-[138px] top-[13422px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Pufferfish judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-pufferfish.png" />
-      </div>
-      <div class="absolute h-[290px] left-[138px] top-[13853px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Jellyfish judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-jellyfish.png" />
-      </div>
-      <div class="absolute h-[290px] left-[138px] top-[14312px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Shark judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-shark-side.png" />
-      </div>
-      <div class="absolute h-[290px] left-[604px] top-[13853px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Seal judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-seal.png" />
-      </div>
-      <div class="absolute h-[290px] left-[604px] top-[14312px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Manatee judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-manatee.png" />
-      </div>
-      <div class="absolute h-[290px] left-[1066px] top-[13853px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Starfish judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-starfish.png" />
-      </div>
-      <div class="absolute h-[290px] left-[1066px] top-[14301px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Turtle judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-turtle.png" />
-      </div>
-      <div class="absolute h-[290px] left-[600px] top-[13422px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Octopus judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-octopus.png" />
-      </div>
-      <div class="absolute h-[290px] left-[1066px] top-[13422px] w-[270px]">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img alt="" loading="lazy" decoding="async" class="absolute h-[506.64%] left-[-162.83%] max-w-none top-[-184.94%] w-[777.4%]" src="/figma/0bd85d338602b8d2969227a2c85577f4912bbb7c.png" />
-        </div>
-        <img alt="Shark judge avatar" loading="lazy" decoding="async" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[58%] max-h-[62%] w-auto h-auto object-contain pointer-events-none" src="/figma/judge-shark-front.png" />
-      </div>
-      <!-- ===== Judge name / role labels ===== -->
-      <div class="absolute text-center" style="left:137px; top:12846px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Software Engineer · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:599px; top:12846px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Product Designer · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:1065px; top:12846px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">ML Researcher · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:137px; top:13277px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Founder & CEO · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:599px; top:13277px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Engineering Lead · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:1065px; top:13277px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">UX Designer · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:138px; top:13708px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Data Scientist · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:600px; top:13708px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">CTO · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:1066px; top:13708px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Developer Advocate · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:138px; top:14139px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Security Engineer · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:604px; top:14139px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Research Scientist · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:1066px; top:14139px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Design Lead · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:138px; top:14598px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Staff Engineer · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:604px; top:14598px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">VP Engineering · Company</p>
-      </div>
-      <div class="absolute text-center" style="left:1066px; top:14587px; width:270px;">
-        <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Firstname Lastname</p>
-        <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">Hardware Engineer · Company</p>
-      </div>
+      <Judges />
       <div class="absolute h-[272px] left-[1225px] top-[8788px] w-[290px]">
         <div class="absolute inset-0 overflow-hidden pointer-events-none">
           <img alt="" loading="lazy" decoding="async" class="absolute h-[519.63%] left-[-48.1%] max-w-none top-[-211.84%] w-[696.21%]" src="/figma/2d91d9a71e935c4de4df5dc3bb7b505fb83b5c6c.png" />
