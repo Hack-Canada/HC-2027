@@ -1,0 +1,174 @@
+---
+import skyBackground from '../../assets/hero/sky-background.png';
+import ocean from '../../assets/hero/ocean.png';
+import cloudOne from '../../assets/hero/cloud-1.png';
+import cloudTwo from '../../assets/hero/cloud-2.png';
+import lighthouse from '../../assets/hero/lighthouse.png';
+import grass from '../../assets/hero/grass.png';
+import flowers from '../../assets/hero/flowers.png';
+import fence from '../../assets/hero/fence.png';
+import lightbeam from '../../assets/hero/lightbeam.svg';
+import beaverStance from '../../assets/hero/beaver-stance.png';
+import beaverPole from '../../assets/hero/beaver-pole.png';
+import beaverFlag from '../../assets/hero/beaver-red-flag.png';
+import boatBack from '../../assets/hero/boat-back.png';
+import boatFront from '../../assets/hero/boat-front.png';
+import ripples from '../../assets/hero/ripples.png';
+import beaverIcon from '../../assets/hero/beaver-icon.svg';
+import discordIcon from '../../assets/hero/discord_regular.svg';
+import instagramIcon from '../../assets/hero/instagram_regular.svg';
+import mailIcon from '../../assets/hero/mail_open_regular.svg';
+---
+
+<section
+	id="hero"
+	data-hero-section
+	class="relative isolate w-full h-[100svh] min-h-[42rem] overflow-hidden bg-[#82bdf0] min-[480px]:h-auto min-[480px]:min-h-0 min-[480px]:aspect-[1440/1102]"
+>
+	<img
+		src={skyBackground.src}
+		alt=""
+		aria-hidden="true"
+		fetchpriority="high"
+		class="absolute inset-0 -z-20 h-full w-full object-cover object-center animate-[fade-in-up_0.8s_ease-out_both]"
+	/>
+
+	{/* Nav bar — frosted glass; a cursor-tracking shine sweeps it on hover (pointer devices only, so mobile keeps the default look). */}
+	<nav
+		data-glass-nav
+		aria-label="Main navigation"
+		class="group absolute top-4 left-1/2 z-40 flex w-[calc(100%-2rem)] -translate-x-1/2 items-center justify-between overflow-hidden rounded-full border border-white/30 bg-white/25 px-4 py-3 text-white shadow-sm backdrop-blur-md transition-colors duration-300 animate-[fade-in-up_0.8s_ease-out_600ms_both] min-[480px]:top-[4.6%] min-[480px]:w-[77.8%] min-[480px]:px-6 [@media(hover:hover)]:hover:border-white/50 [@media(hover:hover)]:hover:bg-white/35 [@media(hover:hover)]:hover:backdrop-blur-lg"
+	>
+		{/* Cursor-follow shine — positioned via --mx/--my custom properties set by the script below. */}
+		<div
+			aria-hidden="true"
+			class="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 [@media(hover:hover)]:group-hover:opacity-100"
+			style="background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.55), transparent 70%);"
+		></div>
+
+		<a href="#hero" class="relative flex shrink-0 items-center gap-2 no-underline">
+			<img src={beaverIcon.src} alt="" class="h-8 w-auto shrink-0 min-[480px]:h-10" />
+		</a>
+		<div class="relative hidden items-center gap-6 text-sm font-bold sm:flex min-[480px]:text-lg">
+			<a href="#about" class="text-white no-underline">About</a>
+			<a href="#sponsors" class="text-white no-underline">Sponsors</a>
+			<a href="#faq" class="text-white no-underline">FAQ</a>
+			<a href="#team" class="text-white no-underline">Team</a>
+		</div>
+	</nav>
+
+	<script>
+		const glassNav = document.querySelector<HTMLElement>('[data-glass-nav]');
+		if (glassNav && window.matchMedia('(hover: hover)').matches) {
+			glassNav.addEventListener('mousemove', (event) => {
+				const rect = glassNav.getBoundingClientRect();
+				const x = ((event.clientX - rect.left) / rect.width) * 100;
+				const y = ((event.clientY - rect.top) / rect.height) * 100;
+				glassNav.style.setProperty('--mx', `${x}%`);
+				glassNav.style.setProperty('--my', `${y}%`);
+			});
+		}
+	</script>
+
+	{/* Soft cloud layers from the Figma scene — drift continuously and loop back in from the left. */}
+	<div class="cloud-drift cloud-drift-slow pointer-events-none absolute -top-[4%] -left-[30%] -z-10 h-[48%] w-[88%] overflow-hidden min-[480px]:top-[11.9%] min-[480px]:-left-[12.4%] min-[480px]:h-[30.8%] min-[480px]:w-[25.1%]">
+		<img src={cloudTwo.src} alt="" class="absolute top-[-19.43%] left-0 h-[241.15%] w-[242.95%] max-w-none" />
+	</div>
+	<div class="cloud-drift cloud-drift-fast pointer-events-none absolute top-[14%] right-[-26%] -z-10 h-[42%] w-[92%] overflow-hidden min-[480px]:top-[34.6%] min-[480px]:right-[-6%] min-[480px]:h-[32.7%] min-[480px]:w-[55.6%]">
+		<img src={cloudOne.src} alt="" class="absolute top-[-79.28%] left-[-49.73%] h-[310.5%] w-[149.73%] max-w-none" />
+	</div>
+
+	{/* Ocean transition — sits just above the sky, behind the island/grass/beaver layers. */}
+	<div
+		class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[27%] bg-[length:100%_250%] bg-bottom bg-no-repeat min-[480px]:h-[46.8%] animate-[fade-in-up_0.8s_ease-out_100ms_both]"
+		style={`background-image: url(${ocean.src});`}
+		aria-hidden="true"
+	></div>
+
+	{/* Light beam shining down from the lighthouse. */}
+	<div class="pointer-events-none absolute right-[6%] bottom-[38%] z-[9] h-[36%] w-[40%] min-[480px]:top-[9%] min-[480px]:right-[6.5%] min-[480px]:bottom-auto min-[480px]:h-[36%] min-[480px]:w-[24%] animate-[fade-in-up_0.8s_ease-out_300ms_both]">
+		<img src={lightbeam.src} alt="" aria-hidden="true" class="h-full w-full object-contain object-bottom" />
+	</div>
+
+	{/* Headline. */}
+	<div class="pointer-events-none absolute top-[18%] left-[6%] z-20 text-white min-[480px]:top-[28%] min-[480px]:left-[5.35%] animate-[fade-in-up_0.8s_ease-out_500ms_both]">
+		<h1 class="londrina-solid-regular whitespace-nowrap text-[17vw] leading-[0.84] min-[480px]:text-[11.1vw]">Hack Canada</h1>
+		<p class="londrina-solid-regular whitespace-nowrap text-[clamp(1rem,4.5vw,1.5rem)] font-bold min-[480px]:mt-[1.5vw] min-[480px]:text-[2.22vw]">March 6–8 | In Person</p>
+	</div>
+
+	{/* Lighthouse island. The inner crop values mirror the exported Figma layers. */}
+	<div class="pointer-events-none absolute right-[-8%] bottom-[16%] z-10 h-[58%] w-[58%] overflow-hidden min-[480px]:top-[10%] min-[480px]:right-[3.1%] min-[480px]:h-[75.5%] min-[480px]:w-[32.4%] animate-[fade-in-up_0.8s_ease-out_200ms_both]">
+		<img src={lighthouse.src} alt="Lighthouse on the coast" class="absolute top-0 left-[22.45%] h-[74.12%] w-[102.45%] max-w-none" />
+	</div>
+	<div class="pointer-events-none absolute right-[-38%] bottom-[2%] z-[11] h-[45%] w-[104%] overflow-hidden min-[480px]:top-[39%] min-[480px]:right-[-0.6%] min-[480px]:h-[52.1%] min-[480px]:w-[41.1%] animate-[fade-in-up_0.8s_ease-out_250ms_both]">
+		<img src={grass.src} alt="" class="absolute top-[-109.21%] left-[-112.81%] h-[204.5%] w-[212.81%] max-w-none" />
+		<img src={flowers.src} alt="" class="absolute top-[-109.19%] left-[-113.57%] h-[204.44%] w-[212.74%] max-w-none" />
+		<img src={fence.src} alt="" class="absolute top-[-109.21%] left-[-110.79%] h-[204.5%] w-[212.81%] max-w-none" />
+	</div>
+
+	{/* Boat hull + ripples, floating beneath the beaver. */}
+	<div class="pointer-events-none absolute bottom-[8%] left-[4%] z-20 h-[31%] w-[76%] overflow-hidden min-[480px]:top-[52%] min-[480px]:bottom-[8.9%] min-[480px]:left-[6.5%] min-[480px]:h-[25.2%] min-[480px]:w-[42.9%] animate-[fade-in-up_0.8s_ease-out_350ms_both]">
+		<img src={ripples.src} alt="" class="absolute top-[-321.53%] left-[0.16%] h-[474.4%] w-[213.13%] max-w-none" />
+		<img src={boatBack.src} alt="" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
+	</div>
+
+	{/* Beaver and flag, kept as separate artwork layers for crisp scaling. */}
+	<div class="pointer-events-none absolute bottom-[17%] left-[-2%] z-20 h-[38%] w-[72%] overflow-hidden min-[480px]:top-[38%] min-[480px]:bottom-auto min-[480px]:left-[19.6%] min-[480px]:h-[32.7%] min-[480px]:w-[32.6%] animate-[fade-in-up_0.8s_ease-out_400ms_both]">
+		<img src={beaverStance.src} alt="Hack Canada beaver holding a flag" class="absolute top-[-41.29%] left-0 h-[141.36%] w-[139.82%] max-w-none" />
+		<img src={beaverPole.src} alt="" class="absolute top-[-41.98%] -left-[0.07%] h-[141.98%] w-[139.97%] max-w-none" />
+		<img src={beaverFlag.src} alt="" class="absolute top-[-41.55%] -left-[0.59%] h-[142.23%] w-[140.21%] max-w-none -rotate-[3.66deg]" />
+	</div>
+
+	{/* Boat bow, drawn above the beaver so it reads as standing inside the boat. */}
+	<div class="pointer-events-none absolute bottom-[8%] left-[4%] z-30 h-[31%] w-[76%] overflow-hidden min-[480px]:top-[52%] min-[480px]:bottom-[8.9%] min-[480px]:left-[6.5%] min-[480px]:h-[25.2%] min-[480px]:w-[42.9%] animate-[fade-in-up_0.8s_ease-out_450ms_both]">
+		<img src={boatFront.src} alt="Wooden boat floating on the water" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
+	</div>
+</section>
+
+<style>
+	@keyframes drift-right {
+		from {
+			transform: translateX(-80vw);
+		}
+		to {
+			transform: translateX(180vw);
+		}
+	}
+
+	@keyframes fade-in-up {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	.cloud-drift {
+		animation-name: drift-right, fade-in;
+		animation-timing-function: linear, ease-out;
+		animation-iteration-count: infinite, 1;
+		animation-fill-mode: none, both;
+	}
+
+	.cloud-drift-slow {
+		animation-duration: 90s, 0.8s;
+		animation-delay: -30s, 50ms;
+	}
+
+	.cloud-drift-fast {
+		animation-duration: 65s, 0.8s;
+		animation-delay: -21.6s, 100ms;
+	}
+</style>
