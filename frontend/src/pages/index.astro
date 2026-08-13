@@ -4,6 +4,8 @@ import Hero from '../components/hero/Hero.astro';
 import Layout from '../layouts/Layout.astro';
 import AboutMeAstroComponent from '../components/aboutme/AboutMe.astro';
 import LastYearAstroComponent from '../components/lastyear/LastYear.astro';
+import SponsorsJudges from '../components/SponsorsJudges.astro';
+import BubbleTransition from '../components/BubbleTransition.astro';
 ---
 
 <Layout>
@@ -11,4 +13,14 @@ import LastYearAstroComponent from '../components/lastyear/LastYear.astro';
 	<Welcome />
 	<AboutMeAstroComponent></AboutMeAstroComponent>
 	<LastYearAstroComponent></LastYearAstroComponent>
+	<SponsorsJudges />
+	{/*
+	  Sits outside the sections on purpose: the overlay is `position: fixed`, and a
+	  transformed ancestor (.canvas inside SponsorsJudges carries a scale) would
+	  make it fixed to that element instead of the viewport.
+
+	  Anchored to #sponsors-judges, so the bubble wall peaks exactly on the seam
+	  where the page leaves the beach sections and dives into the water.
+	*/}
+	<BubbleTransition anchor="#sponsors-judges" span={2.2} />
 </Layout>

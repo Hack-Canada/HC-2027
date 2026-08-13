@@ -1,5 +1,263 @@
 @import "tailwindcss";
 
+/* Fonts loaded via <link> in Layout.astro (Google Fonts + Fontshare) */
+@theme {
+  --font-display: "Londrina Solid", "Inter", cursive;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-switzer: "Switzer", "Inter", system-ui, sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+/*
+ * Fixed 1440px-wide Figma canvas that scales down proportionally on
+ * narrower viewports (chosen behaviour: "scale the whole canvas").
+ * Each frame sets its own natural height via the --canvas-h variable so the
+ * scaled viewport reserves the correct vertical space.
+ */
+.canvas-viewport {
+  width: 100%;
+  overflow: hidden;
+  /* aspect-ratio is the no-JS fallback for reserved height; fit() below sets an
+     explicit pixel height once JS runs. --canvas-ar is "1440 / <naturalHeight>".
+     The canvas fills the full viewport width (scales up past 1440px too). */
+  aspect-ratio: var(--canvas-ar);
+}
+
+.canvas {
+  position: relative;
+  width: 1440px;
+  height: var(--canvas-h);
+  transform-origin: top left;
+  /* scale is applied by fit() in Layout.astro (can't divide two lengths in CSS). */
+  transform: scale(var(--canvas-scale, 1));
+}
+
+/*
+ * Horizontal-scroll ("pinned") section: the sticky viewport stays in place
+ * while the wide track pans left→right, driven by vertical scroll in the inline
+ * script in DesktopTwo.astro. Section height (the pin distance) is set by JS.
+ */
+.hpin {
+  position: relative;
+}
+
+.hpin-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.hpin-track {
+  position: relative;
+  transform-origin: top left;
+  will-change: transform;
+}
+
+/*
+ * Hero scene ambient motion: clouds drift slowly across the sky, and the beaver
+ * + boat bob together on the water. Decorative — off under reduced motion.
+ */
+@keyframes hero-drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(var(--drift, 40px)); }
+}
+@keyframes hero-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50%      { transform: translateY(-12px) rotate(calc(var(--r, 0deg) + 1.2deg)); }
+}
+.hero-cloud {
+  animation: hero-drift var(--ddur, 28s) ease-in-out infinite alternate;
+}
+.hero-bob {
+  animation: hero-bob var(--bdur, 5.5s) ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-cloud,
+  .hero-bob {
+    animation: none !important;
+  }
+}
+
+/*
+ * Desktop-2 (horizontal band) ambient motion: gently floating treasure coins
+ * and team profile-coins, twinkling sparkles, a bobbing chest, and swaying FAQ
+ * kelp. Purely decorative — disabled under prefers-reduced-motion.
+ */
+@keyframes coin-float {
+  0%, 100% { transform: translateY(calc(var(--fl, 12px) * -1)); }
+  50%      { transform: translateY(var(--fl, 12px)); }
+}
+@keyframes d2-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+  50%      { opacity: 1;    transform: scale(1) rotate(15deg); }
+}
+@keyframes chest-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--chestRot, 0deg)); }
+  50%      { transform: translateY(-9px) rotate(var(--chestRot, 0deg)); }
+}
+@keyframes kelp-sway {
+  0%, 100% { transform: rotate(var(--kA, -2.2deg)); }
+  50%      { transform: rotate(var(--kB, 2.2deg)); }
+}
+.d2-float {
+  animation: coin-float var(--fdur, 5s) ease-in-out var(--fdelay, 0s) infinite;
+}
+.d2-twinkle {
+  animation: d2-twinkle var(--tdur, 2.6s) ease-in-out var(--tdelay, 0s) infinite;
+}
+.d2-chest {
+  animation: chest-bob 6s ease-in-out infinite;
+}
+.d2-kelp {
+  transform-origin: bottom center;
+  animation: kelp-sway var(--kdur, 7s) ease-in-out var(--kdelay, 0s) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .d2-float,
+  .d2-twinkle,
+  .d2-chest,
+  .d2-kelp {
+    animation: none !important;
+  }
+}
+
+/*
+ * Scroll-driven beaver mascot that walks the footstep trail through the sand
+ * section. It lives inside the DesktopOne .canvas (canvas coordinates, so it
+ * scales with the scene). Position + sprite + transform are set by the driver
+ * in Layout.astro. Hidden outside its section via opacity.
+ */
+.beaver-walker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 160px;
+  height: 160px;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  will-change: transform, left, top;
+}
+
+.beaver-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.25));
+}
+
+/*
+ * Ambient "swim layer": colored sea creatures (Figma "Sea animals" +
+ * "Beavers swimming") that drift/bob through the Sponsors and Judges
+ * sections. Each layer is inserted in the DOM AFTER its section background
+ * but BEFORE the bubbles/text, so creatures pass behind the content while
+ * floating above the water. Two nested transforms compose without fighting:
+ * the outer element carries the long horizontal journey (or a slow vertical
+ * float), an inner wrapper adds a gentle bob / jelly-pulse / sway, and the
+ * <img> only holds the horizontal flip that faces the sprite into its travel.
+ */
+.swim-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.swim {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+}
+
+.swim-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.92;
+  filter: drop-shadow(0 8px 10px rgba(0, 20, 40, 0.28));
+}
+.swim-img.flip {
+  transform: scaleX(-1);
+}
+
+/* Motion drivers (outer element) */
+.swim--drift-r {
+  animation: swim-r var(--dur, 32s) linear var(--delay, 0s) infinite;
+}
+.swim--drift-l {
+  animation: swim-l var(--dur, 32s) linear var(--delay, 0s) infinite;
+}
+.swim--float {
+  animation: bob-v var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+}
+
+/* Secondary motion (inner wrapper) */
+.swim-bob {
+  animation: bob var(--bdur, 6s) ease-in-out var(--bdelay, 0s) infinite;
+}
+.swim-jelly {
+  transform-origin: center top;
+  animation: jelly var(--bdur, 5s) ease-in-out var(--bdelay, 0s) infinite;
+}
+.swim-sway {
+  transform-origin: center;
+  animation: sway var(--bdur, 5s) ease-in-out var(--bdelay, 0s) infinite;
+}
+
+@keyframes swim-r {
+  from { transform: translateX(-480px); }
+  to   { transform: translateX(1540px); }
+}
+@keyframes swim-l {
+  from { transform: translateX(1540px); }
+  to   { transform: translateX(-480px); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(var(--bob, 16px)); }
+}
+@keyframes bob-v {
+  0%, 100% { transform: translateY(calc(var(--bob, 22px) * -1)); }
+  50%      { transform: translateY(var(--bob, 22px)); }
+}
+@keyframes jelly {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50%      { transform: translateY(-22px) scale(1.05, 0.93); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(var(--swA, -7deg)); }
+  50%      { transform: rotate(var(--swB, 7deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swim,
+  .swim-bob,
+  .swim-jelly,
+  .swim-sway {
+    animation: none !important;
+  }
+  /* Park the horizontal swimmers at a sensible on-screen resting spot. */
+  .swim--drift-r,
+  .swim--drift-l {
+    transform: translateX(var(--rest, 620px));
+  }
+}
+
+/* ── from development-v1 ──────────────────────────────────────────────────────
+   Kept verbatim so the hand-built sections (Hero / AboutMe / LastYear) render
+   exactly as they do on that branch. The canvas rules above only apply to
+   .canvas-viewport, so the two styling systems sit side by side. */
+
 html,
 body {
   overflow-x: clip;

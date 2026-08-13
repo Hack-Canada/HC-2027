@@ -1,0 +1,278 @@
+---
+// Figma "HC-27 Web Design" · Mid-fi · Desktop - 2 (node 704:1218).
+// In the Figma canvas this frame sits to the RIGHT of the bottom of Desktop-1,
+// so it is the seamless horizontal continuation of the sea floor: once the
+// bottom of Desktop-1 is reached, vertical scrolling pans this wide band
+// left→right (FAQs → Meet the Team). Driven by the pin logic in Layout.astro.
+//
+// Frame is 3884×893 in Figma; the track matches that 1:1 and its height maps to
+// the viewport height. Assets are the shared sea-floor set plus the Meet-the-
+// Team assets from the Website-Assets file ("FAQ/Meet the team page", node 4:3).
+const UNDERSEA = "/figma/6331dbefafc7b3e8e7849ba3a39550233b9faabc.png";
+const SUNLIGHT = "/figma/1daed09dd1323dccea6cbae57b77ae8dce46de01.png";
+const SANDSHORE = "/figma/35b26bda0e5f77f7a2cacd3e6528a7c795c14a6a.png";
+const TREASURE = "/figma/3681852b9c8b8f6ab5a8b1527c41dbe20d1d41bd.png"; // open glowing chest
+const COIN = "/figma/b54c2090c1f6a3d0ccad142c3ff2c51587a6e1bb.png"; // gold HC-27 coin
+const ROCK = "/figma/c692718dbc8e8b7911bd948971cb96f4c15ba52b.png";
+const PROFILE = "/figma/team-profile-coin.png"; // "Meet the Team" avatar frame
+const STARFISH = [
+  "/figma/deco-starfish-1.png",
+  "/figma/deco-starfish-2.png",
+  "/figma/deco-starfish-3.png",
+];
+const CLAM = "/figma/deco-clam.png";
+const CONCH = "/figma/deco-conch.png";
+
+// Wide horizontal band design size (px), matching the Figma frame 1:1.
+const TRACK_W = 3884;
+const TRACK_H = 893;
+
+// --- FAQs: two green kelp "scrolls", each with 6 alternating question banners.
+const kelps = [
+  { x: 360, y: 60, kdur: "7s", kdelay: "0s" },
+  { x: 880, y: 60, kdur: "8.5s", kdelay: "-2s" },
+];
+const BANNERS = 6;
+
+// --- Meet the Team: profile-coin avatars floating in an arc around the open
+// treasure chest (as if spilling out of it). Centre is a placeholder photo slot.
+const teamCoins = [
+  { x: 2560, y: 150, size: 150, tint: "#ffe6c2", fdur: "5.5s", fdelay: "0s", fl: 14 },
+  { x: 2952, y: 60, size: 160, tint: "#d6efff", fdur: "6.4s", fdelay: "-2.2s", fl: 15 },
+  { x: 3360, y: 122, size: 150, tint: "#ffd9de", fdur: "5.8s", fdelay: "-3.4s", fl: 13 },
+  { x: 3540, y: 372, size: 146, tint: "#e6ffe0", fdur: "6.8s", fdelay: "-0.8s", fl: 15 },
+];
+const goldCoins = [
+  { x: 2688, y: 430, size: 92, fdur: "4.6s", fdelay: "-2s", fl: 10 },
+  { x: 3236, y: 150, size: 78, fdur: "5.1s", fdelay: "-3.5s", fl: 9 },
+];
+const sparkles = [
+  { x: 2812, y: 300, size: 42, tdur: "2.4s", tdelay: "0s" },
+  { x: 3300, y: 300, size: 52, tdur: "3.1s", tdelay: "-1s" },
+  { x: 3130, y: 96, size: 30, tdur: "2.7s", tdelay: "-1.6s" },
+  { x: 3470, y: 540, size: 34, tdur: "2.9s", tdelay: "-0.5s" },
+];
+
+// Sea-floor decorations (starfish / shells / small rocks) scattered on the sand.
+const deco = [
+  { src: STARFISH[0], x: 1360, y: 690, size: 104, rot: -16 },
+  { src: STARFISH[2], x: 2320, y: 700, size: 96, rot: 10 },
+  { src: STARFISH[1], x: 3040, y: 762, size: 92, rot: -8 },
+  { src: CONCH, x: 2020, y: 736, size: 82, rot: 6 },
+  { src: CLAM, x: 3720, y: 748, size: 78, rot: -6 },
+];
+const SPARKLE_PATH =
+  "M12 0C13.2 8 16 10.8 24 12C16 13.2 13.2 16 12 24C10.8 16 8 13.2 0 12C8 10.8 10.8 8 12 0Z";
+---
+
+<section class="hpin" data-track-w={TRACK_W} data-track-h={TRACK_H}>
+  <div class="hpin-sticky">
+    <div
+      class="hpin-track bg-[#2f6fb0]"
+      style={`width:${TRACK_W}px; height:${TRACK_H}px;`}
+    >
+      <!-- Undersea background, tiled across the width -->
+      <div
+        class="absolute inset-0 bg-repeat-x"
+        style={`background-image:url(${UNDERSEA}); background-size:auto 100%;`}
+      >
+      </div>
+
+      <!-- Sunlight rays -->
+      {
+        [340, 2900].map((x, i) => (
+          <div
+            class="absolute flex h-[1300px] w-[1400px] items-center justify-center mix-blend-plus-lighter"
+            style={`left:${x}px; top:-320px;`}
+          >
+            <div class="rotate-[20.61deg]">
+              <div
+                class="relative h-[1080px] w-[1220px] overflow-hidden"
+                style={`opacity:${i === 1 ? 0.42 : 0.3};`}
+              >
+                <img
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class="absolute left-[-160.84%] top-[-8.79%] h-[215.5%] w-[269.53%] max-w-none"
+                  src={SUNLIGHT}
+                />
+              </div>
+            </div>
+          </div>
+        ))
+      }
+
+      <!-- Sea-floor sandshore along the bottom -->
+      <div
+        class="absolute bottom-[-140px] left-[-120px] h-[320px] bg-repeat-x"
+        style={`width:${TRACK_W + 240}px; background-image:url(${SANDSHORE}); background-size:auto 320px; background-position:0 -140px;`}
+      >
+      </div>
+
+      <!-- ================= FAQs zone (left) ================= -->
+      <p
+        class="absolute left-[60px] top-[70px] font-display text-[130px] text-white [text-shadow:0px_4px_24px_rgba(0,0,0,0.25)]"
+      >
+        FAQs
+      </p>
+
+      {
+        kelps.map((k) => (
+          <div class="absolute" style={`left:${k.x}px; top:${k.y}px;`}>
+            <div
+              class="d2-kelp relative h-[560px] w-[26px]"
+              style={`--kdur:${k.kdur}; --kdelay:${k.kdelay};`}
+            >
+              {/* kelp stalk */}
+              <div
+                class="absolute inset-x-0 top-0 h-full rounded-full"
+                style="background:linear-gradient(180deg,#4ac653,#2e9e37 70%,#26862f); box-shadow:inset -5px 0 7px rgba(0,0,0,0.18), 0 4px 8px rgba(0,0,0,0.18);"
+              />
+              {/* question banners, alternating sides */}
+              {Array.from({ length: BANNERS }).map((_, i) => {
+                const right = i % 2 === 0;
+                const top = 44 + i * 82;
+                return (
+                  <div
+                    class="absolute w-[188px]"
+                    style={`top:${top}px; ${right ? "left:16px" : "right:16px"}; transform:rotate(-7deg);`}
+                  >
+                    <div class="flex h-[52px] items-center rounded-[7px] bg-[#239b15] px-[18px] shadow-[0px_3px_6px_rgba(0,0,0,0.28)]">
+                      <span class="font-display text-[19px] whitespace-nowrap text-white">
+                        question?!
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))
+      }
+
+      <!-- Big rock between the two zones -->
+      <div class="absolute left-[1660px] top-[560px] h-[190px] w-[210px]">
+        <div class="absolute inset-0 overflow-hidden">
+          <img
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="absolute left-[-457.26%] top-[-336.65%] h-[436.65%] w-[654.25%] max-w-none"
+            src={ROCK}
+          />
+        </div>
+      </div>
+      <!-- Small rock near FAQs -->
+      <div class="absolute left-[250px] top-[694px] h-[110px] w-[105px]">
+        <div class="absolute inset-0 overflow-hidden">
+          <img
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="absolute left-[-457.26%] top-[-336.65%] h-[436.65%] w-[654.25%] max-w-none"
+            src={ROCK}
+          />
+        </div>
+      </div>
+
+      <!-- Sea-floor decorations (starfish / shells) -->
+      {
+        deco.map((d) => (
+          <img
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="absolute max-w-none drop-shadow-[0_6px_6px_rgba(0,20,40,0.25)]"
+            style={`left:${d.x}px; top:${d.y}px; width:${d.size}px; transform:rotate(${d.rot}deg);`}
+            src={d.src}
+          />
+        ))
+      }
+
+      <!-- ================= Meet the Team zone (right) ================= -->
+      <p
+        class="absolute left-[2520px] top-[36px] w-[560px] font-display text-[86px] text-white [text-shadow:0px_4px_32px_rgba(0,0,0,0.25)]"
+      >
+        Meet the Team
+      </p>
+
+      <!-- Warm glow behind the treasure -->
+      <div
+        class="absolute left-[2860px] top-[210px] h-[640px] w-[760px] mix-blend-plus-lighter"
+        style="background:radial-gradient(closest-side, rgba(255,220,130,0.55), rgba(255,220,130,0) 70%);"
+      >
+      </div>
+
+      <!-- Sparkles around the treasure -->
+      {
+        sparkles.map((s) => (
+          <svg
+            class="d2-twinkle absolute"
+            style={`left:${s.x}px; top:${s.y}px; width:${s.size}px; height:${s.size}px; --tdur:${s.tdur}; --tdelay:${s.tdelay};`}
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d={SPARKLE_PATH} fill="#fffefb" />
+          </svg>
+        ))
+      }
+
+      <!-- Gold treasure coins -->
+      {
+        goldCoins.map((c) => (
+          <img
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="d2-float absolute drop-shadow-[0_8px_8px_rgba(0,20,40,0.28)]"
+            style={`left:${c.x}px; top:${c.y}px; width:${c.size}px; --fdur:${c.fdur}; --fdelay:${c.fdelay}; --fl:${c.fl}px;`}
+            src={COIN}
+          />
+        ))
+      }
+
+      <!-- Team profile-coin avatars -->
+      {
+        teamCoins.map((c) => (
+          <div
+            class="d2-float absolute"
+            style={`left:${c.x}px; top:${c.y}px; width:${c.size}px; height:${c.size}px; --fdur:${c.fdur}; --fdelay:${c.fdelay}; --fl:${c.fl}px;`}
+          >
+            {/* placeholder avatar fill behind the coin frame */}
+            <div
+              class="absolute top-1/2 left-1/2 size-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={`background:radial-gradient(circle at 38% 32%, #ffffff, ${c.tint} 78%);`}
+            />
+            <img
+              alt="Team member"
+              loading="lazy"
+              decoding="async"
+              class="absolute inset-0 size-full drop-shadow-[0_8px_10px_rgba(0,20,40,0.3)]"
+              src={PROFILE}
+            />
+          </div>
+        ))
+      }
+
+      <!-- Treasure chest (open, glowing) -->
+      <img
+        alt="Treasure chest"
+        loading="lazy"
+        decoding="async"
+        class="d2-chest absolute drop-shadow-[0_14px_16px_rgba(0,20,40,0.32)]"
+        style="left:2900px; top:300px; width:620px; --chestRot:-4deg;"
+        src={TREASURE}
+      />
+
+      <!-- Scroll hint -->
+      <div
+        class="absolute bottom-[40px] left-1/2 flex -translate-x-1/2 items-center gap-[10px] font-switzer text-[20px] text-white/80"
+      >
+        <span>scroll</span>
+        <span class="text-[26px]">→</span>
+      </div>
+    </div>
+  </div>
+</section>
