@@ -10,24 +10,26 @@
 //   0.45-0.55 peak, ~57% of the viewport covered · 0.70 cluster descending
 //   0.85 five trailing bubbles only · 1.00 clear
 //
-// The overlay is `position: fixed` over the viewport rather than a sticky wrapper:
-// this page is one fixed 1440px-wide canvas scaled to the viewport, so there is no
-// normal document flow to hang a sticky transition area off. `at` is a canvas Y
-// coordinate — peak coverage happens as that point crosses the viewport centre —
-// and `span` is the length of the whole transition in viewport heights.
+// The overlay is `position: fixed` over the viewport rather than a sticky wrapper,
+// so it can sit above whatever sections it is washing between.
+//
+// `anchor` is a selector for the element the transition is centred on: peak
+// coverage lands as that element's top edge crosses the middle of the viewport, so
+// pointing it at the incoming section puts the densest moment exactly on the seam.
+// `span` is the length of the whole transition in viewport heights.
 //
 // Bubble data and motion maths live in src/lib/bubbleWash.js so the same source
 // drives this component and the check script.
 import { BUBBLES, ART_SRC } from "../lib/bubbleWash.js";
 
 interface Props {
-  at: number;
+  anchor: string;
   span?: number;
 }
-const { at, span = 1.8 } = Astro.props;
+const { anchor, span = 1.8 } = Astro.props;
 ---
 
-<div class="bubble-wash" data-at={at} data-span={span} aria-hidden="true">
+<div class="bubble-wash" data-anchor={anchor} data-span={span} aria-hidden="true">
   <!-- Soft wash that peaks with the cluster. The bubble art has transparent
        centres, so rims alone cannot obscure the section behind; this carries the
        midpoint. -->
@@ -116,12 +118,10 @@ const { at, span = 1.8 } = Astro.props;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   for (const root of document.querySelectorAll<HTMLElement>(".bubble-wash")) {
-    const at = Number(root.dataset.at) || 0;
+    const anchorEl = document.querySelector<HTMLElement>(root.dataset.anchor || "");
     const span = Number(root.dataset.span) || 1.8;
     const veil = root.querySelector<HTMLElement>(".bubble-wash__veil")!;
-    // The canvas whose coordinate space `at` belongs to; its --canvas-scale
-    // converts canvas px to page px. Absent (plain page) means scale 1.
-    const canvas = document.querySelector<HTMLElement>(".canvas");
+    if (!anchorEl) continue;
     const els = [...root.querySelectorAll<HTMLElement>(".bubble-wash__b")];
 
     let active: { el: HTMLElement; cfg: (typeof BUBBLES)[number] }[] = [];
@@ -165,14 +165,13 @@ const { at, span = 1.8 } = Astro.props;
 
     function frame(now: number) {
       if (innerWidth !== measuredW || innerHeight !== measuredH) measure();
-      const scale = canvas
-        ? parseFloat(getComputedStyle(canvas).getPropertyValue("--canvas-scale")) || 1
-        : 1;
       const vh = innerHeight;
-      // Peak coverage when canvas Y `at` reaches the viewport centre; the whole
-      // transition takes `span` viewport heights of scrolling.
+      // Peak coverage as the anchor's top edge reaches the middle of the viewport.
+      // Read live from the layout rather than a fixed coordinate, so the wash stays
+      // on its seam no matter how tall the sections above it end up being.
+      const seam = anchorEl!.getBoundingClientRect().top + scrollY;
       const len = vh * span;
-      const t = len > 0 ? clamp01((scrollY + vh * 0.5 - (at * scale - len / 2)) / len) : 0;
+      const t = len > 0 ? clamp01((scrollY + vh * 0.5 - (seam - len / 2)) / len) : 0;
       const hidden = t <= 0.001 || t >= 0.999;
 
       // While the wash is on screen this runs every frame even if the scroll has

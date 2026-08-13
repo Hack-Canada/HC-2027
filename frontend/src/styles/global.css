@@ -252,3 +252,48 @@ body {
     transform: translateX(var(--rest, 620px));
   }
 }
+
+/* ── from development-v1 ──────────────────────────────────────────────────────
+   Kept verbatim so the hand-built sections (Hero / AboutMe / LastYear) render
+   exactly as they do on that branch. The canvas rules above only apply to
+   .canvas-viewport, so the two styling systems sit side by side. */
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  min-width: 20rem;
+}
+
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  [data-gsap-drag] {
+    cursor: default !important;
+    touch-action: pan-y !important;
+  }
+}
+
+.londrina-solid-thin {
+  font-family: "Londrina Solid", sans-serif;
+  font-weight: 100;
+  font-style: normal;
+}
+
+.londrina-solid-light {
+  font-family: "Londrina Solid", sans-serif;
+  font-weight: 300;
+  font-style: normal;
+}
+
+.londrina-solid-regular {
+  font-family: "Londrina Solid", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.londrina-solid-black {
+  font-family: "Londrina Solid", sans-serif;
+  font-weight: 900;
+  font-style: normal;
+}
