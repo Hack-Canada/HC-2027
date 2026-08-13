@@ -1,32 +1,67 @@
 ---
 // ── Judges ────────────────────────────────────────────────────────────────────
-// Each judge is a sea-creature line-art frame with a 197px circular window cut
-// for their photo — `frame` and `hole` come straight off the Mid-fi canvas
-// (nodes 1039:118-126). `hole` is the window's offset inside its frame.
-// The shark's window reads x=1234 in Figma, which lands outside its own frame;
-// normalised to 77 to match the offset every sibling uses.
+// Each judge is a sea-creature line-art frame with a circular window for their
+// photo. The creature drawings are all different shapes and sizes, and each one's
+// body sits in a different place inside its own image, so the art cannot simply be
+// dropped on a grid.
+//
+// The **photo circles** are what the eye tracks down the page, so those are what
+// gets gridded: every circle is snapped to an exact 3x3 lattice, and each creature
+// is then positioned *from* its own circle using a per-creature offset, so the art
+// still frames its photo the way it was drawn to.
+//
+// Before this the circles were placed straight off the Figma artboard and drifted
+// badly — 179px of vertical spread across the bottom row and 77px of horizontal
+// spread down the middle column, with label baselines ragging by up to 56px.
 const JUDGE_HOLE = 197;
+const R = JUDGE_HOLE / 2;
+
+// Circle centres. Columns are evenly spaced about the 1440px canvas centre; rows
+// are evenly spaced with room underneath each for the name and role.
+const COL_X = [280, 720, 1160];
+const ROW_Y = [12700, 13200, 13700];
+
+// `hole` is where this creature's body sits inside its own frame, i.e. where the
+// window has to go for the art to wrap it. Taken from the drawings, not the grid.
 const judges = [
-  { art: "/figma/judge-jellyfish.png",   creature: "Jellyfish",  frame: { left: 133,  top: 12457, width: 312, height: 395 }, hole: { dx: 38,  dy: 152 } },
-  { art: "/figma/judge-seal.png",        creature: "Seal",       frame: { left: 542,  top: 12439, width: 312, height: 395 }, hole: { dx: 57,  dy: 152 } },
-  { art: "/figma/judge-starfish.png",    creature: "Starfish",   frame: { left: 968,  top: 12439, width: 351, height: 395 }, hole: { dx: 63,  dy: 143 } },
-  { art: "/figma/judge-turtle.png",      creature: "Turtle",     frame: { left: 102,  top: 12979, width: 386, height: 330 }, hole: { dx: 75,  dy: 81 } },
-  { art: "/figma/judge-manatee.png",     creature: "Manatee",    frame: { left: 575,  top: 12967, width: 351, height: 308 }, hole: { dx: 27,  dy: 111 } },
-  { art: "/figma/judge-shark-side.png",  creature: "Shark",      frame: { left: 985,  top: 13008, width: 351, height: 300 }, hole: { dx: 77,  dy: 64 } },
-  { art: "/figma/judge-shark-front.png", creature: "Shark",      frame: { left: 119,  top: 13451, width: 351, height: 333 }, hole: { dx: 66,  dy: 122 } },
-  // Octopus is the one frame that needed normalising. Figma gives it a 513x518
-  // frame — far larger than every sibling (~310-390) — and, uniquely, offsets the
-  // image 216px BELOW the frame origin so the frame clips off the lower 40% of the
-  // creature. Reproduced literally it rendered a giant part-octopus. Re-sized to
-  // 423x440 about the same centre (687, 13601) so its line weight matches the
-  // others, with the window over its head (Figma puts the window at 55%/24% of the
-  // *image*, i.e. on the head once the 216px offset is accounted for).
-  // dx centres the window on the head, whose horizontal midpoint measures ~0.72 of
-  // the art width (the art fills this frame exactly — both are 0.961 aspect).
-  { art: "/figma/judge-octopus.png",     creature: "Octopus",    frame: { left: 476,  top: 13381, width: 423, height: 440 }, hole: { dx: 200, dy: 21 } },
-  { art: "/figma/judge-pufferfish.png",  creature: "Pufferfish", frame: { left: 971,  top: 13482, width: 329, height: 358 }, hole: { dx: 83,  dy: 99 } },
-].map((j) => ({ ...j, name: "Firstname Lastname", role: "Role · Company", photo: null as string | null }));
+  { art: "/figma/judge-jellyfish.png",   creature: "Jellyfish",  col: 0, row: 0, w: 312, h: 395, hole: { dx: 38,  dy: 152 } },
+  { art: "/figma/judge-seal.png",        creature: "Seal",       col: 1, row: 0, w: 312, h: 395, hole: { dx: 57,  dy: 152 } },
+  { art: "/figma/judge-starfish.png",    creature: "Starfish",   col: 2, row: 0, w: 351, h: 395, hole: { dx: 63,  dy: 143 } },
+  { art: "/figma/judge-turtle.png",      creature: "Turtle",     col: 0, row: 1, w: 386, h: 330, hole: { dx: 75,  dy: 81 } },
+  { art: "/figma/judge-manatee.png",     creature: "Manatee",    col: 1, row: 1, w: 351, h: 308, hole: { dx: 27,  dy: 111 } },
+  { art: "/figma/judge-shark-side.png",  creature: "Shark",      col: 2, row: 1, w: 351, h: 300, hole: { dx: 77,  dy: 64 } },
+  { art: "/figma/judge-shark-front.png", creature: "Shark",      col: 0, row: 2, w: 351, h: 333, hole: { dx: 66,  dy: 122 } },
+  // The octopus is drawn as a head with long trailing arms, so unlike its siblings
+  // almost all of its art hangs *below* the window rather than around it. Left at
+  // 423x440 it dominated the bottom row and dragged that row's label baseline 336px
+  // under the circles, against ~168px for the other two rows. Scaled to 372x387
+  // (same 0.961 aspect) it sits in line with the rest. The window is high on the
+  // frame because that is where its head is — the head's horizontal midpoint
+  // measures ~0.72 of the art width.
+  { art: "/figma/judge-octopus.png",     creature: "Octopus",    col: 1, row: 2, w: 372, h: 387, hole: { dx: 176, dy: 18 } },
+  { art: "/figma/judge-pufferfish.png",  creature: "Pufferfish", col: 2, row: 2, w: 329, h: 358, hole: { dx: 83,  dy: 99 } },
+].map((j) => ({
+  ...j,
+  name: "Firstname Lastname",
+  role: "Role · Company",
+  photo: null as string | null,
+  // Position the frame so this creature's window lands exactly on the lattice.
+  left: COL_X[j.col] - j.hole.dx - R,
+  top: ROW_Y[j.row] - j.hole.dy - R,
+  // Bob is phased by ROW, not per judge: the three in a row rise and fall
+  // together so each row always reads as a straight line of headshots, while the
+  // rows stay out of step with each other so the grid never moves as one block.
+  delay: -(j.row * 1.6),
+}));
+
+// One baseline per row, clearing the deepest-hanging creature in that row, so the
+// names line up with each other instead of following each creature's own height.
+const labelTop = ROW_Y.map((_, row) => {
+  const bottoms = judges.filter((j) => j.row === row).map((j) => j.top + j.h);
+  return Math.round(Math.max(...bottoms) + 16);
+});
 ---
+
 <!-- ===== Judges: sea-creature line-art frames with a photo window ===== -->
 <p
   class="-translate-x-1/2 [word-break:break-word] absolute font-display h-[212px] leading-[normal] left-1/2 not-italic text-[#d3f9ff] text-[149px] text-center text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] top-[12146px] w-[454px]"
@@ -36,8 +71,8 @@ const judges = [
 {judges.map((judge) => (
   <>
     <div
-      class="absolute"
-      style={`left:${judge.frame.left}px; top:${judge.frame.top}px; width:${judge.frame.width}px; height:${judge.frame.height}px;`}
+      class="judge absolute"
+      style={`left:${judge.left}px; top:${judge.top}px; width:${judge.w}px; height:${judge.h}px; --d:${judge.delay}s;`}
     >
       {/* Photo window sits under the line art so the creature frames it.
           Solid #D9D9D9 with no stroke or shadow, matching the Ellipse fill in
@@ -60,9 +95,42 @@ const judges = [
         class="absolute inset-0 h-full w-full object-contain pointer-events-none"
       />
     </div>
-    <div class="absolute text-center" style={`left:${judge.frame.left}px; top:${judge.frame.top + judge.frame.height + 10}px; width:${judge.frame.width}px;`}>
+    {/* Name and role sit on the row's shared baseline, centred on the column so
+        they line up with each other and with the circle above. */}
+    <div
+      class="absolute text-center"
+      style={`left:${COL_X[judge.col] - 190}px; top:${labelTop[judge.row]}px; width:380px;`}
+    >
       <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">{judge.name}</p>
       <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">{judge.role}</p>
     </div>
   </>
 ))}
+
+<style>
+  /* The creatures are suspended in open water next to drifting sea life, so a
+     still frame reads as pasted on. A slow bob is enough. Phased per row (see
+     `delay` above) so a row's three headshots always stay level with each other —
+     staggering every judge individually would have pulled them out of line, which
+     is the opposite of the point of the grid. */
+  .judge {
+    animation: judge-bob 7s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  @keyframes judge-bob {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -9px, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .judge {
+      animation: none;
+    }
+  }
+</style>
