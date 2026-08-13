@@ -2,9 +2,25 @@
 import Layout from "../layouts/Layout.astro";
 import DesktopOne from "../components/DesktopOne.astro";
 import DesktopTwo from "../components/DesktopTwo.astro";
+import BubbleTransition from "../components/BubbleTransition.astro";
 ---
 
 <Layout>
 	<DesktopOne />
 	<DesktopTwo />
+	{/*
+	  Lives outside the canvases on purpose: the overlay is `position: fixed`, and a
+	  transformed ancestor (.canvas carries a scale) would make it fixed to that
+	  element instead of the viewport.
+
+	  The band from canvas Y ~7913 to ~9700 used to hold 30 static bubbles copied
+	  straight out of the Figma artboard — they just sat there while you scrolled
+	  past. Those are gone; this animated wash replaces them, centred on the same
+	  band (midpoint ~8800) and spanning it (~1790 canvas px, about 2.2 viewport
+	  heights of scrolling). It also happens to be the waterline, so the wall peaks
+	  as the surface world gives way to the undersea one.
+
+	  Add more instances at other canvas Y values to wash other section seams.
+	*/}
+	<BubbleTransition at={8800} span={2.2} />
 </Layout>
