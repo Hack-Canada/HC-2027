@@ -74,6 +74,67 @@ export const BUBBLES = [
   { x: 90, size: 79, start: 0.59, dur: 0.39, drift: 12, rot: 8, phase: 1.9, depth: 2, art: 2, tier: 1 },
 ];
 
+/**
+ * Foam layer.
+ *
+ * The 34 bubbles above are the hand-placed "feature" ones. On their own they peak
+ * at roughly 60% of the viewport, and because the art has transparent centres you
+ * still read the page straight through the gaps. The reference animation instead
+ * packs the screen edge to edge until the outgoing scene is completely hidden, so
+ * this fills in around them with a much finer, denser field.
+ *
+ * Generated rather than hand-written, but from a fixed seed, so the layout is
+ * still fully deterministic — identical on every visit and while scrubbing
+ * backwards. Nothing here runs per frame; it is built once at module load.
+ */
+function mulberry32(seed) {
+  return function () {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let z = seed;
+    z = Math.imul(z ^ (z >>> 15), z | 1);
+    z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function buildFoam(count, seed) {
+  const rnd = mulberry32(seed);
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    // Bias toward small/medium: the reference foam is many modest bubbles, not a
+    // handful of giants.
+    const r = rnd();
+    const size = Math.round(r < 0.45 ? 62 + rnd() * 70 : r < 0.85 ? 132 + rnd() * 100 : 232 + rnd() * 110);
+    // Spread entry times widely so at the peak they blanket the full height
+    // rather than clumping into one horizontal ribbon.
+    const start = +(0.06 + rnd() * 0.36).toFixed(3);
+    const exit = 0.7 + rnd() * 0.14;
+    const dur = +Math.max(0.34, exit - start).toFixed(3);
+    // Thirds of the screen, with jitter, so the field stays even but not gridded.
+    const band = i % 3;
+    const x = +(band * 33.3 + rnd() * 36 - 2).toFixed(1);
+    const depth = r < 0.4 ? 1 : r < 0.8 ? 2 : 3;
+    out.push({
+      x: Math.max(-4, Math.min(104, x)),
+      size,
+      start,
+      dur,
+      drift: +((rnd() * 22 + 6) * (rnd() < 0.5 ? -1 : 1)).toFixed(1),
+      rot: +((rnd() * 12 + 4) * (rnd() < 0.5 ? -1 : 1)).toFixed(1),
+      phase: +(rnd() * 3).toFixed(2),
+      depth,
+      art: 1 + Math.floor(rnd() * 3),
+      // A quarter on mobile, three quarters on tablet.
+      tier: i % 4 === 0 ? 1 : i % 4 <= 2 ? 2 : 3,
+      foam: true,
+    });
+  }
+  return out;
+}
+
+BUBBLES.push(...buildFoam(120, 0x5eed1e));
+
 /** Per-depth base opacity: background bubbles read dimmer than foreground ones. */
 export const LAYER_OPACITY = [0, 0.55, 0.85, 1];
 
@@ -126,9 +187,17 @@ export function bubbleState(b, t, vh, sizeScale = 1) {
   };
 }
 
-/** Soft wash behind the cluster; peaks with the densest moment. */
+/**
+ * Opacity of the wash behind the cluster.
+ *
+ * This is what actually hides the outgoing section. The bubble art has transparent
+ * centres, so even a near-total blanket of sprites still reads through; the
+ * reference transition is effectively an opaque pale mass with bubble texture over
+ * it. A high exponent keeps the wash concentrated in the 0.4-0.6 window so the
+ * approach and the clear-out stay light instead of fogging the whole transition.
+ */
 export function veilOpacity(t) {
-  return Math.sin(Math.PI * clamp01(t)) ** 1.5 * 0.62;
+  return Math.sin(Math.PI * clamp01(t)) ** 3 * 0.92;
 }
 
 /**
