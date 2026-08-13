@@ -33,7 +33,7 @@ const { at, span = 1.8 } = Astro.props;
        midpoint. -->
   <div class="bubble-wash__veil"></div>
   {BUBBLES.map((b) => (
-    <div class="bubble-wash__b" data-depth={b.depth}>
+    <div class="bubble-wash__b" data-depth={b.depth} data-foam={b.foam ? "" : undefined}>
       <img src={ART_SRC[b.art]} alt="" decoding="async" loading="lazy" />
     </div>
   ))}
@@ -55,16 +55,24 @@ const { at, span = 1.8 } = Astro.props;
     position: absolute;
     inset: -10%;
     opacity: 0;
+    /* Flat tint carries the corners — two radials alone left them thin — with the
+       radials layered on for variation so it does not read as a plain fade. */
     background:
-      radial-gradient(60% 45% at 30% 35%, rgba(226, 246, 255, 0.55), transparent 70%),
-      radial-gradient(55% 40% at 72% 55%, rgba(198, 232, 252, 0.45), transparent 72%);
+      radial-gradient(58% 44% at 28% 33%, rgba(240, 251, 255, 0.75), transparent 72%),
+      radial-gradient(54% 40% at 74% 58%, rgba(206, 238, 253, 0.7), transparent 74%),
+      linear-gradient(180deg, rgb(222, 243, 253), rgb(196, 230, 250));
   }
 
   .bubble-wash__b {
     position: absolute;
     top: 0;
     left: 0;
-    /* Only transform and opacity are animated. */
+  }
+
+  /* Only transform and opacity are animated, and the sprites are only promoted to
+     their own compositor layers while the wash is on screen — with 150+ of them,
+     a permanent `will-change` would pin that many layers for the page's whole life. */
+  .bubble-wash.is-active .bubble-wash__b {
     will-change: transform, opacity;
   }
 
@@ -75,11 +83,14 @@ const { at, span = 1.8 } = Astro.props;
     object-fit: contain;
   }
 
-  /* Depth: background bubbles are dimmer and softly out of focus, foreground crisp. */
-  .bubble-wash__b[data-depth="1"] > img {
+  /* Depth: background bubbles are dimmer and softly out of focus, foreground crisp.
+     Scoped to the hand-placed bubbles only — blur is a per-element filter, and
+     applying it across the whole foam field would mean 150+ filtered layers. The
+     foam reads as depth through size and opacity instead. */
+  .bubble-wash__b[data-depth="1"]:not([data-foam]) > img {
     filter: blur(2.5px);
   }
-  .bubble-wash__b[data-depth="2"] > img {
+  .bubble-wash__b[data-depth="2"]:not([data-foam]) > img {
     filter: blur(0.6px);
   }
 
@@ -115,10 +126,19 @@ const { at, span = 1.8 } = Astro.props;
 
     let active: { el: HTMLElement; cfg: (typeof BUBBLES)[number] }[] = [];
     let sizeScale = 1;
+    let measuredW = 0;
+    let measuredH = 0;
 
     // Density and bubble size step down on smaller screens: fewer sprites to
     // composite, but the big foreground bubbles are kept so the wash still lands.
     function measure() {
+      // Don't latch onto a zero-size viewport: an element that gains its size
+      // after first paint (hidden pane, deferred layout) would otherwise be stuck
+      // on the mobile tier at a tiny scale until a resize event happened to fire.
+      // Layout.astro guards the canvas fitting the same way.
+      if (innerWidth <= 0 || innerHeight <= 0) return false;
+      measuredW = innerWidth;
+      measuredH = innerHeight;
       const maxTier = tierFor(innerWidth);
       sizeScale = sizeScaleFrom(innerWidth, innerHeight);
       active = [];
@@ -138,11 +158,13 @@ const { at, span = 1.8 } = Astro.props;
         el.style.marginLeft = -px / 2 + "px";
         active.push({ el, cfg });
       });
+      return true;
     }
 
     let wasHidden = false;
 
     function frame(now: number) {
+      if (innerWidth !== measuredW || innerHeight !== measuredH) measure();
       const scale = canvas
         ? parseFloat(getComputedStyle(canvas).getPropertyValue("--canvas-scale")) || 1
         : 1;
@@ -159,6 +181,8 @@ const { at, span = 1.8 } = Astro.props;
       // it is off screen there is nothing to update, so bail after hiding it.
       if (!hidden || !wasHidden) {
         wasHidden = hidden;
+
+        root.classList.toggle("is-active", !hidden);
 
         if (hidden) {
           root.style.opacity = "0";
@@ -197,6 +221,8 @@ const { at, span = 1.8 } = Astro.props;
 
     measure();
     addEventListener("resize", measure);
+    // frame() also re-measures whenever the viewport changes, which covers the
+    // case where it reported zero at load.
     // Driven from a rAF loop rather than a scroll listener, matching the rest of
     // this page: the in-app preview pane suppresses scroll events, which would
     // otherwise freeze the wash mid-transition.
