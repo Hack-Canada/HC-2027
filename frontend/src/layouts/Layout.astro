@@ -111,6 +111,22 @@ const {
 					p.shift = p.revealX
 						? Math.min(Math.max(0, vw / p.scale - p.revealX), p.revealMax)
 						: 0;
+					// Past 1.61:1 the viewport cuts the band's bottom off (see the scale note
+					// above). Publish how much, so content resting on the sea floor can be
+					// lifted clear of the cut and keep the framing the Figma frame intended
+					// rather than sliding out of view as the aspect widens.
+					p.track.style.setProperty(
+						"--clip-lift",
+						Math.max(0, p.trackH - vh / p.scale) + "px",
+					);
+					// The same shortfall as a unitless ratio: how much of the band's height is
+					// actually on screen, 1 when all of it is. Art sized for the full frame reads
+					// as oversized once the viewport shows only part of that frame, so anything
+					// that must stay in proportion to the VISIBLE band scales by this.
+					p.track.style.setProperty(
+						"--fit",
+						String(Math.min(1, vh / p.scale / p.trackH)),
+					);
 					p.track.style.setProperty("--reveal-shift", p.shift + "px");
 					p.travel = Math.max(0, (p.trackW + p.shift) * p.scale - vw);
 					p.section.style.height = vh + p.travel + "px";

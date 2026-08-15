@@ -260,6 +260,33 @@ body {
 }
 
 /*
+ * Rocks, pebbles and shells resting on the sea floor. One factor scales them as
+ * a group (--sand-prop-scale, set on the track), so the whole set keeps its
+ * relative proportions. The origin is each prop's bottom centre: shrinking about
+ * the centre would lift a prop off the sand it is sitting on, and shrinking
+ * about the top would sink it into the floor.
+ */
+.sand-prop {
+  /* Right-to-left: scale about the bottom centre, then ride --floor-rise. Props
+     move by exactly what the sea floor moves, so they can never drift off the
+     sand however far it is raised — the two are locked together. */
+  transform: translateY(calc(-1 * var(--floor-rise, 0px)))
+    scale(var(--sand-prop-scale, 1));
+  transform-origin: 50% 100%;
+}
+
+/*
+ * The sea floor itself — every sandshore layer. On a viewport too short to show
+ * the whole 893px band the floor would otherwise fall out the bottom, leaving a
+ * thin strip of sand under a wall of water. Raising it keeps the composition the
+ * Figma frame intended. Safe to move because the seam with DesktopOne is a
+ * property of the WATER at the top of the band; the sand is independent of it.
+ */
+.sea-floor {
+  transform: translateY(calc(-1 * var(--floor-rise, 0px)));
+}
+
+/*
  * ===================== Sea-floor skirt =====================
  * sandshore.png stops at design y ~941, but --band-h stretches the band past
  * that whenever the viewport is taller than the frame scales to (any aspect
@@ -284,11 +311,15 @@ body {
   background-repeat: no-repeat;
   background-position: left bottom;
   background-size: 100% 927%;
-  transform: scaleY(-1);
+  /* Rides --floor-rise with the sand it hangs off. The mirror runs first (about
+     the box centre), the rise after, so the skirt stays welded to its layer's
+     bottom edge. Its height carries a matching + var(--floor-rise) so it still
+     reaches the bottom of the band after moving up. */
+  transform: translateY(calc(-1 * var(--floor-rise, 0px))) scaleY(-1);
 }
 /* Layers Figma mirrored horizontally need the skirt mirrored the same way. */
 .sand-skirt-flipped {
-  transform: scale(-1, -1);
+  transform: translateY(calc(-1 * var(--floor-rise, 0px))) scale(-1, -1);
 }
 
 /*
