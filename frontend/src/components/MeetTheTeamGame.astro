@@ -1,0 +1,433 @@
+---
+// "Meet the Team" mini-game, rendered inside Desktop-2's frame in D2-LOCAL
+// coordinates so it pans and scales with the rest of the band.
+//
+// The loop starts on its own: an IntersectionObserver watches the stage, so the
+// first round fires the moment the pan brings Meet the Team into view. There is
+// no start button. Panning away mid-round stops the clock and resets, so a round
+// is never lost while it is off screen.
+//
+// The loop:
+//   ROUND  — six name coins spring out of the chest, a prompt names one of them,
+//            and a 3s timer runs. Clicking the named coin wins the round. Coins
+//            that are out drift slowly up and down (.mtt-coin-bob), each on its
+//            own period, so the group never pulses in unison.
+//   REVEAL — the winning coin flips over (its face is the cutout coin with a
+//            photo behind it) and grows into a card with name and fun fact.
+//   MISS   — a wrong pick or a timeout says who it was, the six jump back down
+//            into the chest, and a different six spring out.
+//
+// The roster is larger than the six on screen, so each round draws a fresh cast
+// (see nextSix). The six coins are permanent DOM nodes whose contents are
+// rewritten per round — cheaper than rebuilding them, and it keeps each coin's
+// slot, drift period and spring stagger stable.
+//
+// The stage is scaled by --fit (the share of the band the viewport shows,
+// published by the pin driver) so it shrinks with the treasure chest. The HUD is
+// deliberately NOT in the stage — see the note on HUD below.
+const A = "/figma/faq-team";
+
+// ---------------------------------------------------------------------------
+// PLACEHOLDER CONTENT.
+//
+// The six real names are the ones given; the rest are invented purely so the
+// roster is bigger than the board and the round-to-round rotation is visible.
+// Every invented entry is flagged `placeholder: true` — delete those and drop in
+// the real roster, and nothing else has to change. Chip's portrait is the real
+// asset from the Website-Assets file; everyone else falls back to an initial on
+// a coloured disc. All fun facts are invented except Chip's.
+// ---------------------------------------------------------------------------
+const roster = [
+  { name: "Faiz", photo: null, tint: "#6ea8d8", fact: "Can solve a Rubik's cube one-handed in under a minute." },
+  { name: "Amy", photo: null, tint: "#e2879b", fact: "Has visited every province and territory in Canada." },
+  { name: "Aly", photo: null, tint: "#7fbf9a", fact: "Once ate fourteen pancakes in a single sitting." },
+  { name: "Linus", photo: null, tint: "#b493d6", fact: "Plays jazz piano and writes Rust for fun." },
+  { name: "Tenzin", photo: null, tint: "#e0a45e", fact: "Builds mechanical keyboards between marathons." },
+  { name: "Chip", photo: `${A}/chip.png`, tint: "#d9a06a", fact: "Hack Canada's official mascot, and a very good beaver." },
+  { name: "Sam", photo: null, tint: "#79c2c7", fact: "Placeholder — swap in a real teammate.", placeholder: true },
+  { name: "Priya", photo: null, tint: "#d98fb4", fact: "Placeholder — swap in a real teammate.", placeholder: true },
+  { name: "Noah", photo: null, tint: "#8fa5db", fact: "Placeholder — swap in a real teammate.", placeholder: true },
+  { name: "Mei", photo: null, tint: "#8fc98a", fact: "Placeholder — swap in a real teammate.", placeholder: true },
+  { name: "Omar", photo: null, tint: "#dba36b", fact: "Placeholder — swap in a real teammate.", placeholder: true },
+  { name: "Ines", photo: null, tint: "#c095d9", fact: "Placeholder — swap in a real teammate.", placeholder: true },
+];
+
+const BOARD = 6; // coins on screen at once
+
+// Resting positions, local to the stage. Three down each side of the chest,
+// which spans D2-local 2641-3425 with the title above it, so the clear space is
+// the columns either side. COINS_DX slides the whole cast right; COINS_HUG pulls
+// each column in toward the chest, so the two are independent to tune.
+const COINS_DX = 70;
+const COINS_HUG = 90;
+const SLOTS = [
+  { x: 60, y: 70, r: -12, side: 1 },
+  { x: 10, y: 300, r: 8, side: 1 },
+  { x: 130, y: 520, r: -6, side: 1 },
+  { x: 1210, y: 70, r: 10, side: -1 },
+  { x: 1300, y: 300, r: -9, side: -1 },
+  { x: 1170, y: 520, r: 7, side: -1 },
+].map((s) => ({ ...s, x: s.x + COINS_DX + COINS_HUG * s.side }));
+
+// The reveal card, in stage-local coordinates. Its art (info-card.png, from the
+// Website-Assets "card" node) is 235x91, so the box keeps that exact ratio via
+// aspect-ratio and never distorts the torn border. x 700 leaves a gap to the
+// right of where the winning coin lands (its centre sits at 513, half-width 162).
+const CARD = { x: 700, y: 140, w: 760 };
+
+const COIN = 170; // coin diameter in track px
+const WRAP = { x: 2270, y: 120, w: 1540, h: 760 };
+// The chest's mouth in stage-local coordinates — where every coin springs from
+// and where they jump back to between rounds.
+const ORIGIN = { x: 3033 - WRAP.x - COIN / 2, y: 470 - WRAP.y - COIN / 2 };
+
+// The "Meet the Team" title (810:46) sits at D2-local 2817,88 and measures
+// 442.573 x 61.438, so it ends at y 149 with its centre on x 3038.3. The prompt
+// is anchored just under that in the SAME coordinate space and, crucially,
+// OUTSIDE the --fit-scaled stage: the stage scales about its own centre, so
+// anything living in it slides relative to the title as the window changes —
+// which is what let the prompt ride up over the title on a narrow window.
+const TITLE = { x: 2817, y: 88, w: 442.573, h: 61.438 };
+const HUD_W = 760; // narrow enough to clear the top coins
+const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE.h + 14 };
+---
+
+<div class="mtt-root">
+  <!-- Prompt + countdown, pinned just under the "Meet the Team" title. Outside
+       the scaled stage on purpose — see the HUD note above. -->
+  <div
+    class="mtt-hud"
+    style={`left:${HUD.x}px; top:${HUD.y}px; width:${HUD.w}px;`}
+    aria-live="polite"
+  >
+    <p class="mtt-prompt"></p>
+    <div class="mtt-timer"><span class="mtt-timer-fill"></span></div>
+  </div>
+
+  <div
+    class="mtt"
+    style={`left:${WRAP.x}px; top:${WRAP.y}px; width:${WRAP.w}px; height:${WRAP.h}px;`}
+    data-origin-x={ORIGIN.x}
+    data-origin-y={ORIGIN.y}
+    data-board={BOARD}
+    data-round-ms="3000"
+  >
+    {
+      SLOTS.map((slot, i) => (
+        <button
+          class="mtt-coin"
+          type="button"
+          data-i={i}
+          style={`--sx:${slot.x}px; --sy:${slot.y}px; --sr:${slot.r}deg; --bdur:${(5.4 + i * 0.5).toFixed(2)}s; --bdelay:${(-1.1 * i).toFixed(2)}s; width:${COIN}px; height:${COIN}px;`}
+        >
+          <span class="mtt-coin-bob">
+            <span class="mtt-coin-inner">
+              {/* front — blank coin face, name written in per round */}
+              <span class="mtt-face mtt-face-front">
+                <img alt="" decoding="async" src={`${A}/coin.png`} />
+                <span class="mtt-name" />
+              </span>
+              {/* back — cutout ring with the portrait showing through it */}
+              <span class="mtt-face mtt-face-back">
+                <span class="mtt-portrait">
+                  <img class="mtt-photo" alt="" decoding="async" hidden />
+                  <span class="mtt-avatar-fallback" />
+                </span>
+                <img class="mtt-ring" alt="" decoding="async" src={`${A}/coin-cutout.png`} />
+              </span>
+            </span>
+          </span>
+        </button>
+      ))
+    }
+
+    <!-- Detail card. The winning coin flies to the slot on its left. -->
+    <div
+      class="mtt-card"
+      style={`left:${CARD.x}px; top:${CARD.y}px; width:${CARD.w}px;`}
+      hidden
+    >
+      <div class="mtt-card-body">
+        <h3 class="mtt-card-name"></h3>
+        <p class="mtt-card-fact"></p>
+        <p class="mtt-card-hint">Click the coin to play again</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ roster }}>
+  (function () {
+    const wrap = document.querySelector(".mtt-root");
+    const root = wrap && wrap.querySelector(".mtt");
+    if (!root) return;
+
+    const coins = [...root.querySelectorAll(".mtt-coin")];
+    // The HUD is a sibling of the stage, not a child — it is anchored to the
+    // title rather than to the game's scaled box.
+    const promptEl = wrap.querySelector(".mtt-prompt");
+    const timerFill = wrap.querySelector(".mtt-timer-fill");
+    const card = root.querySelector(".mtt-card");
+    const cardName = root.querySelector(".mtt-card-name");
+    const cardFact = root.querySelector(".mtt-card-fact");
+
+    const ROUND_MS = Number(root.dataset.roundMs) || 3000;
+    const BOARD = Number(root.dataset.board) || coins.length;
+    const OX = Number(root.dataset.originX);
+    const OY = Number(root.dataset.originY);
+    const MESSAGE_MS = 900; // how long a miss stays readable before the dive
+    const RETREAT_MS = 520; // matches the spring, so the new cast waits its turn
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let cast = []; // roster indices currently on the six coins
+    let target = -1; // index INTO cast / coins, not into roster
+    let deadline = 0;
+    let raf = 0;
+    let timers = [];
+    let onScreen = false;
+    let state = "idle"; // idle | round | reveal
+
+    // Every deferred step goes through here so panning away can cancel the lot.
+    // A stray timer firing after a reset is what wedged an earlier version shut.
+    function later(fn, ms) {
+      const id = setTimeout(() => {
+        timers = timers.filter((t) => t !== id);
+        fn();
+      }, ms);
+      timers.push(id);
+      return id;
+    }
+
+    function stopClocks() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    function shuffle(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Draw the next six, preferring faces that were NOT just on screen. With a
+    // roster of 2*BOARD or more that is a clean swap every round; with a smaller
+    // one it takes as many fresh faces as exist and tops up from the old cast
+    // rather than showing fewer than six.
+    function nextSix(prev) {
+      const seen = new Set(prev);
+      const fresh = shuffle(roster.map((_, i) => i).filter((i) => !seen.has(i)));
+      const out = fresh.slice(0, BOARD);
+      if (out.length < BOARD) {
+        const reuse = shuffle(prev.filter((i) => !out.includes(i)));
+        out.push(...reuse.slice(0, BOARD - out.length));
+      }
+      return shuffle(out);
+    }
+
+    // Write a roster entry onto one of the six permanent coin nodes.
+    function dress(coin, member) {
+      coin.querySelector(".mtt-name").textContent = member.name;
+      coin.setAttribute("aria-label", `Coin: ${member.name}`);
+      const portrait = coin.querySelector(".mtt-portrait");
+      const photo = coin.querySelector(".mtt-photo");
+      const fallback = coin.querySelector(".mtt-avatar-fallback");
+      portrait.style.setProperty("--tint", member.tint);
+      if (member.photo) {
+        photo.src = member.photo;
+        photo.alt = member.name;
+        photo.hidden = false;
+        fallback.hidden = true;
+      } else {
+        photo.removeAttribute("src");
+        photo.hidden = true;
+        fallback.hidden = false;
+        fallback.textContent = member.name.charAt(0);
+      }
+    }
+
+    function place(coin, mode) {
+      const sx = coin.style.getPropertyValue("--sx");
+      const sy = coin.style.getPropertyValue("--sy");
+      coin.style.setProperty("--flip", "0deg");
+      // The idle drift belongs only to coins that are out; one still inside the
+      // chest, or diving back into it, should be still.
+      coin.classList.toggle("is-out", mode !== "chest");
+      if (mode === "chest") {
+        coin.style.transform = `translate(${OX}px, ${OY}px) scale(0.2) rotate(0deg)`;
+        coin.style.opacity = "0";
+      } else {
+        coin.style.transform = `translate(${sx}, ${sy}) scale(1) rotate(var(--sr))`;
+        coin.style.opacity = "1";
+      }
+    }
+
+    const setTimerVisible = (on) => wrap.classList.toggle("is-timing", on);
+
+    function tick() {
+      const left = deadline - performance.now();
+      timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, left / ROUND_MS))})`;
+      if (left <= 0) return timeUp();
+      raf = requestAnimationFrame(tick);
+    }
+
+    // Send every coin back down into the chest, then run fn once they land.
+    function diveThen(fn) {
+      coins.forEach((c) => {
+        c.style.transitionDelay = "0ms";
+        c.classList.remove("is-won", "is-wrong", "is-dim");
+        place(c, "chest");
+      });
+      later(fn, reduce ? 0 : RETREAT_MS);
+    }
+
+    function newRound() {
+      state = "round";
+      stopClocks();
+      card.hidden = true;
+      root.classList.remove("is-reveal");
+
+      cast = nextSix(cast);
+      coins.forEach((c, i) => {
+        c.classList.remove("is-won", "is-wrong", "is-dim");
+        c.disabled = false;
+        c.setAttribute("aria-hidden", "false");
+        dress(c, roster[cast[i]]);
+        place(c, "chest");
+      });
+
+      target = Math.floor(Math.random() * coins.length);
+      promptEl.textContent = `Quick — find ${roster[cast[target]].name}!`;
+
+      // Flush the collapsed state to style before springing. A forced reflow is
+      // used rather than requestAnimationFrame because rAF does not run in a
+      // background tab — with rAF the coins simply stayed inside the chest until
+      // the tab was focused again.
+      void root.offsetWidth;
+      coins.forEach((c, i) => {
+        c.style.transitionDelay = reduce ? "0ms" : `${i * 45}ms`;
+        place(c, "slot");
+      });
+
+      // Start the clock only once they have all landed, so the 3s is 3s of
+      // actually being able to read the coins.
+      later(
+        () => {
+          if (state !== "round") return;
+          deadline = performance.now() + ROUND_MS;
+          setTimerVisible(true);
+          raf = requestAnimationFrame(tick);
+        },
+        reduce ? 0 : coins.length * 45 + 260,
+      );
+    }
+
+    // A miss names who it was, then the whole cast dives back into the chest and
+    // a different six spring out.
+    function miss(message) {
+      stopClocks();
+      setTimerVisible(false);
+      state = "idle";
+      promptEl.textContent = message;
+      coins.forEach((c) => (c.disabled = true));
+      later(() => {
+        if (!onScreen) return;
+        diveThen(() => {
+          if (onScreen) newRound();
+        });
+      }, MESSAGE_MS);
+    }
+
+    function timeUp() {
+      if (state !== "round") return;
+      miss(`Too slow — that was ${roster[cast[target]].name}.`);
+    }
+
+    function win(i) {
+      state = "reveal";
+      stopClocks();
+      setTimerVisible(false);
+      promptEl.textContent = "";
+
+      const coin = coins[i];
+      coin.classList.add("is-won");
+      coins.forEach((c) => {
+        if (c !== coin) {
+          c.classList.add("is-dim");
+          c.disabled = true;
+          c.setAttribute("aria-hidden", "true");
+          place(c, "chest");
+        }
+      });
+
+      coin.style.transitionDelay = "0ms";
+      coin.style.transform = `translate(${OX - 250}px, ${OY - 60}px) scale(1.9)`;
+      coin.style.setProperty("--flip", "180deg");
+
+      const member = roster[cast[i]];
+      cardName.textContent = member.name;
+      cardFact.textContent = member.fact;
+      card.hidden = false;
+      root.classList.add("is-reveal");
+    }
+
+    function replay() {
+      if (state !== "reveal") return;
+      state = "idle";
+      card.hidden = true;
+      root.classList.remove("is-reveal");
+      diveThen(() => {
+        if (onScreen) newRound();
+      });
+    }
+
+    function onCoin(e) {
+      const coin = e.currentTarget;
+      const i = Number(coin.dataset.i);
+      if (state === "reveal") {
+        if (coin.classList.contains("is-won")) replay();
+        return;
+      }
+      if (state !== "round") return;
+      if (i === target) return win(i);
+      coin.classList.add("is-wrong");
+      miss(`Not quite — that's ${roster[cast[i]].name}.`);
+    }
+
+    coins.forEach((c, i) => {
+      c.addEventListener("click", onCoin);
+      dress(c, roster[i % roster.length]); // something sane before round one
+      place(c, "chest");
+    });
+    card.addEventListener("click", replay);
+
+    // Autostart. The band pans horizontally under a sticky, overflow-hidden
+    // viewport, and IntersectionObserver clips against ancestors, so the stage
+    // only counts as visible once the pan has actually brought it on screen.
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          onScreen = en.isIntersecting;
+          if (onScreen) {
+            if (state === "idle" && !timers.length) newRound();
+          } else {
+            // Panned away: drop any pending clock or queued step unconditionally,
+            // so nothing stays armed while the game is out of view.
+            stopClocks();
+            if (state === "round") {
+              setTimerVisible(false);
+              state = "idle";
+              promptEl.textContent = "";
+              coins.forEach((c) => place(c, "chest"));
+            }
+          }
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(root);
+  })();
+</script>
