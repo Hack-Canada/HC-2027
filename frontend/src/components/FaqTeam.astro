@@ -307,13 +307,29 @@ const faqs = [
 // Park each answer below its leaf, flipping above when there is not enough room,
 // and keep it inside the frame horizontally. Returned offsets are relative to the
 // leaf hotspot, since the panel is a child of it.
+const ANSWER_MARGIN = 14; // breathing room at the frame edge
+
 function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) {
   const cx = (leaf.x0 + leaf.x1) / 2;
   const below = leaf.y1 + ANSWER_GAP;
   const top =
-    below + ANSWER_H <= TRACK_H - 14 ? below : leaf.y0 - ANSWER_GAP - ANSWER_H;
+    below + ANSWER_H <= TRACK_H - ANSWER_MARGIN
+      ? below
+      : leaf.y0 - ANSWER_GAP - ANSWER_H;
   const left = Math.min(Math.max(cx - ANSWER_W / 2, 10), D2_W - ANSWER_W - 10);
-  return { left: left - leaf.x0, top: top - leaf.y0 };
+  // The `top` above only guarantees the panel fits the 893px FRAME. On any
+  // viewport that clips the band the visible area is shorter than that, and
+  // "Can I start early?" clears the frame by 0.4px — so it is placed below and
+  // then cut by the viewport (69px at 16:9, more as the window widens).
+  //
+  // min() against the live visible bottom fixes every panel at once and only
+  // engages when it has to: --clip-lift is 0 while the whole band shows, so this
+  // collapses to the designed position and nothing moves.
+  const limit = `calc(${TRACK_H - ANSWER_MARGIN}px - var(--clip-lift, 0px) - ${ANSWER_H}px)`;
+  return {
+    left: left - leaf.x0,
+    top: `calc(min(${top}px, ${limit}) - ${leaf.y0}px)`,
+  };
 }
 ---
 
@@ -805,7 +821,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
                 <span class="faq-q">{f.q}</span>
                 <div
                   class="faq-answer"
-                  style={`left:${off.left}px; top:${off.top}px; width:${ANSWER_W}px; height:${ANSWER_H}px;`}
+                  style={`left:${off.left}px; top:${off.top}; width:${ANSWER_W}px; height:${ANSWER_H}px;`}
                 >
                   <div class="faq-answer-inner">
                     <div class="faq-answer-art">

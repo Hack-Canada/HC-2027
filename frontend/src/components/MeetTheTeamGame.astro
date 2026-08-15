@@ -60,6 +60,28 @@ const BOARD = 6; // coins on screen at once
 // each column in toward the chest, so the two are independent to tune.
 const COINS_DX = 70;
 const COINS_HUG = 90;
+
+// The bottom coins were running off the bottom of the frame on wide windows, and
+// by a different amount at every aspect, so the lift has to be responsive.
+//
+// It works out to a closed form. The stage scales by --fit about its own centre
+// (D2 y 500), the visible band is 893*fit tall, and the lowest coin's unscaled
+// bottom edge — slot y 520 + coin 170 + stage top 120, plus 13px of drift —
+// sits at 823. So:
+//     on-screen bottom = 500 + fit*(823 - 500 - lift)
+// and that must stay within the visible 893*fit, which solves to
+//     lift >= 500/fit - 570
+// Note the DIVISION: the lift is applied in stage units, before --fit scales
+// them, so cancelling a shortfall measured in screen units means dividing by
+// fit, not multiplying. Getting that backwards under-corrects exactly where it
+// matters most — at 21:9 it still left the bottom coins 26px past the edge.
+//
+// It is zero at fit >= 0.877 (any window showing most of the band), so on
+// ordinary sizes nothing moves at all; it only engages once the viewport starts
+// cutting the frame. COIN_LIFT_PAD is margin so the coins clear the edge rather
+// than sit exactly on it.
+const COIN_LIFT_PAD = 14;
+const COIN_LIFT = `max(0px, calc(500px / var(--fit, 1) - 570px + ${COIN_LIFT_PAD}px))`;
 const SLOTS = [
   { x: 60, y: 70, r: -12, side: 1 },
   { x: 10, y: 300, r: 8, side: 1 },
@@ -106,7 +128,7 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
 
   <div
     class="mtt"
-    style={`left:${WRAP.x}px; top:${WRAP.y}px; width:${WRAP.w}px; height:${WRAP.h}px;`}
+    style={`left:${WRAP.x}px; top:${WRAP.y}px; width:${WRAP.w}px; height:${WRAP.h}px; --coin-lift:${COIN_LIFT};`}
     data-origin-x={ORIGIN.x}
     data-origin-y={ORIGIN.y}
     data-board={BOARD}
@@ -260,7 +282,7 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
         coin.style.transform = `translate(${OX}px, ${OY}px) scale(0.2) rotate(0deg)`;
         coin.style.opacity = "0";
       } else {
-        coin.style.transform = `translate(${sx}, ${sy}) scale(1) rotate(var(--sr))`;
+        coin.style.transform = `translate(${sx}, calc(${sy} - var(--coin-lift, 0px))) scale(1) rotate(var(--sr))`;
         coin.style.opacity = "1";
       }
     }
@@ -343,7 +365,9 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
 
     function timeUp() {
       if (state !== "round") return;
-      miss(`Too slow — that was ${roster[cast[target]].name}.`);
+      // No name here: the player never picked anything, so "that was X" would be
+      // telling them what they got wrong when they did not get anything wrong.
+      miss("Too slow!");
     }
 
     function win(i) {
