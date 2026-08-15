@@ -2,23 +2,18 @@
 // FAQs + Meet the Team — a 1:1 build of the Figma frame "Desktop - 2"
 // (HC-27 Web Design (Copy), node 704:1218), 3884×893.
 //
-// The frame is the horizontal continuation of Desktop-1's sea floor: once the
-// bottom of Desktop-1 is reached, vertical scroll pans this wide band left→right
-// (FAQs → Meet the Team). The pin/pan driver lives in Layout.astro and keys off
-// the .hpin / .hpin-sticky / .hpin-track classes plus data-track-w/-h below.
-//
 // Coordinates, sizes, rotations and the inner image crop percentages are copied
-// verbatim from Figma. Where Figma expressed a position relative to the frame
-// centre (e.g. `left-[calc(50%-1918px)]`) it is resolved to an absolute offset
-// against the 3884px frame — half of 3884 is 1942, so that becomes `left-[24px]`.
+// verbatim from Figma, and the markup below is in Figma's own layer order so the
+// stacking matches (the leaf layers deliberately paint over the stems, conch and
+// starfish). Where Figma expressed a position relative to the frame centre
+// (e.g. `left-[calc(50%-1900px)]`) it is resolved against the 3884px frame —
+// half of 3884 is 1942, so that becomes `left-[42px]`.
 //
-// Omitted from the Figma frame: a cluster of duplicate layers the designer left
-// parked to the RIGHT of x=3884 (a second treasure/coins/"Meet the Team" set,
-// sandshore 4/5, sunlight 1/2, rock2 1/3, and four Undersea Background tiles at
-// x≥4239). They sit entirely outside the frame bounds and are clipped away, so
-// dropping them is visually identical while avoiding ~15 redundant image loads.
-// Node 3002:2 is likewise an exact pixel-duplicate of 704:1227 stacked at the
-// same position; one copy is kept.
+// Omitted from the Figma frame: a cluster of duplicate layers parked to the RIGHT
+// of x=3884 (a second treasure/coins/"Meet the Team" set, sandshore 4/5,
+// sunlight 1/2, rock2 1/3, and the Undersea Background tiles at x>=4239). They
+// sit entirely outside the frame bounds and are clipped away, so dropping them is
+// visually identical while avoiding ~15 redundant image loads.
 const A = "/figma/faq-team";
 
 // The track is Desktop-1's bottom slice followed by Desktop-2, because in Figma
@@ -33,14 +28,42 @@ const D2_W = 3884;
 const TRACK_W = D2_X + D2_W;
 const TRACK_H = 893;
 
+// At rest the band shows vw/scale track pixels. The driver width-matches the
+// canvas above (scale = vw/1440) so the seam stays exact, which makes that 1440
+// at every viewport — and the FAQs title starts at track x 1459, so it was
+// sitting on screen before the pan had moved a pixel. The driver pushes
+// Desktop-2 right by --reveal-shift until its left edge lands on the right edge
+// of the resting view (a steady 23px here), and the lead-in stretches to meet
+// it. REVEAL_MAX is how far that stretch can go before it outruns the lead-in
+// art — undersea2 carries water to 2878, sandshore2 the sea floor to 2886, and
+// the lead-in clips at 1440 + shift. It is slack under width-matched scaling;
+// it only exists so the mechanism stays safe if the scale rule ever changes.
+const REVEAL_MAX = 1400;
+const SHIFT = "var(--reveal-shift, 0px)";
+
 // Desktop-1's trailing sea floor, moved out of DesktopOne.astro. Canvas-y values
 // are the originals minus 14970, so they land in track coordinates.
 const leadIn = {
   undersea: { x: 0, y: 13685 - 14970, w: 1445, h: 2169 },
+  // A second water tile, only ever seen through the stretch --reveal-shift
+  // opens up. It sits at Desktop-2's own tile 704:1223 in its UNSHIFTED track
+  // position (1417 + 16) and carries that tile's flip, so the run of water
+  // continues on exactly the phase and orientation it would have had anyway.
+  undersea2: { x: 1433, y: 13685 - 14970, w: 1445, h: 2169 },
   sandshore: { x: -91, y: 15483 - 14970, w: 2443, h: 428 },
+  // Same trick as undersea2, for the sea floor: Desktop-2's own sandshore 2
+  // (704:1221) at its UNSHIFTED track position, 1417 − 917 = 500. Without it the
+  // sand ran out at 2352 and the shift had to stop short of the widest displays.
+  sandshore2: { x: 500, y: 522, w: 2386, h: 418 },
   rockBig: { x: 37, y: 15483 - 14970, w: 301, h: 315 },
   rockSmall: { x: 224, y: 15557 - 14970, w: 186, h: 195 },
   pebble: { x: 1175.42, y: 15588.95 - 14970, w: 229.433, h: 171.801 },
+  // clam (3002:29) is a Desktop-1 child at local (643, 15690.45), i.e. track y
+  // 720.45 at 293×293. Scaled to 68% and lifted to y 659 so it clears the band's
+  // bottom edge: at Figma's size and position it ran to y 1013, and everything
+  // past 893 is cut off — on wide viewports that meant most of the shell.
+  // Horizontal centre is preserved (789.5), so only the size and height change.
+  clam: { x: 690, y: 659, w: 293.002 * 0.68, h: 293.113 * 0.68 },
 };
 
 // The track's backdrop is the sand tone sampled from the bottom edge of
@@ -48,13 +71,96 @@ const leadIn = {
 // sea floor's bottom (design y 947) on viewports taller than ~1.52 aspect, and a
 // white strip under the sand would be far more visible than a matching one.
 
-// Gold treasure coins spilling from the chest (node ids 810:52/54/56, 810:58).
-const coins = [
-  { id: "810:52", x: 2520, y: 172, size: 241 },
-  { id: "810:54", x: 2446, y: 493, size: 147 },
-  { id: "810:56", x: 3352, y: 220, size: 146 },
-  { id: "810:58", x: 3399, y: 437, size: 236 },
+// The three Undersea Background tiles that fall inside the frame. The two marked
+// flipped carry Figma's `-scale-y-100 rotate-180` pair.
+const undersea = [
+  { id: "704:1223", x: 16, flipped: true },
+  { id: "704:1227", x: 1461, flipped: false },
+  { id: "704:1229", x: 2899, flipped: true },
 ];
+
+// Seaweed. Kelp 1's three layers share one crop; kelp 2's share another.
+const kelp1 = [
+  { id: "3002:21", src: "stem-1", x: 290, y: -106, w: 878.369, h: 944.999 },
+  { id: "3008:57", src: "bg-leaves-1", x: 297, y: -99, w: 863.991, h: 929.531 },
+  { id: "3002:26", src: "q-leaves-1", x: 319, y: -64, w: 820, h: 882 },
+];
+const kelp2 = [
+  { id: "3002:43", src: "stem-2", x: 1321, y: -106, w: 867, h: 802 },
+  { id: "3002:45", src: "bg-leaves-2", x: 1321, y: -95, w: 855, h: 791 },
+  { id: "3002:39", src: "q-leaves-2", x: 1335, y: -88, w: 840, h: 777 },
+];
+const KELP1_CROP = "absolute left-[-0.03%] top-0 h-full w-[134.48%] max-w-none";
+const KELP2_CROP =
+  "absolute left-[-7.59%] top-[-0.01%] h-[100.01%] w-[115.61%] max-w-none";
+
+// ---------------------------------------------------------------------------
+// FAQ leaves.
+//
+// Both "q leaves" layers bake every leaf into a single PNG, so there is no
+// per-leaf Figma node to attach a question to. These rectangles come from a
+// connected-component pass over the alpha channel of q-leaves-1/2.png, mapped
+// back through each layer's crop into Desktop-2 frame coordinates — four leaves
+// on kelp 1, three on kelp 2. None of the seven overlap, so the full bounding
+// box of each is safe to use as its hover target.
+//
+// NOTE: the question and answer copy below is PLACEHOLDER. Swap it for the real
+// content — everything else is driven off this array.
+// ---------------------------------------------------------------------------
+const ANSWER_SCALE = 1.6; // answer_leaf is 411×216 in Figma; too small for text
+const ANSWER_W = 411 * ANSWER_SCALE;
+const ANSWER_H = 216 * ANSWER_SCALE;
+const ANSWER_GAP = 20;
+
+const faqs = [
+  {
+    q: "Who can attend?",
+    a: "Any student 18+, from any school or program. First-time hackers are very welcome — no experience needed.",
+    leaf: { x0: 344, y0: 77, x1: 662, y1: 291 },
+  },
+  {
+    q: "How much does it cost?",
+    a: "Nothing. Hack Canada is free, including meals, swag and workshops for every attendee.",
+    leaf: { x0: 732, y0: 206, x1: 1083, y1: 414 },
+  },
+  {
+    q: "Do I need a team?",
+    a: "Nope. Come solo and find teammates at our team-building mixer, or bring a group of up to four.",
+    leaf: { x0: 337, y0: 403, x1: 699, y1: 599 },
+  },
+  {
+    q: "What should I bring?",
+    a: "Your laptop, charger, student ID and a water bottle. We handle food, space and plenty of caffeine.",
+    leaf: { x0: 798, y0: 406, x1: 1124, y1: 634 },
+  },
+  {
+    q: "When is it?",
+    a: "March 6–8, in person. Doors open Friday evening and demos wrap up Sunday afternoon.",
+    leaf: { x0: 1760, y0: 75, x1: 2090, y1: 236 },
+  },
+  {
+    q: "Are there prizes?",
+    a: "Over $10K across categories, plus sponsor challenges with their own dedicated prize pools.",
+    leaf: { x0: 1352, y0: 211, x1: 1718, y1: 338 },
+  },
+  {
+    q: "Can I start early?",
+    a: "All code must be written during the event, but you are free to plan ideas and read up beforehand.",
+    leaf: { x0: 1815, y0: 346, x1: 2160, y1: 513 },
+  },
+];
+
+// Park each answer below its leaf, flipping above when there is not enough room,
+// and keep it inside the frame horizontally. Returned offsets are relative to the
+// leaf hotspot, since the panel is a child of it.
+function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) {
+  const cx = (leaf.x0 + leaf.x1) / 2;
+  const below = leaf.y1 + ANSWER_GAP;
+  const top =
+    below + ANSWER_H <= TRACK_H - 14 ? below : leaf.y0 - ANSWER_GAP - ANSWER_H;
+  const left = Math.min(Math.max(cx - ANSWER_W / 2, 10), D2_W - ANSWER_W - 10);
+  return { left: left - leaf.x0, top: top - leaf.y0 };
+}
 ---
 
 <!--
@@ -68,20 +174,23 @@ const coins = [
   data-track-w={TRACK_W}
   data-track-h={TRACK_H}
   data-scale-w={LEAD_W}
+  data-reveal-x={D2_X}
+  data-reveal-max={REVEAL_MAX}
 >
   <div class="hpin-sticky">
     <div
       class="hpin-track relative overflow-hidden bg-[#f8d38f]"
-      style={`width:${TRACK_W}px; height:var(--band-h, ${TRACK_H}px);`}
+      style={`width:calc(${TRACK_W}px + ${SHIFT}); height:var(--band-h, ${TRACK_H}px);`}
     >
       <!--
         ============ Desktop-1's bottom slice (the pan's starting view) ============
         Clipped to 1440px, the width Desktop-1's canvas clips at, so this reads
-        exactly as it did at the bottom of DesktopOne.
+        exactly as it did at the bottom of DesktopOne — plus --reveal-shift, the
+        distance Desktop-2 has been pushed right, so the two still meet.
       -->
       <div
         class="absolute left-0 top-0 overflow-hidden"
-        style={`width:${LEAD_W}px; height:var(--band-h, ${TRACK_H}px);`}
+        style={`width:calc(${LEAD_W}px + ${SHIFT}); height:var(--band-h, ${TRACK_H}px);`}
       >
         <div
           class="absolute"
@@ -94,6 +203,27 @@ const coins = [
               class="absolute left-0 top-[-89.3%] h-[188.84%] w-full max-w-none"
               src={`${A}/undersea-bg.png`}
             />
+          </div>
+        </div>
+
+        <div
+          class="absolute flex items-center justify-center"
+          style={`left:${leadIn.undersea2.x}px; top:${leadIn.undersea2.y}px; width:${leadIn.undersea2.w}px; height:${leadIn.undersea2.h}px;`}
+        >
+          <div class="-scale-y-100 flex-none rotate-180">
+            <div
+              class="relative"
+              style={`width:${leadIn.undersea2.w}px; height:${leadIn.undersea2.h}px;`}
+            >
+              <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                <img
+                  alt=""
+                  decoding="async"
+                  class="absolute left-0 top-[-89.3%] h-[188.84%] w-full max-w-none"
+                  src={`${A}/undersea-bg.png`}
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -115,6 +245,20 @@ const coins = [
                 />
               </div>
             </div>
+          </div>
+        </div>
+
+        <div
+          class="absolute"
+          style={`left:${leadIn.sandshore2.x}px; top:${leadIn.sandshore2.y}px; width:${leadIn.sandshore2.w}px; height:${leadIn.sandshore2.h}px;`}
+        >
+          <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <img
+              alt=""
+              decoding="async"
+              class="absolute left-0 top-[-298.86%] h-[398.9%] w-full max-w-none"
+              src={`${A}/sandshore.png`}
+            />
           </div>
         </div>
 
@@ -153,407 +297,409 @@ const coins = [
             </div>
           </div>
         </div>
+
+        <!-- 3002:29 · clam -->
+        <div
+          class="absolute"
+          style={`left:${leadIn.clam.x}px; top:${leadIn.clam.y}px; width:${leadIn.clam.w}px; height:${leadIn.clam.h}px;`}
+          data-node-id="3002:29"
+        >
+          <img
+            alt=""
+            decoding="async"
+            class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
+            src={`${A}/clam.png`}
+          />
+        </div>
       </div>
 
       <!--
         ==================== Desktop - 2 (Figma frame 704:1218) ====================
         Offset by D2_X and clipped to its own 3884px frame, so every child keeps
         its original frame-relative coordinate and clips exactly as Figma does.
+        Layer order below mirrors Figma's.
       -->
       <div
         class="absolute top-0 overflow-hidden"
-        style={`left:${D2_X}px; width:${D2_W}px; height:var(--band-h, ${TRACK_H}px);`}
+        style={`left:calc(${D2_X}px + ${SHIFT}); width:${D2_W}px; height:var(--band-h, ${TRACK_H}px);`}
       >
-      <!-- ===================== Undersea background tiles ===================== -->
-      <!-- 704:1223 — flipped copy anchoring the left edge -->
-      <div
-        class="absolute flex h-[2169px] w-[1445px] items-center justify-center left-[-73px] top-[-1280px]"
-        data-node-id="704:1223"
-      >
-        <div class="-scale-y-100 flex-none rotate-180">
-          <div class="relative h-[2169px] w-[1445px]">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-              <img
-                alt=""
-                decoding="async"
-                class="absolute left-0 top-[-89.3%] h-[188.84%] w-full max-w-none"
-                src={`${A}/undersea-bg.png`}
-              />
+        <!-- Undersea background tiles -->
+        {
+          undersea.map((u) =>
+            u.flipped ? (
+              <div
+                class="absolute flex h-[2169px] w-[1445px] items-center justify-center top-[-1285px]"
+                style={`left:${u.x}px;`}
+                data-node-id={u.id}
+              >
+                <div class="-scale-y-100 flex-none rotate-180">
+                  <div class="relative h-[2169px] w-[1445px]">
+                    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                      <img
+                        alt=""
+                        decoding="async"
+                        class="absolute left-0 top-[-89.3%] h-[188.84%] w-full max-w-none"
+                        src={`${A}/undersea-bg.png`}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div
+                class="absolute h-[2169px] w-[1445px] top-[-1285px]"
+                style={`left:${u.x}px;`}
+                data-node-id={u.id}
+              >
+                <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                  <img
+                    alt=""
+                    decoding="async"
+                    class="absolute left-0 top-[-89.3%] h-[188.84%] w-full max-w-none"
+                    src={`${A}/undersea-bg.png`}
+                  />
+                </div>
+              </div>
+            ),
+          )
+        }
+
+        <!-- 810:50 · sunlight rays -->
+        <div
+          class="absolute flex h-[1856.092px] w-[1973.233px] items-center justify-center left-[2289px] top-[-481px] mix-blend-plus-lighter"
+          data-node-id="810:50"
+        >
+          <div class="flex-none rotate-[20.61deg]">
+            <div class="relative h-[1386.231px] w-[1586.823px]">
+              <div
+                class="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.34]"
+              >
+                <img
+                  alt=""
+                  decoding="async"
+                  class="absolute left-[-160.84%] top-[-8.79%] h-[215.5%] w-[269.53%] max-w-none"
+                  src={`${A}/sunlight.png`}
+                />
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- 704:1227 -->
-      <div
-        class="absolute h-[2169px] w-[1445px] left-[1372px] top-[-1280px]"
-        data-node-id="704:1227"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <!-- 810:58 · coin. Painted before the sea floor, so the sand covers its base. -->
+        <div
+          class="absolute left-[3399px] size-[236px] top-[437px]"
+          data-node-id="810:58"
+        >
           <img
             alt=""
             decoding="async"
-            class="absolute left-0 top-[-89.3%] h-[188.84%] w-full max-w-none"
-            src={`${A}/undersea-bg.png`}
+            class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
+            src={`${A}/coin.png`}
           />
         </div>
-      </div>
 
-      <!-- 704:1229 — flipped copy covering the Meet-the-Team half -->
-      <div
-        class="absolute flex h-[2169px] w-[1445px] items-center justify-center left-[2817px] top-[-1280px]"
-        data-node-id="704:1229"
-      >
-        <div class="-scale-y-100 flex-none rotate-180">
-          <div class="relative h-[2169px] w-[1445px]">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-              <img
-                alt=""
-                decoding="async"
-                class="absolute left-0 top-[-89.3%] h-[188.84%] w-full max-w-none"
-                src={`${A}/undersea-bg.png`}
-              />
+        <!-- 704:1221 · sandshore 2 -->
+        <div
+          class="absolute h-[418px] w-[2386px] left-[-917px] top-[522px]"
+          data-node-id="704:1221"
+        >
+          <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <img
+              alt=""
+              decoding="async"
+              class="absolute left-0 top-[-298.86%] h-[398.9%] w-full max-w-none"
+              src={`${A}/sandshore.png`}
+            />
+          </div>
+        </div>
+
+        <!-- 704:1225 · sandshore 3 (flipped) -->
+        <div
+          class="absolute flex h-[432px] w-[2465px] items-center justify-center left-[1469px] top-[515px]"
+          data-node-id="704:1225"
+        >
+          <div class="-scale-y-100 flex-none rotate-180">
+            <div class="relative h-[432px] w-[2465px]">
+              <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                <img
+                  alt=""
+                  decoding="async"
+                  class="absolute left-0 top-[-298.86%] h-[398.9%] w-full max-w-none"
+                  src={`${A}/sandshore.png`}
+                />
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- ===================== Sunlight rays ===================== -->
-      <!-- 810:50 -->
-      <div
-        class="absolute flex h-[1856.092px] w-[1973.233px] items-center justify-center left-[2289px] top-[-481px] mix-blend-plus-lighter"
-        data-node-id="810:50"
-      >
-        <div class="flex-none rotate-[20.61deg]">
-          <div class="relative h-[1386.231px] w-[1586.823px]">
+        <!-- 704:1257 · pebble 3 -->
+        <div
+          class="absolute flex h-[253.589px] w-[310.181px] items-center justify-center left-[3782px] top-[597px]"
+          data-node-id="704:1257"
+        >
+          <div class="-scale-y-100 flex-none rotate-[167.02deg]">
+            <div class="relative h-[197.367px] w-[272.83px]">
+              <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                <img
+                  alt=""
+                  decoding="async"
+                  class="absolute left-[-441.7%] top-[-881.18%] h-[981.18%] w-[1016.17%] max-w-none"
+                  src={`${A}/pebble.png`}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 785:54 · rock2 2 -->
+        <div
+          class="absolute h-[274px] w-[301px] left-[1940px] top-[594px]"
+          data-node-id="785:54"
+        >
+          <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <img
+              alt=""
+              decoding="async"
+              class="absolute left-[-21.29%] top-[-282.57%] h-[382.57%] w-[498.54%] max-w-none"
+              src={`${A}/rock2.png`}
+            />
+          </div>
+        </div>
+
+        <!-- 785:56 · rock 2 -->
+        <div
+          class="absolute h-[137px] w-[131px] left-[314px] top-[727px]"
+          data-node-id="785:56"
+        >
+          <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <img
+              alt=""
+              decoding="async"
+              class="absolute left-[-457.26%] top-[-336.65%] h-[436.65%] w-[654.25%] max-w-none"
+              src={`${A}/rock.png`}
+            />
+          </div>
+        </div>
+
+        <!-- 810:42 · FAQs -->
+        <p
+          class="absolute left-[42px] top-0 h-[161px] w-[234px] font-display text-[130px] leading-[normal] text-white [word-break:break-word] [text-shadow:0px_4px_24px_rgba(0,0,0,0.25)]"
+          data-node-id="810:42"
+        >
+          FAQs
+        </p>
+
+        <!-- 810:44 · treasure chest -->
+        <div
+          class="absolute flex h-[618.177px] w-[784.308px] items-center justify-center left-[2641px] top-[246px]"
+          data-node-id="810:44"
+        >
+          <div class="flex-none rotate-[-6.46deg]">
+            <div class="relative h-[539.688px] w-[728.222px]">
+              <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                <img
+                  alt="Treasure chest"
+                  decoding="async"
+                  class="absolute left-[-228.63%] top-[-76.41%] h-[349.36%] w-[370.61%] max-w-none"
+                  src={`${A}/treasure.png`}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 810:46 · Meet the Team -->
+        <div
+          class="absolute flex h-[61.438px] w-[442.573px] items-center justify-center left-[2817px] top-[88px]"
+          data-node-id="810:46"
+        >
+          <div class="flex-none rotate-[-0.31deg]">
+            <p
+              class="relative h-[59.026px] w-[442.258px] font-display text-[80px] leading-[normal] text-white [word-break:break-word] [text-shadow:0px_4px_32px_rgba(0,0,0,0.25)]"
+            >
+              Meet the Team
+            </p>
+          </div>
+        </div>
+
+        <!-- 810:52 / 810:54 / 810:56 · coins in front of the sea floor -->
+        {
+          [
+            { id: "810:52", x: 2520, y: 172, size: 241 },
+            { id: "810:54", x: 2446, y: 493, size: 147 },
+            { id: "810:56", x: 3352, y: 220, size: 146 },
+          ].map((c) => (
             <div
-              class="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.34]"
+              class="absolute"
+              style={`left:${c.x}px; top:${c.y}px; width:${c.size}px; height:${c.size}px;`}
+              data-node-id={c.id}
             >
               <img
                 alt=""
                 decoding="async"
-                class="absolute left-[-160.84%] top-[-8.79%] h-[215.5%] w-[269.53%] max-w-none"
-                src={`${A}/sunlight.png`}
+                class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
+                src={`${A}/coin.png`}
               />
             </div>
-          </div>
-        </div>
-      </div>
+          ))
+        }
 
-      <!-- ===================== Sea floor ===================== -->
-      <!-- 704:1221 · sandshore 2 -->
-      <div
-        class="absolute h-[418px] w-[2386px] left-[-917px] top-[522px]"
-        data-node-id="704:1221"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img
-            alt=""
-            decoding="async"
-            class="absolute left-0 top-[-298.86%] h-[398.9%] w-full max-w-none"
-            src={`${A}/sandshore.png`}
-          />
-        </div>
-      </div>
-
-      <!-- 704:1225 · sandshore 3 (flipped) -->
-      <div
-        class="absolute flex h-[432px] w-[2465px] items-center justify-center left-[1469px] top-[515px]"
-        data-node-id="704:1225"
-      >
-        <div class="-scale-y-100 flex-none rotate-180">
-          <div class="relative h-[432px] w-[2465px]">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-              <img
-                alt=""
-                decoding="async"
-                class="absolute left-0 top-[-298.86%] h-[398.9%] w-full max-w-none"
-                src={`${A}/sandshore.png`}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 704:1257 · pebble 3 -->
-      <div
-        class="absolute flex h-[253.589px] w-[310.181px] items-center justify-center left-[3782px] top-[597px]"
-        data-node-id="704:1257"
-      >
-        <div class="-scale-y-100 flex-none rotate-[167.02deg]">
-          <div class="relative h-[197.367px] w-[272.83px]">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-              <img
-                alt=""
-                decoding="async"
-                class="absolute left-[-441.7%] top-[-881.18%] h-[981.18%] w-[1016.17%] max-w-none"
-                src={`${A}/pebble.png`}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 785:54 · rock2 2 -->
-      <div
-        class="absolute h-[274px] w-[301px] left-[1758px] top-[523px]"
-        data-node-id="785:54"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img
-            alt=""
-            decoding="async"
-            class="absolute left-[-21.29%] top-[-282.57%] h-[382.57%] w-[498.54%] max-w-none"
-            src={`${A}/rock2.png`}
-          />
-        </div>
-      </div>
-
-      <!-- 785:56 · rock 2 -->
-      <div
-        class="absolute h-[137px] w-[131px] left-[314px] top-[727px]"
-        data-node-id="785:56"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img
-            alt=""
-            decoding="async"
-            class="absolute left-[-457.26%] top-[-336.65%] h-[436.65%] w-[654.25%] max-w-none"
-            src={`${A}/rock.png`}
-          />
-        </div>
-      </div>
-
-      <!-- ===================== FAQs ===================== -->
-      <p
-        class="absolute left-[24px] top-0 h-[161px] w-[234px] font-display text-[130px] leading-[normal] text-white [word-break:break-word] [text-shadow:0px_4px_24px_rgba(0,0,0,0.25)]"
-        data-node-id="810:42"
-      >
-        FAQs
-      </p>
-
-      <!-- Kelp plant 1 (3002:28 stem + bg leaves, 3002:25 question leaves) -->
-      <div
-        class="absolute h-[935.589px] w-[869.622px] left-[258px] top-[-113.59px]"
-        data-node-id="3002:21"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img
-            alt=""
-            decoding="async"
-            class="absolute left-[-0.03%] top-0 h-full w-[134.48%] max-w-none"
-            src={`${A}/stem-1.png`}
-          />
-        </div>
-      </div>
-      <div
-        class="absolute h-[935.589px] w-[869.622px] left-[258px] top-[-114px]"
-        data-node-id="3002:23"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img
-            alt=""
-            decoding="async"
-            class="absolute left-[-0.03%] top-0 h-full w-[134.48%] max-w-none"
-            src={`${A}/bg-leaves-1.png`}
-          />
-        </div>
-      </div>
-      <div
-        class="absolute h-[901px] w-[837.471px] left-[276px] top-[-90px]"
-        data-node-id="3002:26"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img
-            alt=""
-            decoding="async"
-            class="absolute left-[-0.03%] top-0 h-full w-[134.48%] max-w-none"
-            src={`${A}/q-leaves-1.png`}
-          />
-        </div>
-      </div>
-
-      <!-- Kelp plant 2 (3002:43 stem, 3002:39 question leaves, 3002:45 bg leaves) -->
-      <div
-        class="absolute h-[882px] w-[953px] left-[1230px] top-[-114px]"
-        data-node-id="3002:43"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img
-            alt=""
-            decoding="async"
-            class="absolute left-[-7.59%] top-[-0.01%] h-[100.01%] w-[115.61%] max-w-none"
-            src={`${A}/stem-2.png`}
-          />
-        </div>
-      </div>
-      <div
-        class="absolute h-[840px] w-[909px] left-[1257px] top-[-90px]"
-        data-node-id="3002:39"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img
-            alt=""
-            decoding="async"
-            class="absolute left-[-7.59%] top-[-0.01%] h-[100.01%] w-[115.61%] max-w-none"
-            src={`${A}/q-leaves-2.png`}
-          />
-        </div>
-      </div>
-      <div
-        class="absolute h-[869px] w-[940px] left-[1238px] top-[-106px]"
-        data-node-id="3002:45"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-          <img
-            alt=""
-            decoding="async"
-            class="absolute left-[-7.59%] top-[-0.01%] h-[100.01%] w-[115.61%] max-w-none"
-            src={`${A}/bg-leaves-2.png`}
-          />
-        </div>
-      </div>
-
-      <!-- ===================== Meet the Team ===================== -->
-      <!-- 810:44 · treasure chest -->
-      <div
-        class="absolute flex h-[618.177px] w-[784.308px] items-center justify-center left-[2641px] top-[246px]"
-        data-node-id="810:44"
-      >
-        <div class="flex-none rotate-[-6.46deg]">
-          <div class="relative h-[539.688px] w-[728.222px]">
-            <div class="absolute inset-0 overflow-hidden pointer-events-none">
-              <img
-                alt="Treasure chest"
-                decoding="async"
-                class="absolute left-[-228.63%] top-[-76.41%] h-[349.36%] w-[370.61%] max-w-none"
-                src={`${A}/treasure.png`}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 810:46 · heading -->
-      <div
-        class="absolute flex h-[61.438px] w-[442.573px] items-center justify-center left-[2817px] top-[88px]"
-        data-node-id="810:46"
-      >
-        <div class="flex-none rotate-[-0.31deg]">
-          <p
-            class="relative h-[59.026px] w-[442.258px] font-display text-[80px] leading-[normal] text-white [word-break:break-word] [text-shadow:0px_4px_32px_rgba(0,0,0,0.25)]"
-          >
-            Meet the Team
-          </p>
-        </div>
-      </div>
-
-      {
-        coins.map((c) => (
-          <div
-            class="absolute"
-            style={`left:${c.x}px; top:${c.y}px; width:${c.size}px; height:${c.size}px;`}
-            data-node-id={c.id}
-          >
+        <!-- 3002:21 · kelp 1 stem -->
+        <div
+          class="absolute"
+          style={`left:${kelp1[0].x}px; top:${kelp1[0].y}px; width:${kelp1[0].w}px; height:${kelp1[0].h}px;`}
+          data-node-id={kelp1[0].id}
+        >
+          <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <img
               alt=""
               decoding="async"
-              class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
-              src={`${A}/coin.png`}
-            />
-          </div>
-        ))
-      }
-
-      <!-- ===================== Starfish ===================== -->
-      <!-- 3002:33 -->
-      <div
-        class="absolute size-[184px] left-[477px] top-[763px]"
-        data-node-id="3002:33"
-      >
-        <img
-          alt=""
-          decoding="async"
-          class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
-          src={`${A}/starfish-3.png`}
-        />
-      </div>
-
-      <!-- 3002:37 -->
-      <div
-        class="absolute flex size-[278.129px] items-center justify-center left-[2230px] top-[669px]"
-        data-node-id="3002:37"
-      >
-        <div class="flex-none rotate-[179.36deg]">
-          <div class="relative size-[275.062px]">
-            <img
-              alt=""
-              decoding="async"
-              class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
-              src={`${A}/starfish-2.png`}
+              class={KELP1_CROP}
+              src={`${A}/${kelp1[0].src}.png`}
             />
           </div>
         </div>
-      </div>
 
-      <!-- 3002:35 -->
-      <div
-        class="absolute size-[213px] left-[3580px] top-[724px]"
-        data-node-id="3002:35"
-      >
-        <img
-          alt=""
-          decoding="async"
-          class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
-          src={`${A}/starfish-1.png`}
-        />
-      </div>
-
-      <!-- 3002:51 · answer leaf (the panel that will hold an expanded FAQ answer) -->
-      <div
-        class="absolute h-[216px] w-[411px] left-[91px] top-[491px]"
-        data-node-id="3002:51"
-      >
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <!-- 3002:35 / 3002:37 / 3002:33 · starfish -->
+        <div
+          class="absolute size-[213px] left-[3580px] top-[724px]"
+          data-node-id="3002:35"
+        >
           <img
             alt=""
             decoding="async"
-            class="absolute left-[-9.97%] top-[-28.81%] h-[167.29%] w-[109.97%] max-w-none"
-            src={`${A}/answer-leaf.png`}
+            class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
+            src={`${A}/starfish-1.png`}
           />
         </div>
-      </div>
+        <div
+          class="absolute flex size-[278.129px] items-center justify-center left-[2388px] top-[695px]"
+          data-node-id="3002:37"
+        >
+          <div class="flex-none rotate-[179.36deg]">
+            <div class="relative size-[275.062px]">
+              <img
+                alt=""
+                decoding="async"
+                class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
+                src={`${A}/starfish-2.png`}
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          class="absolute size-[184px] left-[477px] top-[763px]"
+          data-node-id="3002:33"
+        >
+          <img
+            alt=""
+            decoding="async"
+            class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
+            src={`${A}/starfish-3.png`}
+          />
+        </div>
+
+        <!-- 3002:43 · kelp 2 stem -->
+        <div
+          class="absolute"
+          style={`left:${kelp2[0].x}px; top:${kelp2[0].y}px; width:${kelp2[0].w}px; height:${kelp2[0].h}px;`}
+          data-node-id={kelp2[0].id}
+        >
+          <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <img
+              alt=""
+              decoding="async"
+              class={KELP2_CROP}
+              src={`${A}/${kelp2[0].src}.png`}
+            />
+          </div>
+        </div>
+
+        <!-- 3002:31 · conch -->
+        <div
+          class="absolute size-[330px] left-[1228px] top-[566px]"
+          data-node-id="3002:31"
+        >
+          <img
+            alt=""
+            decoding="async"
+            class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
+            src={`${A}/conch.png`}
+          />
+        </div>
+
+        <!-- 3008:57 + 3002:26 · kelp 1 leaves, painted over the conch and starfish -->
+        {
+          kelp1.slice(1).map((l) => (
+            <div
+              class="absolute"
+              style={`left:${l.x}px; top:${l.y}px; width:${l.w}px; height:${l.h}px;`}
+              data-node-id={l.id}
+            >
+              <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                <img
+                  alt=""
+                  decoding="async"
+                  class={KELP1_CROP}
+                  src={`${A}/${l.src}.png`}
+                />
+              </div>
+            </div>
+          ))
+        }
+
+        <!-- 3002:45 + 3002:39 · kelp 2 leaves -->
+        {
+          kelp2.slice(1).map((l) => (
+            <div
+              class="absolute"
+              style={`left:${l.x}px; top:${l.y}px; width:${l.w}px; height:${l.h}px;`}
+              data-node-id={l.id}
+            >
+              <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                <img
+                  alt=""
+                  decoding="async"
+                  class={KELP2_CROP}
+                  src={`${A}/${l.src}.png`}
+                />
+              </div>
+            </div>
+          ))
+        }
+        <!--
+          Question hotspots, last so they sit above the leaf art. Each carries its
+          own answer panel; see the .faq-* rules in global.css for the animation.
+        -->
+        {
+          faqs.map((f) => {
+            const off = answerOffset(f.leaf);
+            return (
+              <div
+                class="faq-leaf"
+                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px;`}
+                tabindex="0"
+                role="button"
+                aria-label={`${f.q} Reveal the answer.`}
+              >
+                <span class="faq-q">{f.q}</span>
+                <div
+                  class="faq-answer"
+                  style={`left:${off.left}px; top:${off.top}px; width:${ANSWER_W}px; height:${ANSWER_H}px;`}
+                >
+                  <div class="faq-answer-inner">
+                    <div class="faq-answer-art">
+                      <img alt="" decoding="async" src={`${A}/answer-leaf.png`} />
+                    </div>
+                    <p class="faq-answer-text">{f.a}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        }
       </div>
       <!-- end Desktop - 2 -->
-
-      <!--
-        ===================== Shells on the sand =====================
-        clam (3002:29) and conch (3002:31) are canvas-level siblings of the
-        Desktop frames rather than children, so they are placed in track
-        coordinates directly and neither frame clips them:
-          track_x = canvas_x + 54   (Desktop-1 sits at canvas x -54)
-          track_y = canvas_y - 16512 (Desktop-2's canvas y, i.e. this track's top)
-        They paint last, matching their position in the canvas stacking order.
-      -->
-      {
-        [
-          { id: "3002:29", src: "clam", x: 624, y: 731.451, w: 293.002, h: 293.113 },
-          { id: "3002:31", src: "conch", x: 2655, y: 581, w: 330, h: 330 },
-        ].map((s) => (
-          <div
-            class="absolute"
-            style={`left:${s.x}px; top:${s.y}px; width:${s.w}px; height:${s.h}px;`}
-            data-node-id={s.id}
-          >
-            <img
-              alt=""
-              decoding="async"
-              class="absolute inset-0 size-full max-w-none object-cover pointer-events-none"
-              src={`${A}/${s.src}.png`}
-            />
-          </div>
-        ))
-      }
     </div>
   </div>
 </section>

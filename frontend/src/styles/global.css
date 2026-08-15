@@ -12,6 +12,12 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
+  /*
+   * Sampled from undersea-bg.png at the exact row where DesktopOne's canvas ends
+   * and the pinned FAQ band begins, so any ground showing through around the
+   * join is already the colour of the water meeting there.
+   */
+  background: #85b7f1;
 }
 
 /*
@@ -250,5 +256,147 @@ body {
   .swim--drift-r,
   .swim--drift-l {
     transform: translateX(var(--rest, 620px));
+  }
+}
+
+/*
+ * ===================== FAQ kelp leaves =====================
+ * Every leaf on the two "q leaves" layers carries a question; hovering or
+ * focusing one floats the answer_leaf into frame beside it.
+ *
+ * The interaction is pure CSS. Each answer panel is a DOM child of its leaf
+ * hotspot, so :hover / :focus-within on the hotspot drives it — and because the
+ * panel is a descendant, moving the pointer onto the answer keeps it open
+ * instead of snapping shut. Hotspot rectangles come from a connected-component
+ * pass over the leaf art: the leaves are baked into one PNG, so there is no
+ * per-leaf node to hang this off.
+ */
+.faq-leaf {
+  position: absolute;
+  cursor: pointer;
+}
+.faq-leaf:focus-visible {
+  outline: 3px solid #fffdf5;
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+/* Lift the active leaf, and its answer, above its neighbours. */
+.faq-leaf:hover,
+.faq-leaf:focus-within {
+  z-index: 40;
+}
+
+.faq-q {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 11%;
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1.05;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/*
+ * Closed state parks the answer below-left, shrunk and tilted, so opening reads
+ * as the leaf drifting up into frame rather than a popup blinking on.
+ */
+.faq-answer {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-30px, 86px, 0) scale(0.84) rotate(-8deg);
+  transition:
+    opacity 0.26s ease,
+    transform 0.3s cubic-bezier(0.4, 0, 0.7, 1);
+  will-change: transform, opacity;
+}
+.faq-leaf:hover .faq-answer,
+.faq-leaf:focus-within .faq-answer {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  /* Slight overshoot on the way in so it settles like it is buoyant. */
+  transition:
+    opacity 0.34s ease 0.04s,
+    transform 0.62s cubic-bezier(0.18, 0.9, 0.28, 1.16);
+}
+
+/* Inner wrapper carries the idle float so it never fights the entrance transform. */
+.faq-answer-inner {
+  position: absolute;
+  inset: 0;
+}
+.faq-leaf:hover .faq-answer-inner,
+.faq-leaf:focus-within .faq-answer-inner {
+  animation: faq-float 4.4s ease-in-out 0.62s infinite;
+}
+@keyframes faq-float {
+  0%,
+  100% {
+    transform: translateY(-5px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(5px) rotate(1deg);
+  }
+}
+
+/*
+ * The art keeps answer_leaf's Figma crop (411×216 layer, image at 109.97% ×
+ * 167.29% offset -9.97% / -28.81%), so scaling the panel scales the crop with
+ * it. The drop-shadow sits on the clipping box, not the <img>: an element's own
+ * overflow does not clip its own filter output.
+ */
+.faq-answer-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 20, 40, 0.32));
+}
+.faq-answer-art img {
+  position: absolute;
+  left: -9.97%;
+  top: -28.81%;
+  height: 167.29%;
+  width: 109.97%;
+  max-width: none;
+}
+
+/* The blade fills roughly 8–95% x and 19–86% y of the panel; inset for text. */
+.faq-answer-text {
+  position: absolute;
+  left: 14%;
+  top: 26%;
+  width: 72%;
+  height: 54%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-switzer);
+  font-size: 25px;
+  line-height: 1.32;
+  /* White on the leaf's sampled #586c38 fill measures 5.81:1 — AA at this size. */
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-answer,
+  .faq-leaf:hover .faq-answer,
+  .faq-leaf:focus-within .faq-answer {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+  .faq-leaf:hover .faq-answer-inner,
+  .faq-leaf:focus-within .faq-answer-inner {
+    animation: none;
   }
 }

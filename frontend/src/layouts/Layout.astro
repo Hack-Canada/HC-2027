@@ -71,7 +71,12 @@ const {
 				// identical magnification and the seam is invisible. Fitting to
 				// height instead (the fallback) only lines up at one aspect ratio.
 				const scaleW = Number(section.dataset.scaleW) || 0;
-				return { section, sticky, track, trackW, trackH, scaleW, scale: 1, travel: 0 };
+				// data-reveal-x: track x of the content that must stay off-screen until
+				// the pan starts; data-reveal-max caps how far it may be pushed. See
+				// --reveal-shift in measurePins().
+				const revealX = Number(section.dataset.revealX) || 0;
+				const revealMax = Number(section.dataset.revealMax) || Infinity;
+				return { section, sticky, track, trackW, trackH, scaleW, revealX, revealMax, scale: 1, shift: 0, travel: 0 };
 			});
 
 			function measurePins() {
@@ -79,16 +84,35 @@ const {
 				for (const p of pins) {
 					const vw = p.sticky.clientWidth;
 					if (vw <= 0 || vh <= 0) continue;
+					// Match the canvas above exactly: vw/scaleW is the same formula that
+					// fitCanvas() uses, so the water texture crosses the join at identical
+					// magnification and the seam is invisible at EVERY viewport. Do not clamp
+					// this to fit the viewport height — scaling the band down to avoid cropping
+					// is exactly what breaks the seam, and it breaks it only in fullscreen
+					// (aspect > scaleW/trackH = 1.61:1), where the join is most obvious. Past
+					// that aspect the band is taller than the viewport, so its bottom clips;
+					// what is down there is flat sea floor, which the sticky's sand backdrop
+					// carries on below the cut.
 					p.scale = p.scaleW ? vw / p.scaleW : vh / p.trackH;
-					// Width-matched tracks aren't guaranteed to be as tall as the
-					// viewport, so publish the height the band must cover. The art
-					// (sea floor, water) extends past the Figma frame and simply
-					// shows more of itself rather than leaving a gap.
+					// Below 1.61:1 the band is SHORTER than the viewport, so publish the
+					// height it must cover. The art (sea floor, water) extends past the
+					// Figma frame and simply shows more of itself rather than leaving a
+					// gap.
 					p.track.style.setProperty(
 						"--band-h",
 						Math.max(p.trackH, vh / p.scale) + "px",
 					);
-					p.travel = Math.max(0, p.trackW * p.scale - vw);
+					// At rest the track shows vw/scale of itself. Anything past data-reveal-x
+					// would already be on screen before the pan begins, so push that content
+					// right until its left edge lands exactly on the right edge of the resting
+					// view — the FAQs title enters on the first pixel of pan instead of
+					// hanging there while the water above still scrolls. The gap this opens is
+					// covered by the lead-in art, which is why the shift is capped.
+					p.shift = p.revealX
+						? Math.min(Math.max(0, vw / p.scale - p.revealX), p.revealMax)
+						: 0;
+					p.track.style.setProperty("--reveal-shift", p.shift + "px");
+					p.travel = Math.max(0, (p.trackW + p.shift) * p.scale - vw);
 					p.section.style.height = vh + p.travel + "px";
 				}
 				renderPins();
