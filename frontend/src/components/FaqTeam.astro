@@ -35,10 +35,10 @@ const TRACK_H = 893;
 // Desktop-2 right by --reveal-shift until its left edge lands on the right edge
 // of the resting view (a steady 23px here), and the lead-in stretches to meet
 // it. REVEAL_MAX is how far that stretch can go before it outruns the lead-in
-// art — undersea2 carries water to 2878, sandshore2 the sea floor to 2886, and
-// the lead-in clips at 1440 + shift. It is slack under width-matched scaling;
+// art — undersea2 carries water to 2878 and sandshore to 2352, and the
+// lead-in clips at 1440 + shift. It is slack under width-matched scaling;
 // it only exists so the mechanism stays safe if the scale rule ever changes.
-const REVEAL_MAX = 1400;
+const REVEAL_MAX = 900;
 const SHIFT = "var(--reveal-shift, 0px)";
 
 // Desktop-1's trailing sea floor, moved out of DesktopOne.astro. Canvas-y values
@@ -51,10 +51,6 @@ const leadIn = {
   // continues on exactly the phase and orientation it would have had anyway.
   undersea2: { x: 1433, y: 13685 - 14970, w: 1445, h: 2169 },
   sandshore: { x: -91, y: 15483 - 14970, w: 2443, h: 428 },
-  // Same trick as undersea2, for the sea floor: Desktop-2's own sandshore 2
-  // (704:1221) at its UNSHIFTED track position, 1417 − 917 = 500. Without it the
-  // sand ran out at 2352 and the shift had to stop short of the widest displays.
-  sandshore2: { x: 500, y: 522, w: 2386, h: 418 },
   rockBig: { x: 37, y: 15483 - 14970, w: 301, h: 315 },
   rockSmall: { x: 224, y: 15557 - 14970, w: 186, h: 195 },
   pebble: { x: 1175.42, y: 15588.95 - 14970, w: 229.433, h: 171.801 },
@@ -65,6 +61,21 @@ const leadIn = {
   // Horizontal centre is preserved (789.5), so only the size and height change.
   clam: { x: 690, y: 659, w: 293.002 * 0.68, h: 293.113 * 0.68 },
 };
+
+// Sea-floor skirts — see .sand-skirt in global.css. One per sandshore layer,
+// anchored at that layer's bottom edge (top + height) and carrying the same
+// horizontal flip, so each skirt continues the exact row its layer ends on.
+// Between them they span the whole track: -91→2352 in the lead-in, and
+// 500→5351 (track) across Desktop-2.
+const skirts = {
+  lead1: { x: -91, y: 513 + 428, w: 2443, flipped: true },
+  d2a: { x: -917, y: 522 + 418, w: 2386, flipped: false },
+  d2b: { x: 1469, y: 515 + 432, w: 2465, flipped: true },
+};
+const skirtStyle = (s: { x: number; y: number; w: number }) =>
+  `left:${s.x}px; top:${s.y}px; width:${s.w}px; height:calc(var(--band-h, ${TRACK_H}px) - ${s.y}px);`;
+const skirtClass = (s: { flipped: boolean }) =>
+  s.flipped ? "sand-skirt sand-skirt-flipped" : "sand-skirt";
 
 // The track's backdrop is the sand tone sampled from the bottom edge of
 // sandshore.png (#f8d38f). The Figma frame is white, but --band-h can exceed the
@@ -248,18 +259,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
           </div>
         </div>
 
-        <div
-          class="absolute"
-          style={`left:${leadIn.sandshore2.x}px; top:${leadIn.sandshore2.y}px; width:${leadIn.sandshore2.w}px; height:${leadIn.sandshore2.h}px;`}
-        >
-          <div class="absolute inset-0 overflow-hidden pointer-events-none">
-            <img
-              alt=""
-              decoding="async"
-              class="absolute left-0 top-[-298.86%] h-[398.9%] w-full max-w-none"
-              src={`${A}/sandshore.png`}
-            />
-          </div>
+        <div class={skirtClass(skirts.lead1)} style={skirtStyle(skirts.lead1)}>
         </div>
 
         {
@@ -413,6 +413,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
           </div>
         </div>
 
+        <div class={skirtClass(skirts.d2a)} style={skirtStyle(skirts.d2a)}></div>
+
         <!-- 704:1225 · sandshore 3 (flipped) -->
         <div
           class="absolute flex h-[432px] w-[2465px] items-center justify-center left-[1469px] top-[515px]"
@@ -431,6 +433,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
             </div>
           </div>
         </div>
+
+        <div class={skirtClass(skirts.d2b)} style={skirtStyle(skirts.d2b)}></div>
 
         <!-- 704:1257 · pebble 3 -->
         <div

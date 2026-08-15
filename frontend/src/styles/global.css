@@ -260,6 +260,38 @@ body {
 }
 
 /*
+ * ===================== Sea-floor skirt =====================
+ * sandshore.png stops at design y ~941, but --band-h stretches the band past
+ * that whenever the viewport is taller than the frame scales to (any aspect
+ * below 1.61:1), leaving the track's flat backdrop showing under the sand.
+ *
+ * A flat colour cannot close that: the asset's bottom row averages #f8d897 but
+ * swings ~50 levels across x with the dune shading, so any single tone seams
+ * somewhere along the width. Each sand layer instead gets a skirt that
+ * continues the texture — the SAME image mirrored vertically, so the skirt's
+ * top row IS that layer's bottom row and the join cannot be seen.
+ *
+ * background-size 100% 927% shows only the image's bottom 180 of 1668 rows —
+ * the solid sand beneath the wavy shoreline — stretched over however tall the
+ * gap is. Anchoring it to the box's bottom and then mirroring puts that bottom
+ * row at the top, and capping it at 180 rows means the mirror never runs far
+ * enough back up the image to expose the contour, at any viewport height.
+ */
+.sand-skirt {
+  position: absolute;
+  pointer-events: none;
+  background-image: url("/figma/faq-team/sandshore.png");
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% 927%;
+  transform: scaleY(-1);
+}
+/* Layers Figma mirrored horizontally need the skirt mirrored the same way. */
+.sand-skirt-flipped {
+  transform: scale(-1, -1);
+}
+
+/*
  * ===================== FAQ kelp leaves =====================
  * Every leaf on the two "q leaves" layers carries a question; hovering or
  * focusing one floats the answer_leaf into frame beside it.
