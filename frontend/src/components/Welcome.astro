@@ -1,0 +1,85 @@
+<!-- ---
+import skyBackground from '../assets/hero/sky-background.png';
+import ocean from '../assets/hero/ocean.png';
+import ripples from '../assets/hero/ripples.png';
+import boatFront from '../assets/hero/boat-front.png';
+import boatBack from '../assets/hero/boat-back.png';
+import cloudOne from '../assets/hero/cloud-1.png';
+import cloudTwo from '../assets/hero/cloud-2.png';
+import lighthouse from '../assets/hero/lighthouse.png';
+import grass from '../assets/hero/grass.png';
+import flowers from '../assets/hero/flowers.png';
+import fence from '../assets/hero/fence.png';
+import beaverStance from '../assets/hero/beaver-stance.png';
+import beaverPole from '../assets/hero/beaver-pole.png';
+import beaverFlag from '../assets/hero/beaver-red-flag.png';
+---
+
+<section
+	id="hero"
+	data-hero-section
+	class="relative isolate h-[100svh] min-h-[42rem] overflow-hidden bg-[#82bdf0] md:h-auto md:min-h-0 md:aspect-[1440/1102]"
+>
+	<img
+		src={skyBackground.src}
+		alt=""
+		aria-hidden="true"
+		fetchpriority="high"
+		class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+	/>
+
+	Soft cloud layers from the Figma scene.
+	<div class="pointer-events-none absolute -top-[4%] -left-[30%] -z-10 h-[48%] w-[88%] overflow-hidden md:top-[11.9%] md:-left-[12.4%] md:h-[30.8%] md:w-[25.1%]">
+		<img src={cloudTwo.src} alt="" class="absolute top-[-19.43%] left-0 h-[241.15%] w-[242.95%] max-w-none" />
+	</div>
+	<div class="pointer-events-none absolute top-[14%] right-[-26%] -z-10 h-[42%] w-[92%] overflow-hidden md:top-[34.6%] md:right-[-6%] md:h-[32.7%] md:w-[55.6%]">
+		<img src={cloudOne.src} alt="" class="absolute top-[-79.28%] left-[-49.73%] h-[310.5%] w-[149.73%] max-w-none" />
+	</div>
+
+	<nav
+		aria-label="Main navigation"
+		class="absolute top-4 left-1/2 z-40 flex w-[calc(100%-2rem)] -translate-x-1/2 items-center justify-between rounded-full bg-white/25 px-4 py-3 text-white shadow-sm backdrop-blur-md md:top-[4.6%] md:w-[77.8%] md:px-6"
+	>
+		<a href="#hero" class="londrina-solid-black text-xl tracking-wide text-white no-underline md:text-2xl">HC 27</a>
+		<div class="hidden items-center gap-6 text-sm font-bold sm:flex md:text-lg">
+			<a href="#about" class="text-white no-underline">About</a>
+			<a href="#last-year" class="text-white no-underline">Last year</a>
+			<a href="#" class="text-white no-underline">FAQ</a>
+		</div>
+		<a href="#" class="rounded-full bg-white/85 px-4 py-2 text-sm font-bold text-[#87562B] no-underline">Apply</a>
+	</nav>
+
+	<div class="absolute top-[18%] left-[6%] z-20 text-white drop-shadow-[0_4px_14px_rgba(66,91,129,0.28)] md:top-[34.4%] md:left-[5.35%]">
+		<h1 class="londrina-solid-regular whitespace-nowrap text-[17vw] leading-[0.84] md:text-[11.1vw]">Hack Canada</h1>
+		<p class="mt-4 text-[clamp(1rem,4.5vw,1.5rem)] font-bold md:mt-[1.5vw] md:text-[2.22vw]">March 6–8 | In Person</p>
+	</div>
+
+	Lighthouse island. The inner crop values mirror the exported Figma layers.
+	<div class="pointer-events-none absolute right-[-8%] bottom-[16%] z-10 h-[58%] w-[58%] overflow-hidden md:top-[20.1%] md:right-[3.1%] md:h-[75.5%] md:w-[32.4%]">
+		<img src={lighthouse.src} alt="Lighthouse on the coast" class="absolute top-0 left-[22.45%] h-[74.12%] w-[102.45%] max-w-none" />
+	</div>
+	<div class="pointer-events-none absolute right-[-38%] bottom-[2%] z-[11] h-[45%] w-[104%] overflow-hidden md:top-[49.6%] md:right-[-0.6%] md:h-[52.1%] md:w-[41.1%]">
+		<img src={grass.src} alt="" class="absolute top-[-109.21%] left-[-112.81%] h-[204.5%] w-[212.81%] max-w-none" />
+		<img src={flowers.src} alt="" class="absolute top-[-109.19%] left-[-113.57%] h-[204.44%] w-[212.74%] max-w-none" />
+		<img src={fence.src} alt="" class="absolute top-[-109.21%] left-[-110.79%] h-[204.5%] w-[212.81%] max-w-none" />
+	</div>
+
+	Beaver and flag, kept as separate artwork layers for crisp scaling.
+	<div class="pointer-events-none absolute bottom-[17%] left-[-2%] z-20 h-[38%] w-[72%] overflow-hidden md:top-[46.9%] md:left-[19.6%] md:h-[32.7%] md:w-[32.6%]">
+		<img src={beaverStance.src} alt="Hack Canada beaver holding a flag" class="absolute top-[-41.29%] left-0 h-[141.36%] w-[139.82%] max-w-none" />
+		<img src={beaverPole.src} alt="" class="absolute top-[-41.98%] -left-[0.07%] h-[141.98%] w-[139.97%] max-w-none" />
+		<img src={beaverFlag.src} alt="" class="absolute top-[-41.55%] -left-[0.59%] h-[142.23%] w-[140.21%] max-w-none -rotate-[3.66deg]" />
+	</div>
+
+	Ocean transition and the foreground boat.
+	<div
+		class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[27%] bg-[length:100%_250%] bg-bottom bg-no-repeat md:h-[46.8%]"
+		style={`background-image: url(${ocean.src});`}
+		aria-hidden="true"
+	></div>
+	<div class="pointer-events-none absolute bottom-[-2%] left-[4%] z-30 h-[31%] w-[76%] overflow-hidden md:bottom-[8.9%] md:left-[6.5%] md:h-[25.2%] md:w-[42.9%]">
+		<img src={ripples.src} alt="" class="absolute top-[-321.53%] left-[0.16%] h-[474.4%] w-[213.13%] max-w-none" />
+		<img src={boatBack.src} alt="" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
+		<img src={boatFront.src} alt="Wooden boat floating on the water" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
+	</div>
+</section> -->

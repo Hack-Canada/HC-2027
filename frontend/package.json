@@ -9,11 +9,13 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check:bubbles": "node scripts/bubble-wash-check.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.1.4",
+    "gsap": "^3.15.0",
     "tailwindcss": "^4.3.3"
   }
 }
