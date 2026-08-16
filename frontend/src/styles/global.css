@@ -372,6 +372,13 @@ body {
 .faq-answer {
   position: absolute;
   opacity: 0;
+  /*
+   * Never interactive, open or closed. The panel is a DOM child of the leaf, so
+   * without this the pointer moving onto the ANSWER still satisfies
+   * .faq-leaf:hover and the panel stays up after the cursor has left the leaf
+   * itself. pointer-events: none lets the pointer fall through to whatever is
+   * behind, so hover ends exactly at the leaf's edge.
+   */
   pointer-events: none;
   transform: translate3d(-30px, 86px, 0) scale(0.84) rotate(-8deg);
   transition:
@@ -382,7 +389,6 @@ body {
 .faq-leaf:hover .faq-answer,
 .faq-leaf:focus-within .faq-answer {
   opacity: 1;
-  pointer-events: auto;
   transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   /* Slight overshoot on the way in so it settles like it is buoyant. */
   transition:
