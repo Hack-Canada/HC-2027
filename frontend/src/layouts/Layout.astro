@@ -62,7 +62,18 @@ const {
 				const track = section.querySelector(".hpin-track");
 				const trackW = Number(section.dataset.trackW) || 2800;
 				const trackH = Number(section.dataset.trackH) || 900;
-				return { section, sticky, track, trackW, trackH, scale: 1, travel: 0 };
+				// data-scale-w: reference width of the canvas this track continues.
+				// When set, the track scales by vw/scaleW — the same formula
+				// fitCanvas() uses — so the artwork meets the section above it at
+				// identical magnification and the seam is invisible. Fitting to
+				// height instead (the fallback) only lines up at one aspect ratio.
+				const scaleW = Number(section.dataset.scaleW) || 0;
+				// data-reveal-x: track x of the content that must stay off-screen until
+				// the pan starts; data-reveal-max caps how far it may be pushed. See
+				// --reveal-shift in measurePins().
+				const revealX = Number(section.dataset.revealX) || 0;
+				const revealMax = Number(section.dataset.revealMax) || Infinity;
+				return { section, sticky, track, trackW, trackH, scaleW, revealX, revealMax, scale: 1, shift: 0, travel: 0 };
 			});
 
 			function measurePins() {
@@ -70,8 +81,51 @@ const {
 				for (const p of pins) {
 					const vw = p.sticky.clientWidth;
 					if (vw <= 0 || vh <= 0) continue;
-					p.scale = vh / p.trackH;
-					p.travel = Math.max(0, p.trackW * p.scale - vw);
+					// Match the canvas above exactly: vw/scaleW is the same formula that
+					// fitCanvas() uses, so the water texture crosses the join at identical
+					// magnification and the seam is invisible at EVERY viewport. Do not clamp
+					// this to fit the viewport height — scaling the band down to avoid cropping
+					// is exactly what breaks the seam, and it breaks it only in fullscreen
+					// (aspect > scaleW/trackH = 1.61:1), where the join is most obvious. Past
+					// that aspect the band is taller than the viewport, so its bottom clips;
+					// what is down there is flat sea floor, which the sticky's sand backdrop
+					// carries on below the cut.
+					p.scale = p.scaleW ? vw / p.scaleW : vh / p.trackH;
+					// Below 1.61:1 the band is SHORTER than the viewport, so publish the
+					// height it must cover. The art (sea floor, water) extends past the
+					// Figma frame and simply shows more of itself rather than leaving a
+					// gap.
+					p.track.style.setProperty(
+						"--band-h",
+						Math.max(p.trackH, vh / p.scale) + "px",
+					);
+					// At rest the track shows vw/scale of itself. Anything past data-reveal-x
+					// would already be on screen before the pan begins, so push that content
+					// right until its left edge lands exactly on the right edge of the resting
+					// view — the FAQs title enters on the first pixel of pan instead of
+					// hanging there while the water above still scrolls. The gap this opens is
+					// covered by the lead-in art, which is why the shift is capped.
+					p.shift = p.revealX
+						? Math.min(Math.max(0, vw / p.scale - p.revealX), p.revealMax)
+						: 0;
+					// Past 1.61:1 the viewport cuts the band's bottom off (see the scale note
+					// above). Publish how much, so content resting on the sea floor can be
+					// lifted clear of the cut and keep the framing the Figma frame intended
+					// rather than sliding out of view as the aspect widens.
+					p.track.style.setProperty(
+						"--clip-lift",
+						Math.max(0, p.trackH - vh / p.scale) + "px",
+					);
+					// The same shortfall as a unitless ratio: how much of the band's height is
+					// actually on screen, 1 when all of it is. Art sized for the full frame reads
+					// as oversized once the viewport shows only part of that frame, so anything
+					// that must stay in proportion to the VISIBLE band scales by this.
+					p.track.style.setProperty(
+						"--fit",
+						String(Math.min(1, vh / p.scale / p.trackH)),
+					);
+					p.track.style.setProperty("--reveal-shift", p.shift + "px");
+					p.travel = Math.max(0, (p.trackW + p.shift) * p.scale - vw);
 					p.section.style.height = vh + p.travel + "px";
 				}
 				renderPins();

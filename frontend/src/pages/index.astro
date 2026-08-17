@@ -6,6 +6,7 @@ import AboutMeAstroComponent from '../components/aboutme/AboutMe.astro';
 import LastYearAstroComponent from '../components/lastyear/LastYear.astro';
 import SponsorsJudges from '../components/SponsorsJudges.astro';
 import BubbleTransition from '../components/BubbleTransition.astro';
+import FaqTeam from '../components/FaqTeam.astro';
 ---
 
 <Layout>
@@ -14,6 +15,15 @@ import BubbleTransition from '../components/BubbleTransition.astro';
 	<AboutMeAstroComponent></AboutMeAstroComponent>
 	<LastYearAstroComponent></LastYearAstroComponent>
 	<SponsorsJudges />
+	{/*
+	  FAQs + Meet the Team: the pinned horizontal band that vertical scroll pans
+	  left-to-right. It comes last, after the undersea sections.
+
+	  NOTE: this band was built to continue DesktopOne's water column, which is no
+	  longer the page. Its lead-in slice still carries DesktopOne's sea floor, so
+	  the join against SponsorsJudges above needs a look — see the PR notes.
+	*/}
+	<FaqTeam />
 	{/*
 	  Sits outside the sections on purpose: the overlay is `position: fixed`, and a
 	  transformed ancestor (.canvas inside SponsorsJudges carries a scale) would
