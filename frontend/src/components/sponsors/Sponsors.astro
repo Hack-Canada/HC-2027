@@ -1,0 +1,105 @@
+---
+// ── Sponsors ──────────────────────────────────────────────────────────────────
+// The sponsor wall is built from three painterly "shelf" plaques — Website-Assets
+// IMG_1494 / 1495 / 1496, one per tier (HC-27 Web Design nodes 1039:50-71).
+//
+// Figma's own coordinates are NOT used verbatim here. On the artboard the plaques
+// overlap each other — the gold pair by 77px, the silver row by ~95px — and the
+// right-hand gold column sits at x=1389, off the 1440px canvas. Overlapping reads
+// as clutter once the plaques render as opaque art with painted white borders, so
+// the tiers are laid out on a proper grid instead: centred, with real gutters, and
+// smaller than the artboard boxes so the section breathes.
+//
+// Each box's height is exactly width / art-aspect, so `object-contain` fills it
+// with no dead space and the box *is* the painted band. That makes the gaps between
+// blocks real gaps, which is where the tier labels sit.
+//   art aspects — platinum 1360/144 = 9.444, gold 886/182 = 4.868, silver 466/178 = 2.618
+//
+// To fill a slot, give a bar a `logo` (path under /public) and a `name`.
+const sponsorTiers = [
+  {
+    name: "Platinum",
+    art: "/figma/sponsor-bar-platinum.webp",
+    labelColor: "#e7ecf3",
+    labelSize: 46,
+    labelTop: 10600,
+    logoSize: 22,
+    // 1 across, 1200 wide, centred (margin 120)
+    bars: [
+      { left: 120, top: 10660, width: 1200, height: 127 },
+      { left: 120, top: 10823, width: 1200, height: 127 },
+      { left: 120, top: 10986, width: 1200, height: 127 },
+    ],
+  },
+  {
+    name: "Gold",
+    art: "/figma/sponsor-bar-gold.webp",
+    labelColor: "#ffd76a",
+    labelSize: 44,
+    labelTop: 11180,
+    logoSize: 20,
+    // 2 across, 620 wide, 60 gutter, margin 70
+    bars: [
+      { left: 70, top: 11240, width: 620, height: 127 },
+      { left: 750, top: 11240, width: 620, height: 127 },
+      { left: 70, top: 11403, width: 620, height: 127 },
+      { left: 750, top: 11403, width: 620, height: 127 },
+    ],
+  },
+  {
+    name: "Silver",
+    art: "/figma/sponsor-bar-silver.webp",
+    labelColor: "#cad7e1",
+    labelSize: 40,
+    labelTop: 11597,
+    logoSize: 18,
+    // 3 across, 400 wide, 50 gutters, margin 70
+    bars: [
+      { left: 70, top: 11657, width: 400, height: 153 },
+      { left: 520, top: 11657, width: 400, height: 153 },
+      { left: 970, top: 11657, width: 400, height: 153 },
+    ],
+  },
+].map((tier) => ({
+  ...tier,
+  bars: tier.bars.map((bar) => ({ ...bar, logo: null as string | null, name: null as string | null })),
+}));
+---
+<!-- ===== Sponsors: painterly shelf plaques, one logo slot per plaque ===== -->
+<p
+  class="[word-break:break-word] absolute font-display h-[212px] leading-[normal] left-[calc(50%-254px)] not-italic text-[#d3f9ff] text-[140px] text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] top-[10311px] w-[508px]"
+>
+  Sponsors
+</p>
+{sponsorTiers.map((tier) => (
+  <>
+    {/* Tier name, in the gap above the tier's first plaque. */}
+    <p
+      class="absolute left-1/2 -translate-x-1/2 font-display text-center whitespace-nowrap [text-shadow:0px_3px_8px_rgba(0,0,0,0.35)]"
+      style={`top:${tier.labelTop}px; font-size:${tier.labelSize}px; color:${tier.labelColor};`}
+    >{tier.name}</p>
+    {tier.bars.map((bar) => (
+      <div class="absolute" style={`left:${bar.left}px; top:${bar.top}px; width:${bar.width}px; height:${bar.height}px;`}>
+        <img
+          src={tier.art}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 h-full w-full object-contain pointer-events-none"
+        />
+        {/* Logo slot — the clear middle of the plaque, inside its painted border. */}
+        <div class="absolute left-1/2 top-1/2 flex h-[52%] w-[54%] -translate-x-1/2 -translate-y-1/2 items-center justify-center">
+          {bar.logo ? (
+            <img src={bar.logo} alt={bar.name} loading="lazy" decoding="async" class="max-h-full max-w-full object-contain" />
+          ) : (
+            <span
+              class="font-switzer font-semibold text-[#1d5871] text-center leading-tight"
+              style={`font-size:${tier.logoSize}px;`}
+            >Your logo here</span>
+          )}
+        </div>
+      </div>
+    ))}
+  </>
+))}

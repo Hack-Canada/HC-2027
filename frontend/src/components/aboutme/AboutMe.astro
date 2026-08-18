@@ -1,0 +1,284 @@
+---
+//background stuff
+import sandBackground from '../../assets/about/sand background.webp';
+import watergif from "../../assets/about/woosh-wave.gif"
+import footprints from '../../assets/about/footsteps-detailed.webp';
+
+//beavers
+import beaver from '../../assets/about/chip-walk-id1.webp';
+import beaver2 from "../../assets/about/chip-walk-id2.webp";
+import beaver3 from "../../assets/about/chip-walk-lwalk.webp";
+import beaver4 from "../../assets/about/chip-walk-r1.webp";
+import beaver5 from "../../assets/about/chip-walk-r2.webp";
+
+//photos
+import hackerPicture1 from "../../assets/about/Group 1.webp"
+import hackerPicture2 from "../../assets/about/Group 2.webp"
+import hackerPicture3 from "../../assets/about/Group 3.webp"
+
+
+const trail = [
+	{ left: '39.6%', top: '3.1%', width: '8%', rotate: '-12deg' },
+	{ left: '43.75%', top: '5.6%', width: '8%', rotate: '-4deg' },
+	{ left: '47.3%', top: '8.7%', width: '8%', rotate: '8deg' },
+	{ left: '46%', top: '12.2%', width: '8%', rotate: '18deg' },
+];
+const trailTwo = [
+	{ left: '24.6%', top: '38.4%', width: '8%', rotate: '42deg' },
+	{ left: '18.2%', top: '39.75%', width: '8%', rotate: '30deg' },
+	{ left: '11.4%', top: '41.5%', width: '8%', rotate: '12deg' },
+	{ left: '11.4%', top: '44%', width: '8%', rotate: '16deg' },
+];
+const trailThree = [
+	{ left: '43.8%', top: '85.6%', width: '8%', rotate: '15deg' },
+	{ left: '44.7%', top: '88.6%', width: '8%', rotate: '30deg' },
+	{ left: '41%', top: '90.2%', width: '8%', rotate: '48deg' },
+];
+---
+
+<section
+	id="about"
+	data-about-section
+	data-beaver-sequence
+	class="relative isolate z-10 -mt-[clamp(5rem,24vw,31rem)] h-auto w-full overflow-x-clip"
+>
+    <!--background -->
+	<img
+		src={sandBackground.src}
+		alt="sand background"
+		class="static block h-auto w-full"
+	/>
+	<!-- The source artwork fades to transparent at its final pixels; this keeps the next sand canvas seamless. -->
+	<div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 h-8 bg-[#f8dfc7]"></div>
+
+	<div class="absolute inset-x-0 top-[clamp(5rem,24vw,31rem)] h-[calc(100%-clamp(5rem,24vw,31rem))]">
+    <!-- water -->
+    <img 
+        src={watergif.src}
+        alt="water moving"
+		class="absolute -right-[5%] top-[11.5%] z-10 h-[92%] w-auto"
+    />
+    <!-- footprint trail 1-->
+	<div class="pointer-events-none absolute inset-0 z-10">
+		{
+			trail.map((step) => (
+				<img
+					src={footprints.src}
+					alt="foot steps"
+					aria-hidden="true"
+					class="absolute h-auto left-[var(--step-left)] top-[var(--step-top)] w-[var(--step-width)]"
+					style={`
+						--step-left: ${step.left};
+						--step-top: ${step.top};
+						--step-width: ${step.width};
+						transform:
+							translate(-50%, -50%)
+							rotate(${step.rotate});
+					`}
+				/>
+			))
+		}
+
+		<!-- beaver 1 -->
+		<div
+			data-drag-layer
+			class="pointer-events-none absolute top-[14%] left-[43%] z-20 w-[15%] -translate-x-1/2 -translate-y-1/2"
+		>
+			<!-- draggable part -->
+			<div
+				data-scroll-frame
+				data-gsap-drag
+				data-alpha-drag
+				class="pointer-events-auto w-full cursor-grab touch-none select-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={beaver4.src}
+					alt="HackCanada beaver"
+					class="block h-auto w-full rotate-[25deg]"
+				/>
+			</div>
+		</div>
+    </div>
+	<!-- paragraph 1 -->
+	<article
+		class="londrina-solid-regular absolute top-[17.9%] left-[7.5%] z-10 w-[42%] text-[#B18C56]"
+	>
+		<h2 class="text-[4.86vw] leading-none font-normal">
+			About Hack Canada
+		</h2>
+
+		<div
+			class="mt-[3.75vw] space-y-[1.95vw] text-[1.95vw] leading-[1.15]"
+		>
+			<p>
+				Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+				incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+				exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+			</p>
+
+			<p>
+				Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+				incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+				exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+			</p>
+		</div>
+	</article>
+	<!-- trail 2 -->
+	<div class="pointer-events-none absolute inset-0 z-10">
+		{trailTwo.map( (step) => {
+			return (<img 
+				src={footprints.src}
+				alt="foot steps"
+				class="absolute h-auto left-[var(--step-left)] top-[var(--step-top)] w-[var(--step-width)]"
+				style={`
+						--step-left: ${step.left};
+						--step-top: ${step.top};
+						--step-width: ${step.width};
+						transform:
+							translate(-50%, -50%)
+							rotate(${step.rotate});
+					`}
+			/>)
+		})}
+		<!-- beaver 2 -->
+		<div
+			data-drag-layer
+			class="pointer-events-none absolute top-[49.7%] left-[16.75%] z-20 w-[15%] -translate-x-1/2 -translate-y-1/2"
+		>
+			<!-- draggable part -->
+			<div
+				data-scroll-frame
+				data-gsap-drag
+				data-alpha-drag
+				class="pointer-events-auto w-full cursor-grab touch-none select-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={beaver.src}
+					alt="HackCanada beaver"
+					class="block h-auto w-full -rotate-[25deg]"
+				/>
+			</div>
+		</div>
+		<!-- hacker images -->
+		 
+		<div
+			data-drag-layer
+			class="pointer-events-none absolute top-[36.4%] left-[27.6%] w-[39.5%]"
+		>
+			<div
+				data-gsap-drag
+				data-alpha-drag
+				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={hackerPicture2.src}
+					alt="picture of hackers"
+					class="block h-auto w-full"
+				/>
+			</div>
+		</div>
+		<div
+			data-drag-layer
+			class="pointer-events-none absolute top-[48.65%] left-[5.3%] w-[44.7%]"
+		>
+			<div
+				data-gsap-drag
+				data-alpha-drag
+				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={hackerPicture1.src}
+					alt="picture of hackers"
+					class="block h-auto w-full"
+				/>
+			</div>
+		</div>
+		<div
+			data-drag-layer
+			class="pointer-events-none absolute top-[63.55%] left-[11.6%] w-[49.6%]"
+		>
+			<div
+				data-gsap-drag
+				data-alpha-drag
+				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={hackerPicture3.src}
+					alt="picture of hackers"
+					class="block h-auto w-full"
+				/>
+			</div>
+		</div>
+	</div>
+	<div class="pointer-events-none absolute inset-0 z-20">
+		{trailThree.map( (step) => {
+			return (
+				<img
+					src={footprints.src}
+					alt="footprints"
+					class="absolute left-[var(--step-left)] top-[var(--step-top)] w-[var(--step-width)]"
+					style={`
+					--step-left: ${step.left};
+					--step-top: ${step.top};
+					--step-width: ${step.width};
+					transform:
+						translate(-50%, -50%)
+						rotate(${step.rotate});
+				`}
+				/>
+			)
+		})}
+		<div
+			data-drag-layer
+			class="pointer-events-none absolute top-[93.9%] left-[33%] z-20 w-[15%] -translate-x-1/2 -translate-y-1/2"
+		>
+			<!-- draggable part -->
+			<div
+				data-scroll-frame
+				data-gsap-drag
+				data-alpha-drag
+				class="pointer-events-auto w-full cursor-grab touch-none select-none"
+			>
+				<img
+					data-alpha-mask
+					draggable="false"
+					src={beaver5.src}
+					alt="HackCanada beaver"
+					class="block h-auto w-full rotate-[30deg]"
+				/>
+			</div>
+		</div>
+	</div>
+	</div>
+
+</section>
+
+<script>
+	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
+	import { initializeViewportFrameSequence } from '../../scripts/scrollFrameSequence';
+
+	const sequence =
+		document.querySelector<HTMLElement>('[data-beaver-sequence]');
+
+	if (sequence) {
+		initializeSnapBackDragging(sequence);
+
+		initializeViewportFrameSequence({
+			sequence,
+			frameSelector: '[data-scroll-frame]',
+			fadeDuration: 0.2,
+			transitionDelay: 0.15,
+			keepLastVisibleOnScrollDown: true,
+		});
+	}
+</script>

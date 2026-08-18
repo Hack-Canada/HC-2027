@@ -1,0 +1,541 @@
+---
+import sandBackground from '../../assets/about/sandbackground2.webp';
+import waterSurface from '../../assets/about/water 1.webp';
+import blueFish from '../../assets/about/bluefish 1.webp';
+import crab from '../../assets/about/crab 1.webp';
+import purpleFish from '../../assets/about/purpfish 1.webp';
+import starFish from '../../assets/about/starfish 1.webp';
+import turtle from '../../assets/about/turtlenobow 1.webp';
+
+// Docks, trails, and characters
+import dockBeaver from '../../assets/about/Group 4.webp';
+import bridgeBeaver from '../../assets/about/chip-walk-lwalk.webp';
+import originalDock from '../../assets/about/orginal dock.webp';
+import endingDock from '../../assets/about/ending dock.webp';
+import walkTrail from '../../assets/about/footsteps-simple.webp';
+import detailedWalkTrail from '../../assets/about/footsteps-detailed.webp';
+import bridge from '../../assets/about/bridge.webp';
+
+// Hacker project 1
+import hackerProject1Card from '../../assets/about/Group 7.svg';
+import hackerProject1Img1 from '../../assets/about/image 101.webp';
+import hackerProject1Img2 from '../../assets/about/image 102.webp';
+
+// Hacker project 2
+import hackerProject2Card from '../../assets/about/Group 8.svg';
+import hackerProject2Img1 from '../../assets/about/image 103.webp';
+import hackerProject2Img2 from '../../assets/about/image 104.webp';
+
+//Stickers
+const stickers = [
+	{
+		image: purpleFish,
+		value: '10K+',
+		label: 'in prizes',
+		left: '4.1%',
+		top: '6.12%',
+		width: '36.32%',
+		imageRotate: '0deg',
+		valueLeft: '55.83%',
+		valueTop: '52.78%',
+		valueRotate: '-10.5deg',
+		labelLeft: '58.21%',
+		labelTop: '64.96%',
+		labelRotate: '-10.5deg',
+		mobileLeft: '-4%',
+		mobileTop: '0%',
+		mobileWidth: '62%',
+	},
+	{
+		image: starFish,
+		value: '20+',
+		label: 'sponsors',
+		left: '28.4%',
+		top: '8.27%',
+		width: '42.24%',
+		imageRotate: '-10.07deg',
+		valueLeft: '54.4%',
+		valueTop: '46.85%',
+		valueRotate: '0.54deg',
+		labelLeft: '52.2%',
+		labelTop: '55.65%',
+		labelRotate: '1.39deg',
+		mobileLeft: '16%',
+		mobileTop: '22%',
+		mobileWidth: '68%',
+	},
+	{
+		image: blueFish,
+		value: '85+',
+		label: 'projects',
+		left: '61.1%',
+		top: '6.87%',
+		width: '30.87%',
+		imageRotate: '-10.32deg',
+		valueLeft: '60.21%',
+		valueTop: '47.56%',
+		valueRotate: '10.5deg',
+		labelLeft: '57.27%',
+		labelTop: '58.6%',
+		labelRotate: '9.54deg',
+		mobileLeft: '48%',
+		mobileTop: '2%',
+		mobileWidth: '57%',
+	},
+	{
+		image: crab,
+		value: '36',
+		label: 'hours hacking',
+		left: '1.94%',
+		top: '15.56%',
+		width: '40.49%',
+		imageRotate: '0deg',
+		valueLeft: '51.87%',
+		valueTop: '49.07%',
+		valueRotate: '-15.7deg',
+		labelLeft: '56.2%',
+		labelTop: '59.04%',
+		labelRotate: '-16.5deg',
+		mobileLeft: '-7%',
+		mobileTop: '56%',
+		mobileWidth: '68%',
+	},
+	{
+		image: turtle,
+		value: '800+',
+		label: 'hackers',
+		left: '59.03%',
+		top: '16.09%',
+		width: '33.77%',
+		imageRotate: '-11deg',
+		valueLeft: '55%',
+		valueTop: '38.83%',
+		valueRotate: '-1.06deg',
+		labelLeft: '55%',
+		labelTop: '53.28%',
+		labelRotate: '-1.3deg',
+		mobileLeft: '46%',
+		mobileTop: '58%',
+		mobileWidth: '64%',
+	},
+];
+
+const trailOne = [
+	{ left: '24%', top: '15%', width: '7%', rotate: '17deg' },
+	{ left: '23%', top: '22%', width: '7%', rotate: '-7deg' },
+	{ left: '28%', top: '28%', width: '7%', rotate: '-24deg' },
+];
+
+const trailTwo = [
+	{ left: '82.5%', top: '60%', width: '6.5%', rotate: '25deg' },
+	{ left: '80%', top: '66%', width: '6.5%', rotate: '30deg' },
+	{ left: '74%', top: '75%', width: '6.5%', rotate: '55deg' },
+];
+
+const bridgeTrail = [
+	{ left: '28.13%', mobileLeft: '36.5%', top: '2.51%', width: '8.1%', mobileWidth: '5.3%', rotate: '3.3deg' },
+	{ left: '29.19%', mobileLeft: '37.1%', top: '7.86%', width: '8.1%', mobileWidth: '5.3%', rotate: '-23.82deg' },
+	{ left: '34.87%', mobileLeft: '40.9%', top: '15.15%', width: '8.1%', mobileWidth: '5.3%', rotate: '-31.93deg' },
+];
+
+const hackerProjectOne = [
+	{
+		id: 'project-one-card',
+		image: hackerProject1Card,
+		alt: 'Wallhacks project information card',
+		mobileLeft: '68%',
+		mobileTop: '40%',
+		mobileWidth: '42%',
+		desktopLeft: '67.01%',
+		desktopTop: '48.07%',
+		desktopWidth: '36.11%',
+		rotate: '5.74deg',
+	},
+	{
+		id: 'project-one-photo-one',
+		image: hackerProject1Img1,
+		alt: 'Wallhacks team testing their project',
+		mobileLeft: '35%',
+		mobileTop: '48%',
+		mobileWidth: '43%',
+		tabletWidth: '42%',
+		desktopLeft: '34.33%',
+		desktopTop: '51.92%',
+		desktopWidth: '36.17%',
+		rotate: '-2.23deg',
+	},
+	{
+		id: 'project-one-photo-two',
+		image: hackerProject1Img2,
+		alt: 'Wallhacks project interface',
+		mobileLeft: '55%',
+		mobileTop: '58%',
+		mobileWidth: '46%',
+		tabletWidth: '45%',
+		desktopLeft: '52.41%',
+		desktopTop: '57.08%',
+		desktopWidth: '39.13%',
+		rotate: '0.11deg',
+	},
+];
+
+const hackerProjectTwo = [
+	{
+		id: 'project-two-card',
+		image: hackerProject2Card,
+		alt: 'Ember project information card',
+		mobileLeft: '36%',
+		mobileTop: '20%',
+		mobileWidth: '40%',
+		desktopLeft: '35.54%',
+		desktopTop: '81.75%',
+		desktopWidth: '34.97%',
+		rotate: '-3.48deg',
+	},
+	{
+		id: 'project-two-photo-one',
+		image: hackerProject2Img1,
+		alt: 'Ember project photo',
+		mobileLeft: '69%',
+		mobileTop: '16%',
+		mobileWidth: '37%',
+		tabletWidth: '37%',
+		desktopLeft: '66.98%',
+		desktopTop: '80.34%',
+		desktopWidth: '31.31%',
+		rotate: '2.35deg',
+	},
+	{
+		id: 'project-two-photo-two',
+		image: hackerProject2Img2,
+		alt: 'Ember project interface',
+		mobileLeft: '53%',
+		mobileTop: '46%',
+		mobileWidth: '47%',
+		tabletWidth: '46%',
+		desktopLeft: '55.46%',
+		desktopTop: '89.97%',
+		desktopWidth: '40.78%',
+		rotate: '-5.38deg',
+	},
+];
+---
+
+<section
+	id="last-year"
+	data-last-year-section
+	class="relative isolate z-20 -mt-4 w-full overflow-x-clip bg-[#55c8ed]"
+>
+	<!-- Sand -->
+	<div
+		class="relative bg-[#f8dfc7] bg-cover bg-center min-[400px]:aspect-[1440/3580] min-[400px]:bg-[length:100%_100%]"
+		style={`background-image: url(${sandBackground.src});`}
+	>
+		<div class="relative z-10 px-4 pt-10 pb-14 min-[400px]:contents">
+			<h2
+				class="londrina-solid-black whitespace-nowrap text-center text-[clamp(2rem,10vw,5rem)] leading-none text-[#87562B] drop-shadow-[0_4px_3px_rgba(86,45,20,0.25)] min-[400px]:absolute min-[400px]:top-[3.63%] min-[400px]:left-1/2 min-[400px]:w-[49.6%] min-[400px]:-translate-x-1/2 min-[400px]:text-[6.94vw] min-[400px]:drop-shadow-[0_0.28vw_0.44vw_rgba(86,45,20,0.25)]"
+			>
+				Last year we had...
+			</h2>
+
+			<div class="relative -mx-4 mt-8 aspect-[2/3] w-[calc(100%+2rem)] max-w-[40rem] sm:mx-auto sm:w-full min-[400px]:contents">
+				{
+					stickers.map((sticker, index) => (
+						<div
+							data-stat-sticker
+							data-drag-layer
+							class="absolute z-20 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--sticker-left)] min-[400px]:top-[var(--sticker-top)] min-[400px]:w-[var(--sticker-width)]"
+							style={`--mobile-left: ${sticker.mobileLeft}; --mobile-top: ${sticker.mobileTop}; --mobile-width: ${sticker.mobileWidth}; --sticker-left: ${sticker.left}; --sticker-top: ${sticker.top}; --sticker-width: ${sticker.width};`}
+						>
+							<div
+								data-gsap-drag
+								data-alpha-drag
+								data-drag-id={`fact-${index}`}
+								class="drag-surface relative cursor-grab touch-none select-none [container-type:inline-size]"
+							>
+								<img
+									src={sticker.image.src}
+									alt=""
+									aria-hidden="true"
+									data-alpha-mask
+									draggable="false"
+									class="block h-auto w-full"
+									style={`transform: rotate(${sticker.imageRotate});`}
+								/>
+
+								<p
+									class="londrina-solid-black pointer-events-none absolute whitespace-nowrap text-center text-[15.3cqw] leading-none text-white drop-shadow-[0_4px_2px_rgba(0,0,0,0.25)] min-[400px]:text-[5.55vw]"
+									style={`left: ${sticker.valueLeft}; top: ${sticker.valueTop}; transform: translate(-50%, -50%) rotate(${sticker.valueRotate});`}
+								>
+									{sticker.value}
+								</p>
+
+								<p
+									class="londrina-solid-black pointer-events-none absolute whitespace-nowrap text-center text-[7cqw] leading-none text-white drop-shadow-[0_4px_2px_rgba(0,0,0,0.25)] min-[400px]:text-[2.5vw]"
+									style={`left: ${sticker.labelLeft}; top: ${sticker.labelTop}; transform: translate(-50%, -50%) rotate(${sticker.labelRotate});`}
+								>
+									{sticker.label}
+								</p>
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+
+		<!-- Long Dock. -->
+		<div class="relative left-1/2 -mt-20 aspect-[1341/1787] w-[115%] -translate-x-1/2 min-[400px]:static min-[400px]:mt-0 min-[400px]:contents">
+			<img
+				src={originalDock.src}
+				alt=""
+				aria-hidden="true"
+				class="pointer-events-none absolute inset-0 z-10 h-full w-full min-[400px]:inset-auto min-[400px]:top-[28.16%] min-[400px]:left-[0.28%] min-[400px]:h-auto min-[400px]:w-[93.13%]"
+			/>
+
+			<h3
+				class="londrina-solid-regular pointer-events-none absolute top-[13%] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap text-[clamp(2rem,11vw,4rem)] text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.25)] min-[400px]:top-[33.41%] min-[400px]:text-[6.94vw]"
+			>
+				Get inspired
+			</h3>
+
+			<div
+				data-drag-layer
+				class="pointer-events-none absolute top-[-5%] left-1/2 z-30 w-[28%] -translate-x-1/2 min-[400px]:top-[23.83%] min-[400px]:left-[39.65%] min-[400px]:w-[19.97%] min-[400px]:translate-x-0"
+			>
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					data-drag-id="dock-beaver"
+					class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
+				>
+					<img
+						data-alpha-mask
+						src={dockBeaver.src}
+						alt="HackCanada beaver in a net"
+						draggable="false"
+						class="block h-auto w-full"
+					/>
+				</div>
+			</div>
+
+			<div class="pointer-events-none absolute inset-0 z-20 min-[400px]:contents" aria-hidden="true">
+				{
+					trailOne.map((step, index) => (
+						<img
+							data-trail-one
+							src={walkTrail.src}
+							alt=""
+							class="absolute z-20 h-auto left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[7.92%]"
+							style={`
+								--mobile-left: ${step.left};
+								--mobile-top: ${step.top};
+								--mobile-width: ${step.width};
+								--desktop-left: ${['22.38%', '21.53%', '25.63%'][index]};
+								--desktop-top: ${['36.85%', '40.34%', '43.44%'][index]};
+								transform: translate(-50%, -50%) rotate(${step.rotate});
+							`}
+						/>
+					))
+				}
+			</div>
+
+			<div data-dock-photo-group class="pointer-events-none absolute inset-0 z-30 min-[400px]:contents">
+				{
+					hackerProjectOne.map((piece) => (
+						<div
+							data-drag-layer
+							data-dock-photo-layer
+							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[var(--tablet-width)] md:w-[var(--desktop-width)]"
+							style={`
+								--mobile-left: ${piece.mobileLeft};
+								--mobile-top: ${piece.mobileTop};
+								--mobile-width: ${piece.mobileWidth};
+								--tablet-width: ${piece.tabletWidth ?? piece.desktopWidth};
+								--desktop-left: ${piece.desktopLeft};
+								--desktop-top: ${piece.desktopTop};
+								--desktop-width: ${piece.desktopWidth};
+								transform: translate(-50%, -50%) rotate(${piece.rotate});
+							`}
+						>
+							<div data-dock-photo-stage class="w-full">
+								<div
+									data-gsap-drag
+									data-dock-photo
+									data-card-rotation={piece.rotate}
+									data-drag-id={piece.id}
+									class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
+								>
+									<div data-dock-photo-visual class="pointer-events-none w-full origin-center will-change-transform">
+										<img
+											src={piece.image.src}
+											alt={piece.alt}
+											draggable="false"
+											class="block h-auto w-full"
+										/>
+									</div>
+								</div>
+							</div>
+						</div>
+					))
+				}
+			</div>
+
+			<div class="pointer-events-none absolute inset-0 z-20 min-[400px]:contents" aria-hidden="true">
+				{
+					trailTwo.map((step, index) => (
+						<img
+							data-trail-two
+							src={detailedWalkTrail.src}
+							alt=""
+							class="absolute z-20 h-auto left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[7.5%]"
+							style={`
+								--mobile-left: ${step.left};
+								--mobile-top: ${step.top};
+								--mobile-width: ${step.width};
+								--desktop-left: ${['78.58%', '76.39%', '69.86%'][index]};
+								--desktop-top: ${['58.38%', '61.17%', '66.54%'][index]};
+								transform: translate(-50%, -50%) rotate(${step.rotate});
+							`}
+						/>
+					))
+				}
+			</div>
+
+			<div
+				data-drag-layer
+				class="pointer-events-none absolute top-[82.5%] left-[66%] z-30 w-[16.5%] -translate-x-1/2 -translate-y-1/2 min-[400px]:top-[69.35%] min-[400px]:left-[61.63%] min-[400px]:w-[11.45%]"
+			>
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					data-drag-id="bridge-beaver"
+					class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
+				>
+					<img
+						data-alpha-mask
+						src={bridgeBeaver.src}
+						alt="HackCanada beaver walking along the dock"
+						draggable="false"
+						class="block h-auto w-full rotate-[28deg]"
+					/>
+				</div>
+			</div>
+		</div>
+
+		<!-- Second Dock -->
+		<div class="relative left-1/2 -mt-4 aspect-[1362/1114] w-[115%] -translate-x-1/2 min-[400px]:static min-[400px]:mt-0 min-[400px]:contents">
+			<img
+				src={endingDock.src}
+				alt=""
+				aria-hidden="true"
+				class="pointer-events-none absolute inset-0 z-10 h-full w-full min-[400px]:inset-auto min-[400px]:top-[75.53%] min-[400px]:left-[0.83%] min-[400px]:h-auto min-[400px]:w-[94.58%]"
+			/>
+
+			<div data-dock-photo-group class="pointer-events-none absolute inset-0 z-30 min-[400px]:contents">
+				{
+					hackerProjectTwo.map((piece) => (
+						<div
+							data-drag-layer
+							data-dock-photo-layer
+							class="absolute z-30 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[var(--tablet-width)] md:w-[var(--desktop-width)]"
+							style={`
+								--mobile-left: ${piece.mobileLeft};
+								--mobile-top: ${piece.mobileTop};
+								--mobile-width: ${piece.mobileWidth};
+								--tablet-width: ${piece.tabletWidth ?? piece.desktopWidth};
+								--desktop-left: ${piece.desktopLeft};
+								--desktop-top: ${piece.desktopTop};
+								--desktop-width: ${piece.desktopWidth};
+								transform: translate(-50%, -50%) rotate(${piece.rotate});
+							`}
+						>
+							<div data-dock-photo-stage class="w-full">
+								<div
+									data-gsap-drag
+									data-dock-photo
+									data-card-rotation={piece.rotate}
+									data-drag-id={piece.id}
+									class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
+								>
+									<div data-dock-photo-visual class="pointer-events-none w-full origin-center will-change-transform">
+										<img
+											src={piece.image.src}
+											alt={piece.alt}
+											draggable="false"
+											class="block h-auto w-full"
+										/>
+									</div>
+								</div>
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+
+	</div>
+
+	<!-- Water -->
+	<div data-bridge-stage class="relative h-[calc(181.3vw-4.5rem)] overflow-visible bg-[#58c8ef] min-[400px]:h-auto min-[400px]:min-h-[105vw]">
+		<div
+			class="pointer-events-none absolute inset-x-0 top-0 z-0 h-40 bg-cover bg-center min-[400px]:h-[28vw]"
+			style={`background-image: url(${sandBackground.src});`}
+			aria-hidden="true"
+		></div>
+
+		<img
+			src={waterSurface.src}
+			alt=""
+			aria-hidden="true"
+			class="pointer-events-none absolute top-0 left-1/2 z-[1] w-[190%] max-w-none -translate-x-1/2 min-[400px]:w-[135%]"
+		/>
+
+		<div class="pointer-events-none absolute top-[-4.5rem] left-1/2 z-20 aspect-[1409/1703] w-[150%] -translate-x-1/2 min-[400px]:top-[-18.26vw] min-[400px]:left-[2.15%] min-[400px]:w-[97.85%] min-[400px]:translate-x-0">
+			<img
+				src={bridge.src}
+				alt="Wooden HackCanada bridge crossing from the beach into the water"
+				class="absolute inset-0 h-full w-full"
+			/>
+
+			<div class="absolute inset-0 z-10" aria-hidden="true">
+				{
+					bridgeTrail.map((step) => (
+						<img
+							src={walkTrail.src}
+							alt=""
+							class="absolute h-auto left-[var(--mobile-left)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:w-[var(--desktop-width)]"
+							style={`
+								--mobile-left: ${step.mobileLeft};
+								--desktop-left: ${step.left};
+								--mobile-width: ${step.mobileWidth};
+								--desktop-width: ${step.width};
+								top: ${step.top};
+								transform: translate(-50%, -50%) rotate(${step.rotate});
+							`}
+						/>
+					))
+				}
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { initializeDockPhotoExperience } from '../../scripts/dockPhotoExperience';
+	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
+	import { initializeStickerScatter } from '../../scripts/stickerScatter';
+
+	const lastYearSection = document.querySelector<HTMLElement>('[data-last-year-section]');
+
+	if (lastYearSection) {
+		initializeSnapBackDragging(lastYearSection);
+		initializeDockPhotoExperience({ root: lastYearSection });
+
+		initializeStickerScatter({
+			section: lastYearSection,
+			itemSelector: '[data-stat-sticker]',
+			anchorIndex: 1,
+			minWidth: 700,
+		});
+	}
+</script>

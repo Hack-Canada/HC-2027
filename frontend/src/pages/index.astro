@@ -1,11 +1,36 @@
 ---
 import Welcome from '../components/Welcome.astro';
+import Hero from '../components/hero/Hero.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import AboutMeAstroComponent from '../components/aboutme/AboutMe.astro';
+import LastYearAstroComponent from '../components/lastyear/LastYear.astro';
+import SponsorsJudges from '../components/SponsorsJudges.astro';
+import BubbleTransition from '../components/BubbleTransition.astro';
+import FaqTeam from '../components/FaqTeam.astro';
 ---
 
 <Layout>
+	<Hero />
 	<Welcome />
+	<AboutMeAstroComponent></AboutMeAstroComponent>
+	<LastYearAstroComponent></LastYearAstroComponent>
+	<SponsorsJudges />
+	{/*
+	  FAQs + Meet the Team: the pinned horizontal band that vertical scroll pans
+	  left-to-right. It comes last, after the undersea sections.
+
+	  NOTE: this band was built to continue DesktopOne's water column, which is no
+	  longer the page. Its lead-in slice still carries DesktopOne's sea floor, so
+	  the join against SponsorsJudges above needs a look — see the PR notes.
+	*/}
+	<FaqTeam />
+	{/*
+	  Sits outside the sections on purpose: the overlay is `position: fixed`, and a
+	  transformed ancestor (.canvas inside SponsorsJudges carries a scale) would
+	  make it fixed to that element instead of the viewport.
+
+	  Anchored to #sponsors-judges, so the bubble wall peaks exactly on the seam
+	  where the page leaves the beach sections and dives into the water.
+	*/}
+	<BubbleTransition anchor="#sponsors-judges" span={2.2} />
 </Layout>

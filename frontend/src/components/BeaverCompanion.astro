@@ -1,0 +1,24 @@
+---
+// Beaver mascot that walks the footstep trail through the beach/sand (About)
+// section. It lives INSIDE the DesktopOne canvas (canvas coordinates), and the
+// rAF driver in Layout.astro moves it along a path as you scroll through that
+// section — walking while you move, idling (with the odd expression) otherwise.
+// Sprite frames come from the Figma "beaver" panel (node 615:33).
+const SPRITES = {
+  walk: "/figma/b24c444a794261839519ad5b44302339cd07c5b8.webp", // LWALK
+  idle: "/figma/2aab7b1b8faec9ff9107ff988bab7f8e845a639c.webp", // ID1
+  rand1: "/figma/d5002572276b6c90ef91b6056d1ae76a3a875019.webp", // R1 (wink)
+  rand2: "/figma/70b17ceb7d46931ddaa136b68aaca303b3e5ee20.webp", // R2 (excited)
+};
+---
+
+<div
+  class="beaver-walker"
+  aria-hidden="true"
+  data-walk={SPRITES.walk}
+  data-idle={SPRITES.idle}
+  data-rand1={SPRITES.rand1}
+  data-rand2={SPRITES.rand2}
+>
+  <img class="beaver-sprite" src={SPRITES.idle} alt="" width="160" height="160" decoding="async" />
+</div>
