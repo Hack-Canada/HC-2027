@@ -1,0 +1,46 @@
+---
+// Dev-only preview: renders the FAQ / Meet the Team band on its own short page so
+// the 3884×893 frame can be compared against the Figma export without fighting the
+// 14,000px-tall real page. Not linked from anywhere; delete when done.
+//
+// The visible slice is driven by the URL hash so it survives viewport resizes
+// (taking a screenshot resizes the window, which would otherwise reset the zoom):
+//   /faq-preview            → whole band
+//   /faq-preview#0,1900     → track x 0…1900
+//   /faq-preview#2200,1684  → track x 2200…3884
+import Layout from "../layouts/Layout.astro";
+import FaqTeam from "../components/FaqTeam.astro";
+---
+
+<Layout title="FAQ / Team preview">
+	<FaqTeam />
+	<script is:inline>
+		// Runs before Layout's pin driver (slot content precedes it in <body>), so
+		// renaming the class hides this section from the driver entirely — otherwise
+		// it rewrites .hpin-track's inline transform every frame and fights us.
+		(function () {
+			const sec = document.querySelector(".hpin");
+			if (!sec) return;
+			sec.classList.remove("hpin");
+			const sticky = sec.querySelector(".hpin-sticky");
+			const track = sec.querySelector(".hpin-track");
+			sec.style.height = "auto";
+			sticky.style.position = "static";
+			sticky.style.overflow = "hidden";
+			track.style.transformOrigin = "top left";
+
+			function fit() {
+				const [x0 = 0, span = 3884] = (location.hash.slice(1) || "")
+					.split(",")
+					.map(Number)
+					.map((n) => (Number.isFinite(n) ? n : undefined));
+				const k = window.innerWidth / (span || 3884);
+				track.style.transform = `scale(${k}) translateX(${-(x0 || 0)}px)`;
+				sticky.style.height = 893 * k + "px";
+			}
+			fit();
+			addEventListener("resize", fit);
+			addEventListener("hashchange", fit);
+		})();
+	</script>
+</Layout>
