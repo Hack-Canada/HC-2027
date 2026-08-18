@@ -43,7 +43,7 @@ const roster = [
   { name: "Aly", photo: null, tint: "#7fbf9a", fact: "Once ate fourteen pancakes in a single sitting." },
   { name: "Linus", photo: null, tint: "#b493d6", fact: "Plays jazz piano and writes Rust for fun." },
   { name: "Tenzin", photo: null, tint: "#e0a45e", fact: "Builds mechanical keyboards between marathons." },
-  { name: "Chip", photo: `${A}/chip.png`, tint: "#d9a06a", fact: "Hack Canada's official mascot, and a very good beaver." },
+  { name: "Chip", photo: `${A}/chip.webp`, tint: "#d9a06a", fact: "Hack Canada's official mascot, and a very good beaver." },
   { name: "Sam", photo: null, tint: "#79c2c7", fact: "Placeholder — swap in a real teammate.", placeholder: true },
   { name: "Priya", photo: null, tint: "#d98fb4", fact: "Placeholder — swap in a real teammate.", placeholder: true },
   { name: "Noah", photo: null, tint: "#8fa5db", fact: "Placeholder — swap in a real teammate.", placeholder: true },
@@ -146,7 +146,7 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
             <span class="mtt-coin-inner">
               {/* front — blank coin face, name written in per round */}
               <span class="mtt-face mtt-face-front">
-                <img alt="" decoding="async" src={`${A}/coin.png`} />
+                <img alt="" decoding="async" src={`${A}/coin.webp`} />
                 <span class="mtt-name" />
               </span>
               {/* back — cutout ring with the portrait showing through it */}
@@ -155,7 +155,7 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
                   <img class="mtt-photo" alt="" decoding="async" hidden />
                   <span class="mtt-avatar-fallback" />
                 </span>
-                <img class="mtt-ring" alt="" decoding="async" src={`${A}/coin-cutout.png`} />
+                <img class="mtt-ring" alt="" decoding="async" src={`${A}/coin-cutout.webp`} />
               </span>
             </span>
           </span>

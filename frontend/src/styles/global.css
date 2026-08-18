@@ -307,7 +307,7 @@ body {
 .sand-skirt {
   position: absolute;
   pointer-events: none;
-  background-image: url("/figma/faq-team/sandshore.png");
+  background-image: url("/figma/faq-team/sandshore.webp");
   background-repeat: no-repeat;
   background-position: left bottom;
   background-size: 100% 927%;
@@ -722,7 +722,7 @@ body {
 .mtt-card-body {
   position: absolute;
   inset: 0;
-  background: url("/figma/faq-team/info-card.png") center / 100% 100% no-repeat;
+  background: url("/figma/faq-team/info-card.webp") center / 100% 100% no-repeat;
   /* Explicit px, NOT percentages: percentage padding resolves against the
      containing block's width — the 1540px stage — not the card's own 760px, so
      20% came out as 308px and the bloated box overrode aspect-ratio entirely.

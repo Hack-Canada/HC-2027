@@ -24,13 +24,13 @@ const ROW_Y = [12700, 13200, 13700];
 // `hole` is where this creature's body sits inside its own frame, i.e. where the
 // window has to go for the art to wrap it. Taken from the drawings, not the grid.
 const judges = [
-  { art: "/figma/judge-jellyfish.png",   creature: "Jellyfish",  col: 0, row: 0, w: 312, h: 395, hole: { dx: 38,  dy: 152 } },
-  { art: "/figma/judge-seal.png",        creature: "Seal",       col: 1, row: 0, w: 312, h: 395, hole: { dx: 57,  dy: 152 } },
-  { art: "/figma/judge-starfish.png",    creature: "Starfish",   col: 2, row: 0, w: 351, h: 395, hole: { dx: 63,  dy: 143 } },
-  { art: "/figma/judge-turtle.png",      creature: "Turtle",     col: 0, row: 1, w: 386, h: 330, hole: { dx: 75,  dy: 81 } },
-  { art: "/figma/judge-manatee.png",     creature: "Manatee",    col: 1, row: 1, w: 351, h: 308, hole: { dx: 27,  dy: 111 } },
-  { art: "/figma/judge-shark-side.png",  creature: "Shark",      col: 2, row: 1, w: 351, h: 300, hole: { dx: 77,  dy: 64 } },
-  { art: "/figma/judge-shark-front.png", creature: "Shark",      col: 0, row: 2, w: 351, h: 333, hole: { dx: 66,  dy: 122 } },
+  { art: "/figma/judge-jellyfish.webp",   creature: "Jellyfish",  col: 0, row: 0, w: 312, h: 395, hole: { dx: 38,  dy: 152 } },
+  { art: "/figma/judge-seal.webp",        creature: "Seal",       col: 1, row: 0, w: 312, h: 395, hole: { dx: 57,  dy: 152 } },
+  { art: "/figma/judge-starfish.webp",    creature: "Starfish",   col: 2, row: 0, w: 351, h: 395, hole: { dx: 63,  dy: 143 } },
+  { art: "/figma/judge-turtle.webp",      creature: "Turtle",     col: 0, row: 1, w: 386, h: 330, hole: { dx: 75,  dy: 81 } },
+  { art: "/figma/judge-manatee.webp",     creature: "Manatee",    col: 1, row: 1, w: 351, h: 308, hole: { dx: 27,  dy: 111 } },
+  { art: "/figma/judge-shark-side.webp",  creature: "Shark",      col: 2, row: 1, w: 351, h: 300, hole: { dx: 77,  dy: 64 } },
+  { art: "/figma/judge-shark-front.webp", creature: "Shark",      col: 0, row: 2, w: 351, h: 333, hole: { dx: 66,  dy: 122 } },
   // The octopus is drawn as a head with long trailing arms, so unlike its siblings
   // almost all of its art hangs *below* the window rather than around it. Left at
   // 423x440 it dominated the bottom row and dragged that row's label baseline 336px
@@ -38,8 +38,8 @@ const judges = [
   // (same 0.961 aspect) it sits in line with the rest. The window is high on the
   // frame because that is where its head is — the head's horizontal midpoint
   // measures ~0.72 of the art width.
-  { art: "/figma/judge-octopus.png",     creature: "Octopus",    col: 1, row: 2, w: 372, h: 387, hole: { dx: 176, dy: 18 } },
-  { art: "/figma/judge-pufferfish.png",  creature: "Pufferfish", col: 2, row: 2, w: 329, h: 358, hole: { dx: 83,  dy: 99 } },
+  { art: "/figma/judge-octopus.webp",     creature: "Octopus",    col: 1, row: 2, w: 372, h: 387, hole: { dx: 176, dy: 18 } },
+  { art: "/figma/judge-pufferfish.webp",  creature: "Pufferfish", col: 2, row: 2, w: 329, h: 358, hole: { dx: 83,  dy: 99 } },
 ].map((j) => ({
   ...j,
   name: "Firstname Lastname",

@@ -138,7 +138,7 @@ BUBBLES.push(...buildFoam(120, 0x5eed1e));
 /** Per-depth base opacity: background bubbles read dimmer than foreground ones. */
 export const LAYER_OPACITY = [0, 0.55, 0.85, 1];
 
-export const ART_SRC = ["", "/figma/bubble-sm.png", "/figma/bubble-md.png", "/figma/bubble-lg.png"];
+export const ART_SRC = ["", "/figma/bubble-sm.webp", "/figma/bubble-md.webp", "/figma/bubble-lg.webp"];
 
 export const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
