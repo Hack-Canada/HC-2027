@@ -1,121 +1,159 @@
 ---
 // ── Judges ────────────────────────────────────────────────────────────────────
-// Each judge is a sea-creature line-art frame with a circular window for their
-// photo. The creature drawings are all different shapes and sizes, and each one's
-// body sits in a different place inside its own image, so the art cannot simply be
-// dropped on a grid.
-//
-// The **photo circles** are what the eye tracks down the page, so those are what
-// gets gridded: every circle is snapped to an exact 3x3 lattice, and each creature
-// is then positioned *from* its own circle using a per-creature offset, so the art
-// still frames its photo the way it was drawn to.
-//
-// Before this the circles were placed straight off the Figma artboard and drifted
-// badly — 179px of vertical spread across the bottom row and 77px of horizontal
-// spread down the middle column, with label baselines ragging by up to 56px.
+// Each judge is a sea-creature line-art frame with a circular portrait window.
+// The creatures have different silhouettes, so every frame keeps its measured
+// portrait-window offset while the cards themselves flow through a responsive
+// grid: 5 + 4 on desktop, 3 × 3 on tablet, and 2 + 2 + 2 + 2 + 1 on mobile.
 const JUDGE_HOLE = 197;
 const R = JUDGE_HOLE / 2;
 
-// Circle centres. Columns are evenly spaced about the 1440px canvas centre; rows
-// are evenly spaced with room underneath each for the name and role.
-const COL_X = [280, 720, 1160];
-const ROW_Y = [12700, 13200, 13700];
-
-// `hole` is where this creature's body sits inside its own frame, i.e. where the
-// window has to go for the art to wrap it. Taken from the drawings, not the grid.
+// `hole` is the portrait window's position within its creature artwork. The
+// ordering also avoids putting the octopus's long left-reaching arms beside
+// another wide frame in the tighter desktop row.
 const judges = [
-  { art: "/figma/judge-jellyfish.webp",   creature: "Jellyfish",  col: 0, row: 0, w: 312, h: 395, hole: { dx: 38,  dy: 152 } },
-  { art: "/figma/judge-seal.webp",        creature: "Seal",       col: 1, row: 0, w: 312, h: 395, hole: { dx: 57,  dy: 152 } },
-  { art: "/figma/judge-starfish.webp",    creature: "Starfish",   col: 2, row: 0, w: 351, h: 395, hole: { dx: 63,  dy: 143 } },
-  { art: "/figma/judge-turtle.webp",      creature: "Turtle",     col: 0, row: 1, w: 386, h: 330, hole: { dx: 75,  dy: 81 } },
-  { art: "/figma/judge-manatee.webp",     creature: "Manatee",    col: 1, row: 1, w: 351, h: 308, hole: { dx: 27,  dy: 111 } },
-  { art: "/figma/judge-shark-side.webp",  creature: "Shark",      col: 2, row: 1, w: 351, h: 300, hole: { dx: 77,  dy: 64 } },
-  { art: "/figma/judge-shark-front.webp", creature: "Shark",      col: 0, row: 2, w: 351, h: 333, hole: { dx: 66,  dy: 122 } },
-  // The octopus is drawn as a head with long trailing arms, so unlike its siblings
-  // almost all of its art hangs *below* the window rather than around it. Left at
-  // 423x440 it dominated the bottom row and dragged that row's label baseline 336px
-  // under the circles, against ~168px for the other two rows. Scaled to 372x387
-  // (same 0.961 aspect) it sits in line with the rest. The window is high on the
-  // frame because that is where its head is — the head's horizontal midpoint
-  // measures ~0.72 of the art width.
-  { art: "/figma/judge-octopus.webp",     creature: "Octopus",    col: 1, row: 2, w: 372, h: 387, hole: { dx: 176, dy: 18 } },
-  { art: "/figma/judge-pufferfish.webp",  creature: "Pufferfish", col: 2, row: 2, w: 329, h: 358, hole: { dx: 83,  dy: 99 } },
-].map((j) => ({
-  ...j,
+  { art: "/figma/judge-jellyfish.webp",   creature: "Jellyfish",  w: 312, h: 395, hole: { dx: 38,  dy: 152 } },
+  { art: "/figma/judge-turtle.webp",      creature: "Turtle",     w: 386, h: 330, hole: { dx: 75,  dy: 81 } },
+  { art: "/figma/judge-starfish.webp",    creature: "Starfish",   w: 351, h: 395, hole: { dx: 63,  dy: 143 } },
+  { art: "/figma/judge-manatee.webp",     creature: "Manatee",    w: 351, h: 308, hole: { dx: 27,  dy: 111 } },
+  { art: "/figma/judge-seal.webp",        creature: "Seal",       w: 312, h: 395, hole: { dx: 57,  dy: 152 } },
+  { art: "/figma/judge-octopus.webp",     creature: "Octopus",    w: 372, h: 387, hole: { dx: 176, dy: 18 } },
+  { art: "/figma/judge-shark-front.webp", creature: "Shark",      w: 351, h: 333, hole: { dx: 66,  dy: 122 } },
+  { art: "/figma/judge-shark-side.webp",  creature: "Shark",      w: 351, h: 300, hole: { dx: 77,  dy: 64 } },
+  { art: "/figma/judge-pufferfish.webp",  creature: "Pufferfish", w: 329, h: 358, hole: { dx: 83,  dy: 99 } },
+].map((judge) => ({
+  ...judge,
   name: "Firstname Lastname",
   role: "Role · Company",
   photo: null as string | null,
-  // Position the frame so this creature's window lands exactly on the lattice.
-  left: COL_X[j.col] - j.hole.dx - R,
-  top: ROW_Y[j.row] - j.hole.dy - R,
-  // Bob is phased by ROW, not per judge: the three in a row rise and fall
-  // together so each row always reads as a straight line of headshots, while the
-  // rows stay out of step with each other so the grid never moves as one block.
-  delay: -(j.row * 1.6),
 }));
-
-// One baseline per row, clearing the deepest-hanging creature in that row, so the
-// names line up with each other instead of following each creature's own height.
-const labelTop = ROW_Y.map((_, row) => {
-  const bottoms = judges.filter((j) => j.row === row).map((j) => j.top + j.h);
-  return Math.round(Math.max(...bottoms) + 16);
-});
 ---
 
-<!-- ===== Judges: sea-creature line-art frames with a photo window ===== -->
-<p
+<!-- ===== Judges: responsive sea-creature portrait grid ===== -->
+<h2
+  id="judges"
   class="-translate-x-1/2 [word-break:break-word] absolute font-display h-[212px] leading-[normal] left-1/2 not-italic text-[#d3f9ff] text-[149px] text-center text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] top-[12146px] w-[454px]"
 >
   Judges
-</p>
-{judges.map((judge) => (
-  <>
-    <div
-      class="judge absolute"
-      style={`left:${judge.left}px; top:${judge.top}px; width:${judge.w}px; height:${judge.h}px; --d:${judge.delay}s;`}
-    >
-      {/* Photo window sits under the line art so the creature frames it.
-          Solid #D9D9D9 with no stroke or shadow, matching the Ellipse fill in
-          Figma (e.g. node 1039:112) — it reads as a filled disc until a real
-          judge photo replaces it. */}
-      <div
-        class="absolute overflow-hidden rounded-full bg-[#D9D9D9]"
-        style={`left:${judge.hole.dx}px; top:${judge.hole.dy}px; width:${JUDGE_HOLE}px; height:${JUDGE_HOLE}px;`}
-      >
-        {judge.photo && (
-          <img src={judge.photo} alt={judge.name} loading="lazy" decoding="async" class="h-full w-full object-cover" />
-        )}
-      </div>
-      <img
-        src={judge.art}
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-        decoding="async"
-        class="absolute inset-0 h-full w-full object-contain pointer-events-none"
-      />
-    </div>
-    {/* Name and role sit on the row's shared baseline, centred on the column so
-        they line up with each other and with the circle above. */}
-    <div
-      class="absolute text-center"
-      style={`left:${COL_X[judge.col] - 190}px; top:${labelTop[judge.row]}px; width:380px;`}
-    >
-      <p class="font-switzer font-bold text-white text-[19px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">{judge.name}</p>
-      <p class="font-switzer text-[#d3f9ff] text-[14px] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">{judge.role}</p>
-    </div>
-  </>
-))}
+</h2>
+
+<div class="judges-grid">
+  {judges.map((judge) => {
+    const holeCenterX = judge.hole.dx + R;
+    const holeCenterY = judge.hole.dy + R;
+
+    return (
+      <article class="judge-card" aria-label={`${judge.name}, ${judge.role}`}>
+        <div class="judge-visual">
+          <div class="judge-bob">
+            <div
+              class="judge-frame"
+              style={`left:calc(50% - ${holeCenterX}px); top:calc(var(--hole-y) - ${holeCenterY}px); width:${judge.w}px; height:${judge.h}px; transform-origin:${holeCenterX}px ${holeCenterY}px;`}
+            >
+              {/* The portrait stays beneath the creature artwork so each drawing
+                  retains its original illustrated frame. */}
+              <div
+                class="absolute overflow-hidden rounded-full bg-[#D9D9D9]"
+                style={`left:${judge.hole.dx}px; top:${judge.hole.dy}px; width:${JUDGE_HOLE}px; height:${JUDGE_HOLE}px;`}
+              >
+                {judge.photo && (
+                  <img
+                    src={judge.photo}
+                    alt={judge.name}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <img
+                src={judge.art}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                class="absolute inset-0 h-full w-full object-contain pointer-events-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="judge-label text-center">
+          <p class="font-switzer font-bold text-white leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">
+            {judge.name}
+          </p>
+          <p class="font-switzer text-[#d3f9ff] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">
+            {judge.role}
+          </p>
+        </div>
+      </article>
+    );
+  })}
+</div>
 
 <style>
-  /* The creatures are suspended in open water next to drifting sea life, so a
-     still frame reads as pasted on. A slow bob is enough. Phased per row (see
-     `delay` above) so a row's three headshots always stay level with each other —
-     staggering every judge individually would have pulled them out of line, which
-     is the opposite of the point of the grid. */
-  .judge {
+  .judges-grid {
+    --judge-scale: 0.72;
+    --hole-y: 170px;
+    --visual-h: 390px;
+    --card-h: 470px;
+    --name-size: 18px;
+    --role-size: 13px;
+
+    position: absolute;
+    top: 12380px;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-auto-rows: var(--card-h);
+    width: 1440px;
+  }
+
+  .judge-card {
+    position: relative;
+    grid-column: span 2;
+    min-width: 0;
+    height: var(--card-h);
+  }
+
+  /* Centre the four-card desktop row in the same ten-column lattice. */
+  .judge-card:nth-child(6) {
+    grid-column: 2 / span 2;
+  }
+
+  .judge-visual {
+    position: relative;
+    height: var(--visual-h);
+  }
+
+  .judge-bob {
+    position: absolute;
+    inset: 0;
     animation: judge-bob 7s ease-in-out infinite;
-    animation-delay: var(--d, 0s);
+    animation-delay: var(--delay, 0s);
+  }
+
+  .judge-card:nth-child(n + 6) {
+    --delay: -1.6s;
+  }
+
+  .judge-frame {
+    position: absolute;
+    transform: scale(var(--judge-scale));
+  }
+
+  .judge-label {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 14px 0;
+  }
+
+  .judge-label p:first-child {
+    font-size: var(--name-size);
+  }
+
+  .judge-label p:last-child {
+    margin-top: 4px;
+    font-size: var(--role-size);
   }
 
   @keyframes judge-bob {
@@ -128,8 +166,73 @@ const labelTop = ROW_Y.map((_, row) => {
     }
   }
 
+  /* Three comfortably sized cards per row on tablets. */
+  @media (max-width: 1099px) {
+    .judges-grid {
+      --judge-scale: 1.05;
+      --hole-y: 270px;
+      --visual-h: 580px;
+      --card-h: 680px;
+      --name-size: 30px;
+      --role-size: 22px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .judge-card,
+    .judge-card:nth-child(6) {
+      grid-column: span 2;
+    }
+
+    .judge-card:nth-child(n + 4) {
+      --delay: -1.6s;
+    }
+
+    .judge-card:nth-child(n + 7) {
+      --delay: -3.2s;
+    }
+  }
+
+  /* Two columns keep portraits and type readable on phones; the ninth card is
+     centred on its own final row. */
+  @media (max-width: 699px) {
+    .judges-grid {
+      --judge-scale: 1.65;
+      --hole-y: 420px;
+      --visual-h: 900px;
+      --card-h: 1030px;
+      --name-size: 48px;
+      --role-size: 36px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .judge-card,
+    .judge-card:nth-child(6) {
+      grid-column: span 2;
+    }
+
+    .judge-card:nth-child(9) {
+      grid-column: 2 / span 2;
+    }
+
+    .judge-card:nth-child(n + 3) {
+      --delay: -1.2s;
+    }
+
+    .judge-card:nth-child(n + 5) {
+      --delay: -2.4s;
+    }
+
+    .judge-card:nth-child(n + 7) {
+      --delay: -3.6s;
+    }
+
+    .judge-card:nth-child(9) {
+      --delay: -4.8s;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .judge {
+    .judge-bob {
       animation: none;
     }
   }
