@@ -24,6 +24,7 @@ const sponsorTiers = [
     labelSize: 46,
     labelTop: 10600,
     logoSize: 22,
+    logoHeight: 98,
     // 1 across, 1200 wide, centred (margin 120)
     bars: [
       { left: 120, top: 10660, width: 1200, height: 127 },
@@ -38,6 +39,7 @@ const sponsorTiers = [
     labelSize: 44,
     labelTop: 11180,
     logoSize: 20,
+    logoHeight: 94,
     // 2 across, 620 wide, 60 gutter, margin 70
     bars: [
       { left: 70, top: 11240, width: 620, height: 127 },
@@ -53,6 +55,7 @@ const sponsorTiers = [
     labelSize: 40,
     labelTop: 11597,
     logoSize: 18,
+    logoHeight: 90,
     // 3 across, 400 wide, 50 gutters, margin 70
     bars: [
       { left: 70, top: 11657, width: 400, height: 153 },
@@ -88,10 +91,19 @@ const sponsorTiers = [
           decoding="async"
           class="absolute inset-0 h-full w-full object-contain pointer-events-none"
         />
-        {/* Logo slot — the clear middle of the plaque, inside its painted border. */}
-        <div class="absolute left-1/2 top-1/2 flex h-[52%] w-[54%] -translate-x-1/2 -translate-y-1/2 items-center justify-center">
+        {/* Tier-sized safe area: taller than the old 52% slot, but clear of the painted border. */}
+        <div
+          class="absolute left-1/2 top-1/2 flex w-[54%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+          style={`height:${tier.logoHeight}px;`}
+        >
           {bar.logo ? (
-            <img src={bar.logo} alt={bar.name} loading="lazy" decoding="async" class="max-h-full max-w-full object-contain" />
+            <img
+              src={bar.logo}
+              alt={bar.name ?? ""}
+              loading="lazy"
+              decoding="async"
+              class="block h-full w-full object-contain"
+            />
           ) : (
             <span
               class="font-switzer font-semibold text-[#1d5871] text-center leading-tight"
