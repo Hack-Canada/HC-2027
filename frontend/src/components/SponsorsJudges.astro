@@ -17,13 +17,11 @@ import Sponsors from "./sponsors/Sponsors.astro";
 import Judges from "./judges/Judges.astro";
 
 const BAND_TOP = 10150; // canvas Y where the band starts (just above the Sponsors heading)
-const BAND_H = 4250; // through the judge labels and the last drifting creature
 ---
 
 <section
   id="sponsors-judges"
-  class="canvas-viewport"
-  style={`--canvas-ar: 1440 / ${BAND_H}; --canvas-h: ${BAND_H}px;`}
+  class="canvas-viewport sponsors-judges-band"
 >
   <div class="canvas">
     <!-- Open water. The band is flat ocean either side of the sections (the
@@ -37,7 +35,7 @@ const BAND_H = 4250; // through the judge labels and the last drifting creature
 
     <!-- Everything below keeps its Figma canvas coordinates; this wrapper slides
          the group up so the band starts at the top of this section. -->
-    <div class="absolute left-0 w-[1440px]" style={`top: -${BAND_TOP}px; height: 16792px;`}>
+    <div class="absolute left-0 w-[1440px]" style={`top: -${BAND_TOP}px; height: 17750px;`}>
       <div class="swim-layer" aria-hidden="true">
       <div class="swim swim--float" style="left:70px; top:10420px; width:210px; --bob:16px; --dur:6.5s;">
         <div class="swim-sway" style="--swA:-8deg; --swB:6deg; --bdur:6.5s;">
@@ -66,18 +64,18 @@ const BAND_H = 4250; // through the judge labels and the last drifting creature
       </div>
       </div>
       <Sponsors />
-      <div class="swim-layer" aria-hidden="true">
-      <div class="swim" style="left:460px; top:12770px; width:135px;">
+      <div class="swim-layer judges-swim-layer" aria-hidden="true">
+      <div class="swim" style="left:70px; top:13620px; width:135px;">
         <div class="swim-jelly" style="--bdur:5.2s; --bdelay:-1s;">
           <img class="swim-img" src="/figma/swim-jellyfish.webp" alt="" width="125" height="215" loading="lazy" decoding="async" />
         </div>
       </div>
-      <div class="swim swim--drift-r" style="top:13240px; width:145px; --dur:24s; --delay:-10s; --rest:640px;">
+      <div class="swim swim--drift-r" style="top:13720px; width:145px; --dur:24s; --delay:-10s; --rest:640px;">
         <div class="swim-bob" style="--bob:18px; --bdur:6s;">
           <img class="swim-img" src="/figma/swim-fish.webp" alt="" width="165" height="83" loading="lazy" decoding="async" />
         </div>
       </div>
-      <div class="swim swim--float" style="left:1235px; top:12960px; width:150px; --bob:20px; --dur:5.5s;">
+      <div class="swim swim--float" style="left:1235px; top:13600px; width:150px; --bob:20px; --dur:5.5s;">
         <div class="swim-sway" style="--swA:-6deg; --swB:8deg; --bdur:5.5s;">
           <img class="swim-img" src="/figma/swim-beaver2.webp" alt="" width="161" height="292" loading="lazy" decoding="async" />
         </div>
@@ -97,3 +95,30 @@ const BAND_H = 4250; // through the judge labels and the last drifting creature
     </div>
   </div>
 </section>
+
+<style>
+  .sponsors-judges-band {
+    --canvas-ar: 1440 / 4250;
+    --canvas-h: 4250px;
+  }
+
+  /* The responsive judge grid adds one tablet row and three mobile rows. Give
+     those layouts enough canvas height instead of compressing their cards. */
+  @media (max-width: 1099px) {
+    .sponsors-judges-band {
+      --canvas-ar: 1440 / 4700;
+      --canvas-h: 4700px;
+    }
+
+    .judges-swim-layer {
+      display: none;
+    }
+  }
+
+  @media (max-width: 699px) {
+    .sponsors-judges-band {
+      --canvas-ar: 1440 / 7600;
+      --canvas-h: 7600px;
+    }
+  }
+</style>
