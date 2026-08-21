@@ -324,18 +324,26 @@ body {
 
 /*
  * ===================== FAQ kelp leaves =====================
- * Every leaf on the two "q leaves" layers carries a question; hovering or
- * focusing one floats the answer_leaf into frame beside it.
- *
- * The interaction is pure CSS. Each answer panel is a DOM child of its leaf
- * hotspot, so :hover / :focus-within on the hotspot drives it — and because the
- * panel is a descendant, moving the pointer onto the answer keeps it open
- * instead of snapping shut. Hotspot rectangles come from a connected-component
- * pass over the leaf art: the leaves are baked into one PNG, so there is no
- * per-leaf node to hang this off.
+ * Every leaf on the two "q leaves" layers carries a question. A shared script
+ * coordinates hover previews, keyboard focus, and a pinned click selection so
+ * only one answer can be active at a time. Hotspot rectangles come from a
+ * connected-component pass over the leaf art: the leaves are baked into one
+ * PNG, so there is no per-leaf node to hang this off.
  */
+.faq-item {
+  position: absolute;
+}
 .faq-leaf {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 .faq-leaf:focus-visible {
@@ -344,8 +352,7 @@ body {
   border-radius: 14px;
 }
 /* Lift the active leaf, and its answer, above its neighbours. */
-.faq-leaf:hover,
-.faq-leaf:focus-within {
+.faq-item.is-active {
   z-index: 40;
 }
 
@@ -373,11 +380,8 @@ body {
   position: absolute;
   opacity: 0;
   /*
-   * Never interactive, open or closed. The panel is a DOM child of the leaf, so
-   * without this the pointer moving onto the ANSWER still satisfies
-   * .faq-leaf:hover and the panel stays up after the cursor has left the leaf
-   * itself. pointer-events: none lets the pointer fall through to whatever is
-   * behind, so hover ends exactly at the leaf's edge.
+   * Never interactive, open or closed. pointer-events: none lets the pointer
+   * fall through, so hover preview is determined solely by the question leaf.
    */
   pointer-events: none;
   transform: translate3d(-30px, 86px, 0) scale(0.84) rotate(-8deg);
@@ -386,8 +390,7 @@ body {
     transform 0.3s cubic-bezier(0.4, 0, 0.7, 1);
   will-change: transform, opacity;
 }
-.faq-leaf:hover .faq-answer,
-.faq-leaf:focus-within .faq-answer {
+.faq-item.is-active .faq-answer {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   /* Slight overshoot on the way in so it settles like it is buoyant. */
@@ -401,8 +404,7 @@ body {
   position: absolute;
   inset: 0;
 }
-.faq-leaf:hover .faq-answer-inner,
-.faq-leaf:focus-within .faq-answer-inner {
+.faq-item.is-active .faq-answer-inner {
   animation: faq-float 4.4s ease-in-out 0.62s infinite;
 }
 @keyframes faq-float {
@@ -459,13 +461,11 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .faq-answer,
-  .faq-leaf:hover .faq-answer,
-  .faq-leaf:focus-within .faq-answer {
+  .faq-item.is-active .faq-answer {
     transform: none;
     transition: opacity 0.2s ease;
   }
-  .faq-leaf:hover .faq-answer-inner,
-  .faq-leaf:focus-within .faq-answer-inner {
+  .faq-item.is-active .faq-answer-inner {
     animation: none;
   }
 }
