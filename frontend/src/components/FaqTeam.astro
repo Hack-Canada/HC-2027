@@ -341,6 +341,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
 -->
 <section
   class="hpin"
+  data-faq-root
   data-track-w={TRACK_W}
   data-track-h={TRACK_H}
   data-scale-w={LEAD_W}
@@ -808,19 +809,31 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
           own answer panel; see the .faq-* rules in global.css for the animation.
         -->
         {
-          faqs.map((f) => {
+          faqs.map((f, index) => {
             const off = answerOffset(f.leaf);
+            const answerId = `faq-answer-${index + 1}`;
+            const questionId = `faq-question-${index + 1}`;
             return (
               <div
-                class="faq-leaf"
+                class="faq-item"
                 style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px;`}
-                tabindex="0"
-                role="button"
-                aria-label={`${f.q} Reveal the answer.`}
               >
-                <span class="faq-q">{f.q}</span>
+                <button
+                  class="faq-leaf"
+                  type="button"
+                  id={questionId}
+                  data-faq-trigger={index}
+                  aria-expanded="false"
+                  aria-controls={answerId}
+                >
+                  <span class="faq-q">{f.q}</span>
+                </button>
                 <div
+                  id={answerId}
                   class="faq-answer"
+                  role="region"
+                  aria-labelledby={questionId}
+                  aria-hidden="true"
                   style={`left:${off.left}px; top:${off.top}; width:${ANSWER_W}px; height:${ANSWER_H}px;`}
                 >
                   <div class="faq-answer-inner">
@@ -846,3 +859,114 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
     </div>
   </div>
 </section>
+
+<script>
+  const faqHoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  document.querySelectorAll<HTMLElement>("[data-faq-root]").forEach((root) => {
+    const items = Array.from(root.querySelectorAll<HTMLElement>(".faq-item"));
+    let pinnedItem: HTMLElement | null = null;
+    let hoveredItem: HTMLElement | null = null;
+    let focusedItem: HTMLElement | null = null;
+    let suppressedItem: HTMLElement | null = null;
+
+    const visibleItem = () => {
+      if (pinnedItem) return pinnedItem;
+      if (focusedItem && focusedItem !== suppressedItem) return focusedItem;
+      if (
+        faqHoverQuery.matches &&
+        hoveredItem &&
+        hoveredItem !== suppressedItem
+      ) {
+        return hoveredItem;
+      }
+      return null;
+    };
+
+    const render = () => {
+      const visible = visibleItem();
+
+      items.forEach((item) => {
+        const trigger = item.querySelector<HTMLButtonElement>("[data-faq-trigger]");
+        const answer = item.querySelector<HTMLElement>(".faq-answer");
+        const isActive = item === visible;
+        const isPinned = item === pinnedItem;
+
+        item.classList.toggle("is-active", isActive);
+        item.classList.toggle("is-pinned", isPinned);
+        trigger?.setAttribute("aria-expanded", String(isActive));
+        answer?.setAttribute("aria-hidden", String(!isActive));
+      });
+    };
+
+    items.forEach((item) => {
+      const trigger = item.querySelector<HTMLButtonElement>("[data-faq-trigger]");
+      if (!trigger) return;
+
+      trigger.addEventListener("click", () => {
+        if (pinnedItem === item) {
+          pinnedItem = null;
+          suppressedItem = item;
+        } else {
+          pinnedItem = item;
+          suppressedItem = null;
+        }
+        render();
+      });
+
+      item.addEventListener("pointerenter", () => {
+        if (!faqHoverQuery.matches) return;
+        hoveredItem = item;
+        render();
+      });
+
+      item.addEventListener("pointerleave", () => {
+        if (hoveredItem === item) hoveredItem = null;
+        if (suppressedItem === item && focusedItem !== item) suppressedItem = null;
+        render();
+      });
+
+      trigger.addEventListener("focus", () => {
+        focusedItem = item;
+        render();
+      });
+
+      trigger.addEventListener("blur", () => {
+        if (focusedItem === item) focusedItem = null;
+        if (suppressedItem === item && hoveredItem !== item) suppressedItem = null;
+        render();
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!pinnedItem) return;
+      const target = event.target;
+      if (target instanceof Node && pinnedItem.contains(target)) return;
+
+      suppressedItem = pinnedItem;
+      pinnedItem = null;
+      render();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const itemToClose = pinnedItem ?? visibleItem();
+      if (!itemToClose) return;
+
+      event.preventDefault();
+      pinnedItem = null;
+      suppressedItem = itemToClose;
+      render();
+      itemToClose
+        .querySelector<HTMLButtonElement>("[data-faq-trigger]")
+        ?.focus({ preventScroll: true });
+    });
+
+    faqHoverQuery.addEventListener("change", () => {
+      if (!faqHoverQuery.matches) hoveredItem = null;
+      render();
+    });
+
+    render();
+  });
+</script>
