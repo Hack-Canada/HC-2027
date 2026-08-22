@@ -481,6 +481,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
       <div
         class="absolute top-0 overflow-hidden"
         style={`left:calc(${D2_X}px + ${SHIFT}); width:${D2_W}px; height:var(--band-h, ${TRACK_H}px);`}
+        data-faq-root
       >
         <!-- Undersea background tiles -->
         {
@@ -806,6 +807,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         <!--
           Question hotspots, last so they sit above the leaf art. Each carries its
           own answer panel; see the .faq-* rules in global.css for the animation.
+          Which one is open is decided by the script at the foot of this file —
+          CSS only styles the .is-active leaf it picks.
         -->
         {
           faqs.map((f) => {
@@ -816,7 +819,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
                 style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px;`}
                 tabindex="0"
                 role="button"
-                aria-label={`${f.q} Reveal the answer.`}
+                aria-expanded="false"
+                aria-label={f.q}
               >
                 <span class="faq-q">{f.q}</span>
                 <div
@@ -846,3 +850,108 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
     </div>
   </div>
 </section>
+
+<script is:inline>
+  (function () {
+    const root = document.querySelector("[data-faq-root]");
+    const leaves = root ? [...root.querySelectorAll(".faq-leaf")] : [];
+    if (!leaves.length) return;
+
+    // One coordinated state for the whole set, so two answers can never be up at
+    // once. `pinned` is the click/Enter selection and always wins; `hovered` and
+    // `focused` are transient previews that only surface while nothing is pinned.
+    // `suppressed` keeps a leaf from immediately previewing itself again under a
+    // cursor (or a focus ring) that never left after a click closed it.
+    let pinned = null;
+    let hovered = null;
+    let focused = null;
+    let suppressed = null;
+
+    function render() {
+      const active = pinned || hovered || focused;
+      for (const leaf of leaves) {
+        const on = leaf === active;
+        leaf.classList.toggle("is-active", on);
+        leaf.setAttribute("aria-expanded", on ? "true" : "false");
+      }
+    }
+
+    // Clicking the pinned leaf closes it, clicking any other one takes the pin.
+    function toggle(leaf) {
+      const closing = pinned === leaf;
+      pinned = closing ? null : leaf;
+      // On the way out the pointer and the focus ring are both still on the leaf,
+      // so clear the previews too or the answer would simply stay up.
+      hovered = null;
+      focused = null;
+      suppressed = closing ? leaf : null;
+      render();
+    }
+
+    for (const leaf of leaves) {
+      // Mouse only: a touch tap also fires pointerenter, which would strand a
+      // preview open behind the tap on phones.
+      leaf.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse" || leaf === suppressed) return;
+        hovered = leaf;
+        render();
+      });
+
+      leaf.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse") return;
+        if (leaf === suppressed) suppressed = null;
+        if (leaf !== hovered) return;
+        hovered = null;
+        render();
+      });
+
+      leaf.addEventListener("click", () => toggle(leaf));
+
+      // role="button" on a <div> gets no synthesised activation, so Enter and
+      // Space have to be wired by hand.
+      leaf.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+        e.preventDefault(); // Space would scroll the band away
+        toggle(leaf);
+      });
+
+      // Tabbing to a leaf previews it the same way hovering does. :focus-visible
+      // is deliberate — a mouse click focuses the div too, and matching plain
+      // :focus there is what let a stale answer sit next to a hovered one.
+      leaf.addEventListener("focus", () => {
+        if (leaf === suppressed || !leaf.matches(":focus-visible")) return;
+        focused = leaf;
+        render();
+      });
+
+      leaf.addEventListener("blur", () => {
+        if (leaf === suppressed) suppressed = null;
+        if (leaf !== focused) return;
+        focused = null;
+        render();
+      });
+    }
+
+    // Anywhere outside the hotspots closes the pinned answer. pointerdown runs
+    // before the leaf's own click, so a press on another leaf is left alone and
+    // its click transfers the pin normally.
+    document.addEventListener("pointerdown", (e) => {
+      if (!pinned || leaves.some((leaf) => leaf.contains(e.target))) return;
+      pinned = null;
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !pinned) return;
+      const leaf = pinned;
+      pinned = null;
+      hovered = null;
+      focused = null;
+      suppressed = leaf; // the cursor / focus ring is probably still on it
+      render();
+      leaf.focus();
+    });
+
+    render();
+  })();
+</script>
