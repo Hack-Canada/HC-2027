@@ -198,56 +198,65 @@ const trailThree = [
 		 
 		<div
 			data-drag-layer
+			data-about-photo-layer
 			class="pointer-events-none absolute top-[36.4%] left-[27.6%] w-[39.5%]"
 		>
-			<div
-				data-gsap-drag
-				data-alpha-drag
-				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
-			>
-				<img
-					data-alpha-mask
-					draggable="false"
-					src={hackerPicture2.src}
-					alt="picture of hackers"
-					class="block h-auto w-full"
-				/>
+			<div data-about-photo-stage class="w-full opacity-100 min-[700px]:invisible min-[700px]:opacity-0">
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+				>
+					<img
+						data-alpha-mask
+						draggable="false"
+						src={hackerPicture2.src}
+						alt="picture of hackers"
+						class="block h-auto w-full"
+					/>
+				</div>
 			</div>
 		</div>
 		<div
 			data-drag-layer
+			data-about-photo-layer
 			class="pointer-events-none absolute top-[48.65%] left-[5.3%] w-[44.7%]"
 		>
-			<div
-				data-gsap-drag
-				data-alpha-drag
-				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
-			>
-				<img
-					data-alpha-mask
-					draggable="false"
-					src={hackerPicture1.src}
-					alt="picture of hackers"
-					class="block h-auto w-full"
-				/>
+			<div data-about-photo-stage class="w-full opacity-100 min-[700px]:invisible min-[700px]:opacity-0">
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+				>
+					<img
+						data-alpha-mask
+						draggable="false"
+						src={hackerPicture1.src}
+						alt="picture of hackers"
+						class="block h-auto w-full"
+					/>
+				</div>
 			</div>
 		</div>
 		<div
 			data-drag-layer
+			data-about-photo-layer
 			class="pointer-events-none absolute top-[63.55%] left-[11.6%] w-[49.6%]"
 		>
-			<div
-				data-gsap-drag
-				data-alpha-drag
-				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
-			>
-				<img
-					data-alpha-mask
-					draggable="false"
-					src={hackerPicture3.src}
-					alt="picture of hackers"
-					class="block h-auto w-full"
-				/>
+			<div data-about-photo-stage class="w-full opacity-100 min-[700px]:invisible min-[700px]:opacity-0">
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+				>
+					<img
+						data-alpha-mask
+						draggable="false"
+						src={hackerPicture3.src}
+						alt="picture of hackers"
+						class="block h-auto w-full"
+					/>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -319,6 +328,7 @@ const trailThree = [
 </style>
 
 <script>
+	import { initializeAboutPhotoSequence } from '../../scripts/aboutPhotoSequence';
 	import { initializeBeaverTrailWalk } from '../../scripts/beaverTrailWalk';
 	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
 
@@ -328,5 +338,6 @@ const trailThree = [
 	if (sequence) {
 		initializeSnapBackDragging(sequence);
 		initializeBeaverTrailWalk(sequence);
+		initializeAboutPhotoSequence(sequence);
 	}
 </script>
