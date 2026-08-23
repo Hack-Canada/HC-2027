@@ -34,61 +34,64 @@ function interpolate(from: number, to: number, progress: number) {
 	return from + (to - from) * progress;
 }
 
-function appendLine(samples: Point[], from: Point, to: Point) {
+function appendSplineSegment(
+	samples: Point[],
+	previous: Point,
+	from: Point,
+	to: Point,
+	next: Point,
+) {
 	const distance = Math.hypot(to.x - from.x, to.y - from.y);
-	const steps = Math.max(1, Math.ceil(distance / 14));
-
-	for (let step = 1; step <= steps; step += 1) {
-		const progress = step / steps;
-		samples.push({
-			x: interpolate(from.x, to.x, progress),
-			y: interpolate(from.y, to.y, progress),
-		});
-	}
-}
-
-function appendCurve(samples: Point[], from: Point, corner: Point, to: Point) {
-	const steps = 10;
+	const steps = Math.max(10, Math.ceil(distance / 10));
+	const controlOne = {
+		x: from.x + (to.x - previous.x) / 6,
+		y: from.y + (to.y - previous.y) / 6,
+	};
+	const controlTwo = {
+		x: to.x - (next.x - from.x) / 6,
+		y: to.y - (next.y - from.y) / 6,
+	};
 
 	for (let step = 1; step <= steps; step += 1) {
 		const progress = step / steps;
 		const inverse = 1 - progress;
 		samples.push({
 			x:
-				inverse * inverse * from.x +
-				2 * inverse * progress * corner.x +
-				progress * progress * to.x,
+				inverse * inverse * inverse * from.x +
+				3 * inverse * inverse * progress * controlOne.x +
+				3 * inverse * progress * progress * controlTwo.x +
+				progress * progress * progress * to.x,
 			y:
-				inverse * inverse * from.y +
-				2 * inverse * progress * corner.y +
-				progress * progress * to.y,
+				inverse * inverse * inverse * from.y +
+				3 * inverse * inverse * progress * controlOne.y +
+				3 * inverse * progress * progress * controlTwo.y +
+				progress * progress * progress * to.y,
 		});
 	}
 }
 
 function buildSmoothPath(anchors: Point[]): SampledPath {
-	const samples = [anchors[0]];
-	let cursor = anchors[0];
+	const softenedAnchors = anchors.map((anchor, index) => {
+		if (index === 0 || index === anchors.length - 1) return anchor;
 
-	for (let index = 1; index < anchors.length - 1; index += 1) {
 		const previous = anchors[index - 1];
-		const corner = anchors[index];
 		const next = anchors[index + 1];
-		const entry = {
-			x: interpolate(corner.x, previous.x, 0.2),
-			y: interpolate(corner.y, previous.y, 0.2),
+		return {
+			x: (previous.x + anchor.x * 2 + next.x) / 4,
+			y: (previous.y + anchor.y * 2 + next.y) / 4,
 		};
-		const exit = {
-			x: interpolate(corner.x, next.x, 0.2),
-			y: interpolate(corner.y, next.y, 0.2),
-		};
+	});
+	const samples = [softenedAnchors[0]];
 
-		appendLine(samples, cursor, entry);
-		appendCurve(samples, entry, corner, exit);
-		cursor = exit;
+	for (let index = 0; index < softenedAnchors.length - 1; index += 1) {
+		appendSplineSegment(
+			samples,
+			softenedAnchors[Math.max(0, index - 1)],
+			softenedAnchors[index],
+			softenedAnchors[index + 1],
+			softenedAnchors[Math.min(softenedAnchors.length - 1, index + 2)],
+		);
 	}
-
-	appendLine(samples, cursor, anchors[anchors.length - 1]);
 
 	const distances = [0];
 	for (let index = 1; index < samples.length; index += 1) {
@@ -173,17 +176,23 @@ function initializeWalker(root: HTMLElement, walker: HTMLElement) {
 
 	const points = [start, ...footprints, end];
 	const finalRotation = numberFromData(walker.dataset.beaverFinalRotation);
+	const pathOffsetX = numberFromData(walker.dataset.beaverPathOffsetX);
 	const endCenter = () => centerOf(end);
-	const offsetFor = (point: HTMLElement) => {
+	const offsetFor = (point: HTMLElement, index: number) => {
 		const pointCenter = centerOf(point);
 		const destination = endCenter();
+		const routeProgress = index / (points.length - 1);
+		const lateralOffset =
+			(root.getBoundingClientRect().width * pathOffsetX * (1 - routeProgress)) /
+			100;
 
 		return {
-			x: pointCenter.x - destination.x,
+			x: pointCenter.x - destination.x + lateralOffset,
 			y: pointCenter.y - destination.y,
 		};
 	};
-	const buildPath = () => buildSmoothPath(points.map(offsetFor));
+	const buildPath = () =>
+		buildSmoothPath(points.map((point, index) => offsetFor(point, index)));
 	let path = buildPath();
 	const state = { progress: 0 };
 	const timeline = gsap.timeline({ paused: true, defaults: { ease: "none" } });
