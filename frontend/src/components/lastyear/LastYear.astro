@@ -224,6 +224,7 @@ const hackerProjectTwo = [
 <section
 	id="last-year"
 	data-last-year-section
+	data-beaver-trail-root
 	class="relative isolate z-20 -mt-4 w-full overflow-x-clip bg-[#55c8ed]"
 >
 	<!-- Sand -->
@@ -244,7 +245,7 @@ const hackerProjectTwo = [
 						<div
 							data-stat-sticker
 							data-drag-layer
-							class="absolute z-20 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--sticker-left)] min-[400px]:top-[var(--sticker-top)] min-[400px]:w-[var(--sticker-width)]"
+							class="absolute z-20 left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] opacity-0 min-[400px]:left-[var(--sticker-left)] min-[400px]:top-[var(--sticker-top)] min-[400px]:w-[var(--sticker-width)]"
 							style={`--mobile-left: ${sticker.mobileLeft}; --mobile-top: ${sticker.mobileTop}; --mobile-width: ${sticker.mobileWidth}; --sticker-left: ${sticker.left}; --sticker-top: ${sticker.top}; --sticker-width: ${sticker.width};`}
 						>
 							<div
@@ -299,6 +300,7 @@ const hackerProjectTwo = [
 			</h3>
 
 			<div
+				data-sticker-source
 				data-drag-layer
 				class="pointer-events-none absolute top-[-5%] left-1/2 z-30 w-[28%] -translate-x-1/2 min-[400px]:top-[23.83%] min-[400px]:left-[39.65%] min-[400px]:w-[19.97%] min-[400px]:translate-x-0"
 			>
@@ -357,7 +359,7 @@ const hackerProjectTwo = [
 								transform: translate(-50%, -50%) rotate(${piece.rotate});
 							`}
 						>
-							<div data-dock-photo-stage class="w-full">
+							<div data-dock-photo-stage class="w-full opacity-0">
 								<div
 									data-gsap-drag
 									data-dock-photo
@@ -385,6 +387,7 @@ const hackerProjectTwo = [
 					trailTwo.map((step, index) => (
 						<img
 							data-trail-two
+							data-beaver-path-point="dock-trail"
 							src={detailedWalkTrail.src}
 							alt=""
 							class="absolute z-20 h-auto left-[var(--mobile-left)] top-[var(--mobile-top)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:top-[var(--desktop-top)] min-[400px]:w-[7.5%]"
@@ -399,9 +402,22 @@ const hackerProjectTwo = [
 						/>
 					))
 				}
+				<span
+					data-beaver-walk-start="dock-trail"
+					aria-hidden="true"
+					class="absolute top-[55.4%] left-[82.8%] h-px w-px"
+				></span>
+				<span
+					data-beaver-walk-end="dock-trail"
+					aria-hidden="true"
+					class="absolute top-[69.35%] left-[61.63%] h-px w-px"
+				></span>
 			</div>
 
 			<div
+				data-beaver-walker="dock-trail"
+				data-beaver-final-rotation="28"
+				data-beaver-path-offset-x="-10"
 				data-drag-layer
 				class="pointer-events-none absolute top-[82.5%] left-[66%] z-30 w-[16.5%] -translate-x-1/2 -translate-y-1/2 min-[400px]:top-[69.35%] min-[400px]:left-[61.63%] min-[400px]:w-[11.45%]"
 			>
@@ -413,10 +429,11 @@ const hackerProjectTwo = [
 				>
 					<img
 						data-alpha-mask
+						data-beaver-original
 						src={bridgeBeaver.src}
 						alt="HackCanada beaver walking along the dock"
 						draggable="false"
-						class="block h-auto w-full rotate-[28deg]"
+						class="block h-auto w-full"
 					/>
 				</div>
 			</div>
@@ -449,7 +466,7 @@ const hackerProjectTwo = [
 								transform: translate(-50%, -50%) rotate(${piece.rotate});
 							`}
 						>
-							<div data-dock-photo-stage class="w-full">
+							<div data-dock-photo-stage class="w-full opacity-0">
 								<div
 									data-gsap-drag
 									data-dock-photo
@@ -520,7 +537,16 @@ const hackerProjectTwo = [
 	</div>
 </section>
 
+<style is:global>
+	@media (min-width: 701px) {
+		[data-beaver-trail-root]:not([data-beaver-trail-ready]) [data-beaver-walker] {
+			visibility: hidden;
+		}
+	}
+</style>
+
 <script>
+	import { initializeBeaverTrailWalk } from '../../scripts/beaverTrailWalk';
 	import { initializeDockPhotoExperience } from '../../scripts/dockPhotoExperience';
 	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
 	import { initializeStickerScatter } from '../../scripts/stickerScatter';
@@ -529,12 +555,13 @@ const hackerProjectTwo = [
 
 	if (lastYearSection) {
 		initializeSnapBackDragging(lastYearSection);
+		initializeBeaverTrailWalk(lastYearSection);
 		initializeDockPhotoExperience({ root: lastYearSection });
 
 		initializeStickerScatter({
 			section: lastYearSection,
 			itemSelector: '[data-stat-sticker]',
-			anchorIndex: 1,
+			sourceSelector: '[data-sticker-source]',
 			minWidth: 700,
 		});
 	}
