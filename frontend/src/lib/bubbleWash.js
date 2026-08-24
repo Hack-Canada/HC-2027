@@ -160,17 +160,18 @@ export function bubbleState(b, t, vh, sizeScale = 1) {
   }
   const e = ease(p);
   const px = b.size * sizeScale;
-  // Always travels upward: from below the bottom edge to above the top edge.
   const yStart = vh + px * 0.5;
   const yEnd = -(px + vh * 0.06);
+  const y = yStart + (yEnd - yStart) * e;
+  const topFade = clamp01(y / (vh * 0.16));
   return {
     visible: true,
     p,
-    y: yStart + (yEnd - yStart) * e,
+    y,
     dx: Math.sin(p * Math.PI * 1.15 + b.phase) * b.drift,
     rot: b.rot * e,
     scale: 1 + 0.05 * Math.sin(Math.PI * p),
-    opacity: clamp01(Math.min(p / 0.1, 1) * Math.min((1 - p) / 0.14, 1)) * LAYER_OPACITY[b.depth],
+    opacity: clamp01(Math.min(p / 0.1, 1) * Math.min((1 - p) / 0.14, 1)) * LAYER_OPACITY[b.depth] * topFade,
   };
 }
 
