@@ -14,10 +14,6 @@ import beaverFlag from '../../assets/hero/beaver-red-flag.webp';
 import boatBack from '../../assets/hero/boat-back.webp';
 import boatFront from '../../assets/hero/boat-front.webp';
 import ripples from '../../assets/hero/ripples.webp';
-import beaverIcon from '../../assets/hero/beaver-icon.svg';
-import discordIcon from '../../assets/hero/discord_regular.svg';
-import instagramIcon from '../../assets/hero/instagram_regular.svg';
-import mailIcon from '../../assets/hero/mail_open_regular.svg';
 ---
 
 <section
@@ -32,43 +28,6 @@ import mailIcon from '../../assets/hero/mail_open_regular.svg';
 		fetchpriority="high"
 		class="absolute inset-0 -z-20 h-full w-full object-cover object-center animate-[fade-in-up_0.8s_ease-out_both]"
 	/>
-
-	{/* Nav bar — frosted glass; a cursor-tracking shine sweeps it on hover (pointer devices only, so mobile keeps the default look). */}
-	<nav
-		data-glass-nav
-		aria-label="Main navigation"
-		class="group absolute top-4 left-1/2 z-40 flex w-[calc(100%-2rem)] -translate-x-1/2 items-center justify-between overflow-hidden rounded-full border border-white/30 bg-white/25 px-4 py-3 text-white shadow-sm backdrop-blur-md transition-colors duration-300 animate-[fade-in-up_0.8s_ease-out_600ms_both] min-[480px]:top-[4.6%] min-[480px]:w-[77.8%] min-[480px]:px-6 [@media(hover:hover)]:hover:border-white/50 [@media(hover:hover)]:hover:bg-white/35 [@media(hover:hover)]:hover:backdrop-blur-lg"
-	>
-		{/* Cursor-follow shine — positioned via --mx/--my custom properties set by the script below. */}
-		<div
-			aria-hidden="true"
-			class="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 [@media(hover:hover)]:group-hover:opacity-100"
-			style="background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.55), transparent 70%);"
-		></div>
-
-		<a href="#hero" class="relative flex shrink-0 items-center gap-2 no-underline">
-			<img src={beaverIcon.src} alt="" class="h-8 w-auto shrink-0 min-[480px]:h-10" />
-		</a>
-		<div class="relative hidden items-center gap-6 text-sm font-bold sm:flex min-[480px]:text-lg">
-			<a href="#about" class="text-white no-underline">About</a>
-			<a href="#sponsors" class="text-white no-underline">Sponsors</a>
-			<a href="#faq" class="text-white no-underline">FAQ</a>
-			<a href="#team" class="text-white no-underline">Team</a>
-		</div>
-	</nav>
-
-	<script>
-		const glassNav = document.querySelector<HTMLElement>('[data-glass-nav]');
-		if (glassNav && window.matchMedia('(hover: hover)').matches) {
-			glassNav.addEventListener('mousemove', (event) => {
-				const rect = glassNav.getBoundingClientRect();
-				const x = ((event.clientX - rect.left) / rect.width) * 100;
-				const y = ((event.clientY - rect.top) / rect.height) * 100;
-				glassNav.style.setProperty('--mx', `${x}%`);
-				glassNav.style.setProperty('--my', `${y}%`);
-			});
-		}
-	</script>
 
 	{/* Soft cloud layers from the Figma scene — drift continuously and loop back in from the left. */}
 	<div class="cloud-drift cloud-drift-slow pointer-events-none absolute -top-[4%] -left-[30%] -z-10 h-[48%] w-[88%] overflow-hidden min-[480px]:top-[11.9%] min-[480px]:-left-[12.4%] min-[480px]:h-[30.8%] min-[480px]:w-[25.1%]">

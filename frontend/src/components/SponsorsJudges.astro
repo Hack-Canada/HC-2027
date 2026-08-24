@@ -15,6 +15,7 @@
 // canvas that is only as tall as the band itself.
 import Sponsors from "./sponsors/Sponsors.astro";
 import Judges from "./judges/Judges.astro";
+import underseaBackground from "../assets/undersea-background-1.webp";
 
 const BAND_TOP = 10150; // canvas Y where the band starts (just above the Sponsors heading)
 ---
@@ -24,13 +25,46 @@ const BAND_TOP = 10150; // canvas Y where the band starts (just above the Sponso
   class="canvas-viewport sponsors-judges-band"
 >
   <div class="canvas">
-    <!-- Open water. The band is flat ocean either side of the sections (the
-         seafloor art only begins well below it), so a gradient covers it with no
-         image cost, easing from surface blue at the top into deeper water. -->
+    <!-- Open water. Gradient fallback for the full band, so nothing below the
+         Sponsors art (Judges and beyond) is ever unstyled. -->
     <div
       class="absolute inset-0 pointer-events-none"
       style="background:linear-gradient(180deg, rgb(86,178,244) 0%, rgb(38,138,240) 6%, rgb(27,128,236) 20%, rgb(31,126,230) 70%, rgb(33,124,226) 100%);"
     >
+    </div>
+
+    <!-- Sunbeam/bubble undersea art over the Sponsors portion of the band —
+         this is what the bubble-wash transition plays over ("under the
+         bubbles"). Sized to the Sponsors span (0-1997px of the band, ending
+         right where Judges begins at 12146) and blends into the gradient
+         below it. -->
+    <img
+      src={underseaBackground.src}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      class="pointer-events-none absolute inset-x-0 top-0 h-[1997px] w-full object-cover"
+    />
+
+    <!-- Deeper reef/seafloor art over the Judges portion (1997-4250px of the
+         band, the literal end of this section right before FAQ/Team) — the
+         same master texture already used for FaqTeam's lead-in water tiles,
+         cropped to its "deeper" window, so Sponsors (sunbeams) -> Judges
+         (reef) -> FaqTeam reads as one continuous descent with no flat-color
+         seam between them. -->
+    <div
+      class="pointer-events-none absolute inset-x-0 overflow-hidden"
+      style="top: 1997px; height: 2253px;"
+    >
+      <img
+        src="/figma/faq-team/undersea-bg.webp"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        class="absolute left-0 top-[-89.74%] h-[189.75%] w-full max-w-none object-cover"
+      />
     </div>
 
     <!-- Everything below keeps its Figma canvas coordinates; this wrapper slides

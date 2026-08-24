@@ -59,6 +59,13 @@ body {
   height: 100vh;
   width: 100%;
   overflow: hidden;
+  /* On narrow/mobile viewports the track's band height is intentionally capped
+     (see measurePins() in Layout.astro) so the sand-skirt doesn't grow to fill
+     the whole tall viewport with tiled sand. Any residual gap below the capped
+     track shows this water-blue instead of a blank strip. Invisible on
+     desktop/tablet, where the track is always tall enough to fill the sticky
+     viewport on its own. */
+  background: #55c8ed;
 }
 
 .hpin-track {
@@ -491,7 +498,11 @@ body {
 
 .mtt {
   position: absolute;
-  transform: scale(var(--fit, 1));
+  /* translateY carries the same --floor-rise the treasure chest (.sand-prop)
+     rides, so the coins move down together with it on mobile instead of
+     staying behind while the chest sinks away underneath them — same
+     translate-then-scale order .sand-prop/.sea-floor already use. */
+  transform: translateY(calc(-1 * var(--floor-rise, 0px))) scale(var(--fit, 1));
   transform-origin: 50% 50%;
   /* The wrapper is a big invisible box over the scene; only its children take
      pointer events, so it never steals clicks from the band behind it. */

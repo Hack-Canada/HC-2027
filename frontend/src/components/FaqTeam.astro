@@ -1,232 +1,97 @@
 ---
-// FAQs + Meet the Team — a 1:1 build of the Figma frame "Desktop - 2"
-// (HC-27 Web Design (Copy), node 704:1218), 3884×893.
-//
-// Coordinates, sizes, rotations and the inner image crop percentages are copied
-// verbatim from Figma, and the markup below is in Figma's own layer order so the
-// stacking matches (the leaf layers deliberately paint over the stems, conch and
-// starfish). Where Figma expressed a position relative to the frame centre
-// (e.g. `left-[calc(50%-1900px)]`) it is resolved against the 3884px frame —
-// half of 3884 is 1942, so that becomes `left-[42px]`.
-//
-// Omitted from the Figma frame: a cluster of duplicate layers parked to the RIGHT
-// of x=3884 (a second treasure/coins/"Meet the Team" set, sandshore 4/5,
-// sunlight 1/2, rock2 1/3, and the Undersea Background tiles at x>=4239). They
-// sit entirely outside the frame bounds and are clipped away, so dropping them is
-// visually identical while avoiding ~15 redundant image loads.
-//
-// Also dropped: the four loose gold coins the prototype scattered around the
-// chest (810:52/54/56/58). The Meet the Team mini-game puts its own named coins
-// in that space, and blank ones behind them just read as clutter.
+
 import MeetTheTeamGame from "./MeetTheTeamGame.astro";
 
 const A = "/figma/faq-team";
 
-// The track is Desktop-1's bottom slice followed by Desktop-2, because in Figma
-// Desktop-2 is not below Desktop-1 — it occupies Desktop-1's final 893px and
-// continues it sideways. Desktop-1 sits at x=-54 and Desktop-2 at x=1363, so
-// Desktop-2 is offset 1417px from Desktop-1's left edge; 1417 + 3884 = 5301.
-// DesktopOne.astro is cut at 14970 (= Desktop-2's y 16512 − Desktop-1's y 1542)
-// so its water column runs straight into this track's.
+
+
 const LEAD_W = 1440; // Desktop-1's canvas width — it clips here
 const D2_X = 1417; // Desktop-2's left edge within the track
 const D2_W = 3884;
 const TRACK_W = D2_X + D2_W;
 const TRACK_H = 893;
 
-// At rest the band shows vw/scale track pixels. The driver width-matches the
-// canvas above (scale = vw/1440) so the seam stays exact, which makes that 1440
-// at every viewport — and the FAQs title starts at track x 1459, so it was
-// sitting on screen before the pan had moved a pixel. The driver pushes
-// Desktop-2 right by --reveal-shift until its left edge lands on the right edge
-// of the resting view (a steady 23px here), and the lead-in stretches to meet
-// it. REVEAL_MAX is how far that stretch can go before it outruns the lead-in
-// art — undersea2 carries water to 2878 and sandshore to 2352, and the
-// lead-in clips at 1440 + shift. It is slack under width-matched scaling;
-// it only exists so the mechanism stays safe if the scale rule ever changes.
 const REVEAL_MAX = 900;
 const SHIFT = "var(--reveal-shift, 0px)";
 
-// The rocks, pebbles and shells sitting on the sea floor, scaled as one group.
-// Every prop carrying .sand-prop reads this, so their sizes stay in proportion
-// to each other — tune the whole scatter from here. 1 is Figma's own size.
+
 const PROP_SCALE = 0.85;
 
-// How far the sea floor rides up when the viewport is too short to show the
-// whole band. --clip-lift (from the driver) is how much of the band's bottom is
-// being cut; FLOOR_RISE_RATIO turns that into how far the floor moves.
-//
-// 0.76 is not arbitrary: the shoreline contour sits at design y ~675 of the
-// 893px frame, i.e. 75.6% down it. Raising the floor by 0.756 x the loss keeps
-// the contour at that same FRACTION of whatever is visible, so a short viewport
-// shows the composition Figma drew instead of a sliver of sand under a wall of
-// water. Raise the ratio to bring the floor higher still, lower it towards 0 to
-// leave the sand where Figma put it and let it fall off the bottom.
-//
-// This supersedes the old per-prop lift. Props now carry the SAME --floor-rise
-// as the sand (see .sand-prop / .sea-floor), so the floor and everything resting
-// on it move as one piece: no prop can drift off the sand at any aspect, and the
-// per-prop headroom ceiling that used to guard against that is gone.
+
 const FLOOR_RISE_RATIO = 0.76;
 
-// Per-asset trim on top of PROP_SCALE, for props that read too heavy next to
-// their neighbours. pebble.png is placed twice — the tan rock beside the clam
-// (lead-in) and again at the far right of Desktop-2 — so both are scaled to keep
-// the pair consistent; they stay different sizes from each other, as designed.
+
 const PEBBLE_SCALE = 0.75;
 const PEBBLE_PROP_SCALE = (PROP_SCALE * PEBBLE_SCALE).toFixed(4);
 
-// The treasure chest (810:44) is the one piece of art big enough that the band
-// being clipped actually hurts it: drawn for the full 893px frame, it swamps a
-// short viewport and its base runs off the bottom. It carries .sand-prop for two
-// reasons — its base sits at 864, on the sea floor, so it must ride --floor-rise
-// with the sand rather than sinking as the floor comes up; and .sand-prop scales
-// about 50% 100%, so overriding --sand-prop-scale with the driver's --fit (the
-// share of the band actually on screen) shrinks it to match the visible height
-// while keeping it planted. --fit is 1 whenever the whole band shows, so nothing
-// changes at ordinary window sizes.
 
-// The clam and all three starfish go up 1.5x as a set, the same per-asset
-// override the pebble and rock use.
-//
-// They scale about 50% 100%, so they grow UPWARD out of their bases. 1.25 is
-// about the most this set can take: measured against the shoreline, it leaves
-// the clam bedded 8px in, starfish-3 26px and starfish-2 only 3px. 1.5 was tried
-// and pushed starfish-1 and -2 tops 60-82px clear of the sand into open water,
-// which flat, lying-down props cannot carry (upright shells like the clam and
-// conch can). Going higher again means dropping them to compensate.
+
+
 const CLAM_STARFISH_SCALE = 1.25;
 const CLAM_STARFISH_PROP_SCALE = (PROP_SCALE * CLAM_STARFISH_SCALE).toFixed(4);
 
-// The grey rock beside kelp 1 (785:56) goes the other way — 1.5x the group size.
-// Scaling happens about 50% 100%, so its base and centre are unmoved: it grows
-// upward and outward from where it already sits rather than sliding.
+
 const ROCK2_SCALE = 1.5;
 const ROCK2_PROP_SCALE = (PROP_SCALE * ROCK2_SCALE).toFixed(4);
 
-// Hand placement, overriding Figma. The grey rock (785:56) and the blue starfish
-// (3002:33) trade places. Their CENTRES are exchanged rather than their left
-// edges — the two differ in width (131 vs 184), so swapping left edges would
-// leave each off by half that difference instead of landing where the other sat.
-//
-// Only the horizontal position swaps. Each keeps its own vertical placement,
-// because y here is what decides both whether a prop still looks bedded into the
-// sand and whether it survives the viewport cut; trading those as well would
-// have dropped the rock's base to 900 and cost it 35px off the bottom at 16:9.
+
 const ROCK2_W = 131;
 const STARFISH3_SIZE = 184;
-const ROCK2_X = 477 + STARFISH3_SIZE / 2 - ROCK2_W / 2; // the starfish's centre
-// Centres the starfish between the two props flanking it — the lead-in tan
-// pebble (track centre 1290.1) and the grey rock 785:56 (2009). Their midpoint
-// is 1649.6, and the swapped position puts the starfish at track 1819.5, so it
-// comes left by 170. Measured centres, not Figma's, since both neighbours are
-// scaled (0.6375 and 0.85) — though scaling about 50% 100% leaves centre x alone.
+const ROCK2_X = 477 + STARFISH3_SIZE / 2 - ROCK2_W / 2; 
+
 const STARFISH3_NUDGE_X = -170;
 const STARFISH3_X =
   314 + ROCK2_W / 2 - STARFISH3_SIZE / 2 + STARFISH3_NUDGE_X; // the rock's centre
 const ROCK2_Y = 727; // unchanged
-// Nudges asked for on top of the swap. Both push against the bottom of the
-// frame: at 16:9 a prop is fully in view only while its base stays under 865
-// (the 810px visible band plus the 55px lift), so the starfish rises toward that
-// and the clam drops to just touch it.
+
 const STARFISH3_Y = 763 - 60;
 const CLAM_DROP = 12;
 
-// The pink/blue starfish (3002:37) rises too, but it has almost no room. Its
-// visible shape starts 74px down inside the 1280px PNG, putting its real top at
-// design y 750; at 16:9 the shared 55px lift already carries that to 695, and the
-// sand under its span starts at 683 at the lowest point along the contour. So 12
-// is all that is left before its upper arm crosses the shoreline into open water
-// — exactly the "no longer lying on the sand" look to avoid. Up to 36 is possible
-// if the arm TIP showing against water is acceptable, since the contour reaches
-// 659 at its highest under this prop.
+
 const STARFISH2_RISE = 12;
 const STARFISH2_Y = 695 - STARFISH2_RISE;
 
-// The salmon starfish (3002:35) rises as far as staying on the sand allows —
-// the condition attached to the request, so the number is derived, not chosen.
-// Its visible shape is inset 74px inside the 1280px PNG, so at the 1.0625 it now
-// scales to, its top sits at design y (723.8 - rise) while the sand beneath its
-// widened span starts at 693 at the lowest. That caps the rise at 30.8; 28 keeps
-// a ~3px margin. It was 60 while the starfish was smaller — growing it eats the
-// same headroom the rise does, so the two trade against each other.
-//
-// Unlike the earlier props, this is now viewport-independent: props ride
-// --floor-rise with the sea floor, so the gap between a prop and the sand it
-// lies on is the same at every aspect. One number, no per-aspect caveat.
 const STARFISH1_RISE = 28;
 const STARFISH1_Y = 724 - STARFISH1_RISE;
 
-// The conch (3002:31) moves up and right to sit over the sandshore 2/3 join at
-// x 1469, hiding the texture change there behind a solid object.
-//
-// Both numbers come from its VISIBLE shape, not its box: conch.png is opaque
-// only across cols 84-871 of 1213 and rows 306-957 of 1214, so the artwork spans
-// x 1272-1454, y 686-837 — meaning the seam was 15px PAST its right edge and it
-// was covering none of it. +106 puts its centre exactly on 1469. -65 lifts its
-// top from 686 to 621, up to the shoreline, so it also covers the stretch of the
-// join nearest the waterline where the contour step shows; the sand across its
-// new span starts at 618 at the lowest, so the whole shell stays over sand.
+
 const CONCH_DX = 106;
 const CONCH_DY = -65;
 const CONCH_X = 1228 + CONCH_DX;
 const CONCH_Y = 566 + CONCH_DY;
 
-// Desktop-1's trailing sea floor, moved out of DesktopOne.astro. Canvas-y values
-// are the originals minus 14970, so they land in track coordinates.
+
 const leadIn = {
   undersea: { x: 0, y: 13685 - 14970, w: 1445, h: 2169 },
-  // A second water tile, only ever seen through the stretch --reveal-shift
-  // opens up. It sits at Desktop-2's own tile 704:1223 in its UNSHIFTED track
-  // position (1417 + 16) and carries that tile's flip, so the run of water
-  // continues on exactly the phase and orientation it would have had anyway.
+  
   undersea2: { x: 1433, y: 13685 - 14970, w: 1445, h: 2169 },
   sandshore: { x: -91, y: 15483 - 14970, w: 2443, h: 428 },
   rockBig: { x: 37, y: 15483 - 14970, w: 301, h: 315 },
   rockSmall: { x: 224, y: 15557 - 14970, w: 186, h: 195 },
   pebble: { x: 1175.42, y: 15588.95 - 14970, w: 229.433, h: 171.801 },
-  // clam (3002:29) is a Desktop-1 child at local (643, 15690.45), i.e. track y
-  // 720.45 at 293×293. Scaled to 68% and lifted to y 659 so it clears the band's
-  // bottom edge: at Figma's size and position it ran to y 1013, and everything
-  // past 893 is cut off — on wide viewports that meant most of the shell.
-  // Horizontal centre is preserved (789.5), so only the size and height change.
+ 
   clam: { x: 690, y: 659 + CLAM_DROP, w: 293.002 * 0.68, h: 293.113 * 0.68 },
 };
 
-// Figma butts several of these layers edge to edge — sandshore 2 ends exactly
-// where sandshore 3 starts (1469), and undersea tile 1 exactly where tile 2
-// starts (1461). Two boxes sharing an edge is fine at whole pixels, but the
-// track is scaled by vw/1440, so the shared edge lands mid-pixel and the browser
-// antialiases each side independently. Neither covers that pixel fully, and
-// whatever is behind shows through: a speckled line of water down the sea floor,
-// right where the conch sits. OVERLAP tucks the earlier layer under the later
-// one so there is always something solid beneath the soft edge.
+
 const OVERLAP = 4;
 
-// Sea-floor skirts — see .sand-skirt in global.css. One per sandshore layer,
-// anchored at that layer's bottom edge (top + height) and carrying the same
-// horizontal flip, so each skirt continues the exact row its layer ends on.
-// Between them they span the whole track: -91→2352 in the lead-in, and
-// 500→5351 (track) across Desktop-2.
+
 const skirts = {
   lead1: { x: -91, y: 513 + 428, w: 2443, flipped: true },
   d2a: { x: -917, y: 522 + 418, w: 2386 + OVERLAP, flipped: false },
   d2b: { x: 1469, y: 515 + 432, w: 2465, flipped: true },
 };
 const skirtStyle = (s: { x: number; y: number; w: number }) =>
-  `left:${s.x}px; top:${s.y}px; width:${s.w}px; height:calc(var(--band-h, ${TRACK_H}px) - ${s.y}px + var(--floor-rise, 0px));`;
+  // Guarded at 0: when the sea floor is pushed down on mobile (see
+  // --mobile-sand-push), the sandshore's bottom edge lands close to or past
+  // --band-h's own bottom, which would make this calc go negative.
+  `left:${s.x}px; top:${s.y}px; width:${s.w}px; height:max(0px, calc(var(--band-h, ${TRACK_H}px) - ${s.y}px + var(--floor-rise, 0px)));`;
 const skirtClass = (s: { flipped: boolean }) =>
   s.flipped ? "sand-skirt sand-skirt-flipped" : "sand-skirt";
 
-// The track's backdrop is the sand tone sampled from the bottom edge of
-// sandshore.png (#f8d38f). The Figma frame is white, but --band-h can exceed the
-// sea floor's bottom (design y 947) on viewports taller than ~1.52 aspect, and a
-// white strip under the sand would be far more visible than a matching one.
 
-// The three Undersea Background tiles that fall inside the frame. The two marked
-// flipped carry Figma's `-scale-y-100 rotate-180` pair. Tile 2 starts OVERLAP
-// early so it laps over tile 1 (it is painted after, so it wins); tile 3 already
-// overlapped tile 2 by 7px in Figma and needs nothing.
 const undersea = [
   { id: "704:1223", x: 16, flipped: true },
   { id: "704:1227", x: 1461 - OVERLAP, flipped: false },
@@ -248,19 +113,7 @@ const KELP1_CROP = "absolute left-[-0.03%] top-0 h-full w-[134.48%] max-w-none";
 const KELP2_CROP =
   "absolute left-[-7.59%] top-[-0.01%] h-[100.01%] w-[115.61%] max-w-none";
 
-// ---------------------------------------------------------------------------
-// FAQ leaves.
-//
-// Both "q leaves" layers bake every leaf into a single PNG, so there is no
-// per-leaf Figma node to attach a question to. These rectangles come from a
-// connected-component pass over the alpha channel of q-leaves-1/2.png, mapped
-// back through each layer's crop into Desktop-2 frame coordinates — four leaves
-// on kelp 1, three on kelp 2. None of the seven overlap, so the full bounding
-// box of each is safe to use as its hover target.
-//
-// NOTE: the question and answer copy below is PLACEHOLDER. Swap it for the real
-// content — everything else is driven off this array.
-// ---------------------------------------------------------------------------
+
 const ANSWER_SCALE = 1.6; // answer_leaf is 411×216 in Figma; too small for text
 const ANSWER_W = 411 * ANSWER_SCALE;
 const ANSWER_H = 216 * ANSWER_SCALE;
@@ -304,9 +157,7 @@ const faqs = [
   },
 ];
 
-// Park each answer below its leaf, flipping above when there is not enough room,
-// and keep it inside the frame horizontally. Returned offsets are relative to the
-// leaf hotspot, since the panel is a child of it.
+
 const ANSWER_MARGIN = 14; // breathing room at the frame edge
 
 function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) {
@@ -317,14 +168,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
       ? below
       : leaf.y0 - ANSWER_GAP - ANSWER_H;
   const left = Math.min(Math.max(cx - ANSWER_W / 2, 10), D2_W - ANSWER_W - 10);
-  // The `top` above only guarantees the panel fits the 893px FRAME. On any
-  // viewport that clips the band the visible area is shorter than that, and
-  // "Can I start early?" clears the frame by 0.4px — so it is placed below and
-  // then cut by the viewport (69px at 16:9, more as the window widens).
-  //
-  // min() against the live visible bottom fixes every panel at once and only
-  // engages when it has to: --clip-lift is 0 while the whole band shows, so this
-  // collapses to the designed position and nothing moves.
+  
   const limit = `calc(${TRACK_H - ANSWER_MARGIN}px - var(--clip-lift, 0px) - ${ANSWER_H}px)`;
   return {
     left: left - leaf.x0,
@@ -340,6 +184,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
   it is >= 893 whenever the viewport is taller than the Figma frame scales to.
 -->
 <section
+  id="faq-team"
   class="hpin"
   data-faq-root
   data-track-w={TRACK_W}
@@ -350,8 +195,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
 >
   <div class="hpin-sticky">
     <div
-      class="hpin-track relative overflow-hidden bg-[#f8d38f]"
-      style={`width:calc(${TRACK_W}px + ${SHIFT}); height:var(--band-h, ${TRACK_H}px); --sand-prop-scale:${PROP_SCALE}; --floor-rise:calc(var(--clip-lift, 0px) * ${FLOOR_RISE_RATIO});`}
+      class="hpin-track relative overflow-hidden bg-[#f8d38f] max-[639px]:bg-[#55c8ed]"
+      style={`width:calc(${TRACK_W}px + ${SHIFT}); height:var(--band-h, ${TRACK_H}px); --sand-prop-scale:${PROP_SCALE}; --floor-rise:calc(var(--clip-lift, 0px) * ${FLOOR_RISE_RATIO} - var(--mobile-sand-push, 0px));`}
     >
       <!--
         ============ Desktop-1's bottom slice (the pan's starting view) ============
@@ -365,7 +210,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
       >
         <div
           class="absolute"
-          style={`left:${leadIn.undersea.x}px; top:${leadIn.undersea.y}px; width:${leadIn.undersea.w}px; height:${leadIn.undersea.h}px;`}
+          style={`left:${leadIn.undersea.x}px; top:calc(${leadIn.undersea.y}px - var(--mobile-sand-push, 0px)); width:${leadIn.undersea.w}px; height:calc(${leadIn.undersea.h}px + var(--mobile-sand-push, 0px) * 2);`}
         >
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <img
@@ -379,12 +224,12 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
 
         <div
           class="absolute flex items-center justify-center"
-          style={`left:${leadIn.undersea2.x}px; top:${leadIn.undersea2.y}px; width:${leadIn.undersea2.w}px; height:${leadIn.undersea2.h}px;`}
+          style={`left:${leadIn.undersea2.x}px; top:calc(${leadIn.undersea2.y}px - var(--mobile-sand-push, 0px)); width:${leadIn.undersea2.w}px; height:calc(${leadIn.undersea2.h}px + var(--mobile-sand-push, 0px) * 2);`}
         >
           <div class="-scale-y-100 flex-none rotate-180">
             <div
               class="relative"
-              style={`width:${leadIn.undersea2.w}px; height:${leadIn.undersea2.h}px;`}
+              style={`width:${leadIn.undersea2.w}px; height:calc(${leadIn.undersea2.h}px + var(--mobile-sand-push, 0px) * 2);`}
             >
               <div class="absolute inset-0 overflow-hidden pointer-events-none">
                 <img
@@ -485,15 +330,16 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
       >
         <!-- Undersea background tiles -->
         {
+          
           undersea.map((u) =>
             u.flipped ? (
               <div
-                class="absolute flex h-[2169px] w-[1445px] items-center justify-center top-[-1285px]"
-                style={`left:${u.x}px;`}
+                class="absolute flex w-[1445px] items-center justify-center"
+                style={`left:${u.x}px; top:calc(-1285px - var(--mobile-sand-push, 0px)); height:calc(2169px + var(--mobile-sand-push, 0px) * 2);`}
                 data-node-id={u.id}
               >
                 <div class="-scale-y-100 flex-none rotate-180">
-                  <div class="relative h-[2169px] w-[1445px]">
+                  <div class="relative w-[1445px]" style="height:calc(2169px + var(--mobile-sand-push, 0px) * 2);">
                     <div class="absolute inset-0 overflow-hidden pointer-events-none">
                       <img
                         alt=""
@@ -507,8 +353,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
               </div>
             ) : (
               <div
-                class="absolute h-[2169px] w-[1445px] top-[-1285px]"
-                style={`left:${u.x}px;`}
+                class="absolute w-[1445px]"
+                style={`left:${u.x}px; top:calc(-1285px - var(--mobile-sand-push, 0px)); height:calc(2169px + var(--mobile-sand-push, 0px) * 2);`}
                 data-node-id={u.id}
               >
                 <div class="absolute inset-0 overflow-hidden pointer-events-none">
@@ -667,6 +513,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         <div
           class="absolute flex h-[61.438px] w-[442.573px] items-center justify-center left-[2817px] top-[88px]"
           data-node-id="810:46"
+          data-pin-anchor="team"
         >
           <div class="flex-none rotate-[-0.31deg]">
             <p
@@ -679,7 +526,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
 
         <!-- 3002:21 · kelp 1 stem -->
         <div
-          class="absolute"
+          class="absolute sea-floor"
           style={`left:${kelp1[0].x}px; top:${kelp1[0].y}px; width:${kelp1[0].w}px; height:${kelp1[0].h}px;`}
           data-node-id={kelp1[0].id}
         >
@@ -737,7 +584,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
 
         <!-- 3002:43 · kelp 2 stem -->
         <div
-          class="absolute"
+          class="absolute sea-floor"
           style={`left:${kelp2[0].x}px; top:${kelp2[0].y}px; width:${kelp2[0].w}px; height:${kelp2[0].h}px;`}
           data-node-id={kelp2[0].id}
         >
@@ -769,7 +616,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         {
           kelp1.slice(1).map((l) => (
             <div
-              class="absolute"
+              class="absolute sea-floor"
               style={`left:${l.x}px; top:${l.y}px; width:${l.w}px; height:${l.h}px;`}
               data-node-id={l.id}
             >
@@ -789,7 +636,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         {
           kelp2.slice(1).map((l) => (
             <div
-              class="absolute"
+              class="absolute sea-floor"
               style={`left:${l.x}px; top:${l.y}px; width:${l.w}px; height:${l.h}px;`}
               data-node-id={l.id}
             >
@@ -816,6 +663,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
             return (
               <div
                 class="faq-item"
+                class="faq-leaf sea-floor"
                 style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px;`}
               >
                 <button

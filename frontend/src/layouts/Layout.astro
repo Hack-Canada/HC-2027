@@ -37,6 +37,11 @@ const {
 			// Scale each fixed 1440px canvas down to fit the viewport and reserve
 			// the correct (scaled) height. A ResizeObserver keeps it correct even
 			// when the element gains its size after first paint (e.g. hidden pane).
+			// Populated by fitCanvas() below, read by beaverFrame() instead of
+			// getComputedStyle() every animation frame (a forced style recalc —
+			// see the note by beaverFrame's canvasScales.get() call).
+			const canvasScales = new WeakMap();
+
 			function fitCanvas(vp) {
 				const canvas = vp.querySelector(".canvas");
 				if (!canvas) return;
@@ -44,6 +49,7 @@ const {
 				if (w <= 0) return; // don't collapse to scale 0 while hidden
 				const scale = w / 1440; // fill full viewport width (may scale up past 1)
 				canvas.style.setProperty("--canvas-scale", String(scale));
+				canvasScales.set(canvas, scale);
 				vp.style.height = canvas.offsetHeight * scale + "px";
 			}
 			const ro = new ResizeObserver((entries) => {
@@ -94,11 +100,30 @@ const {
 					// Below 1.61:1 the band is SHORTER than the viewport, so publish the
 					// height it must cover. The art (sea floor, water) extends past the
 					// Figma frame and simply shows more of itself rather than leaving a
-					// gap.
-					p.track.style.setProperty(
-						"--band-h",
-						Math.max(p.trackH, vh / p.scale) + "px",
-					);
+					// gap. Band height always matches the viewport exactly (never capped)
+					// so the composition's bottom edge lands flush with the screen's
+					// bottom edge at every aspect ratio — the pin mechanics are identical
+					// to before.
+					const naturalBandH = vh / p.scale;
+					const bandH = Math.max(p.trackH, naturalBandH);
+					p.track.style.setProperty("--band-h", bandH + "px");
+					// On narrow/mobile viewports specifically, that excess (vh/scale minus
+					// trackH) can be huge — a tall, narrow phone screen balloons far past
+					// trackH — and the sea floor/skirts (see .sea-floor/.sand-prop/
+					// .sand-skirt in global.css, all driven by --floor-rise) would
+					// otherwise tile solid sand into the entire gap, swamping the screen.
+					// --mobile-sand-push feeds the SAME --floor-rise variable FaqTeam.astro
+					// already uses to lift the sea floor clear of a clipped viewport
+					// (wide-aspect case) — here it goes negative instead, PUSHING the sea
+					// floor + props + skirts down by the full excess as one group, so the
+					// sand's bottom edge still lands exactly at the new (taller) band's
+					// bottom. The vacated strip between the fixed water art above and the
+					// relocated sand shows .hpin-track's mobile-only blue background
+					// instead of more sand. Above MOBILE_BP this is 0 — untouched, same as
+					// before.
+					const MOBILE_BP = 640;
+					const mobileSandPush = vw < MOBILE_BP ? Math.max(0, naturalBandH - p.trackH) : 0;
+					p.track.style.setProperty("--mobile-sand-push", mobileSandPush + "px");
 					// At rest the track shows vw/scale of itself. Anything past data-reveal-x
 					// would already be on screen before the pan begins, so push that content
 					// right until its left edge lands exactly on the right edge of the resting
@@ -127,13 +152,21 @@ const {
 					p.track.style.setProperty("--reveal-shift", p.shift + "px");
 					p.travel = Math.max(0, (p.trackW + p.shift) * p.scale - vw);
 					p.section.style.height = vh + p.travel + "px";
+					// Cached rather than read via getBoundingClientRect() every rAF
+					// frame in renderPins() (a forced synchronous layout) — the
+					// section's own top only moves when content ABOVE it reflows,
+					// not on every scroll tick, and measurePins() (called here, on
+					// resize, and via ResizeObserver) is the right place to refresh
+					// it. Setting the section's own height just above does not
+					// affect its own top.
+					p.sectionTopAbs = p.section.getBoundingClientRect().top + window.scrollY;
 				}
 				renderPins();
 			}
 
 			function renderPins() {
 				for (const p of pins) {
-					const top = p.section.getBoundingClientRect().top;
+					const top = p.sectionTopAbs - window.scrollY;
 					const scrolled = Math.min(Math.max(-top, 0), p.travel);
 					p.track.style.transform = `translateX(${-scrolled}px) scale(${p.scale})`;
 				}
@@ -142,6 +175,11 @@ const {
 			if (pins.length) {
 				measurePins();
 				addEventListener("resize", measurePins);
+				// sectionTopAbs can drift if layout above a pin shifts without a
+				// resize (web fonts swapping, lazy images settling) — re-measure
+				// once more after those settle so the cached value doesn't go stale.
+				addEventListener("load", measurePins, { once: true });
+				document.fonts?.ready?.then(measurePins);
 				const pinRo = new ResizeObserver(() => measurePins());
 				for (const p of pins) pinRo.observe(p.sticky);
 				// Drive the horizontal pan from a rAF loop (reads scroll position each
@@ -213,10 +251,12 @@ const {
 				};
 
 				function beaverFrame(now) {
-					const scale =
-						parseFloat(
-							getComputedStyle(bCanvas).getPropertyValue("--canvas-scale"),
-						) || 1;
+					// Read from the map fitCanvas() populates rather than
+					// getComputedStyle() every frame (a forced style recalc) — the
+					// scale only changes when fitCanvas() itself runs (resize/
+					// ResizeObserver), so there is nothing to gain by re-reading it
+					// on every tick.
+					const scale = canvasScales.get(bCanvas) || 1;
 					const vh = window.innerHeight;
 					// progress 0→1 as the trail (canvas START_Y..END_Y) passes the
 					// vertical centre of the viewport.
