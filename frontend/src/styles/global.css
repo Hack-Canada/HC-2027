@@ -339,6 +339,7 @@ body {
  */
 .faq-item {
   position: absolute;
+  container-type: inline-size;
 }
 .faq-leaf {
   position: absolute;
@@ -352,6 +353,7 @@ body {
   color: inherit;
   font: inherit;
   cursor: pointer;
+  overflow: hidden;
 }
 .faq-leaf:focus-visible {
   outline: 3px solid #fffdf5;
@@ -365,15 +367,18 @@ body {
 
 .faq-q {
   position: absolute;
-  inset: 0;
+  inset: 16% 18%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 11%;
+  min-width: 0;
+  padding: 0;
   font-family: var(--font-display);
-  font-size: 34px;
-  line-height: 1.05;
+  font-size: clamp(24px, 9.25cqw, 31px);
+  line-height: 1;
   text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   color: #fff;
   text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
   pointer-events: none;
