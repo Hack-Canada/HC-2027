@@ -37,12 +37,16 @@ const judges = [
 </h2>
 
 <div class="judges-grid">
-  {judges.map((judge) => {
+  {judges.map((judge, index) => {
     const holeCenterX = judge.hole.dx + R;
     const holeCenterY = judge.hole.dy + R;
 
     return (
-      <article class="judge-card" aria-label={`${judge.name}, ${judge.role}`}>
+      <article
+        id={`judge-${index + 1}`}
+        class="judge-card"
+        aria-label={`${judge.name}, ${judge.role}`}
+      >
         <div class="judge-visual">
           <div class="judge-bob">
             <div
@@ -69,7 +73,7 @@ const judges = [
                 src={judge.art}
                 alt=""
                 aria-hidden="true"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 class="absolute inset-0 h-full w-full object-contain pointer-events-none"
               />

@@ -102,7 +102,7 @@ function buildBubbles(count, seed, { sizeMin, sizeMid, sizeMax, mobileEvery = 3 
       rot: +((rnd() * 10 + 4) * (rnd() < 0.5 ? -1 : 1)).toFixed(1),
       phase: +(rnd() * 3).toFixed(2),
       depth,
-      art: 1,
+      art: size <= sizeMid ? 1 : size < sizeMax * 0.8 ? 2 : 3,
       tier,
       foam: !small,
     });
@@ -125,7 +125,12 @@ export const BUBBLES = [
 /** Per-depth base opacity: background bubbles read dimmer than foreground ones. */
 export const LAYER_OPACITY = [0, 0.55, 0.85, 1];
 
-export const ART_SRC = ["", "/figma/bubble1.svg", "/figma/bubble1.svg", "/figma/bubble1.svg"];
+export const ART_SRC = [
+  "",
+  "/figma/bubble-sm.webp",
+  "/figma/bubble-md.webp",
+  "/figma/bubble-lg.webp",
+];
 
 export const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 

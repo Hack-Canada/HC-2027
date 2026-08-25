@@ -84,9 +84,12 @@ const {
 
 			function measurePins() {
 				const vh = window.innerHeight;
+				const MOBILE_BP = 640;
+				const MOBILE_BAND_MAX = 1500;
 				for (const p of pins) {
 					const vw = p.sticky.clientWidth;
 					if (vw <= 0 || vh <= 0) continue;
+					const isMobile = vw < MOBILE_BP;
 					// Match the canvas above exactly: vw/scaleW is the same formula that
 					// fitCanvas() uses, so the water texture crosses the join at identical
 					// magnification and the seam is invisible at EVERY viewport. Do not clamp
@@ -96,34 +99,35 @@ const {
 					// that aspect the band is taller than the viewport, so its bottom clips;
 					// what is down there is flat sea floor, which the sticky's sand backdrop
 					// carries on below the cut.
-					p.scale = p.scaleW ? vw / p.scaleW : vh / p.trackH;
-					// Below 1.61:1 the band is SHORTER than the viewport, so publish the
-					// height it must cover. The art (sea floor, water) extends past the
-					// Figma frame and simply shows more of itself rather than leaving a
-					// gap. Band height always matches the viewport exactly (never capped)
-					// so the composition's bottom edge lands flush with the screen's
-					// bottom edge at every aspect ratio — the pin mechanics are identical
-					// to before.
+					const widthScale = p.scaleW ? vw / p.scaleW : vh / p.trackH;
+					// A strict 1440px-to-phone scale makes the interactive leaves and
+					// treasure chest too small to read. Smoothly boost the pin between
+					// 320px and 640px, reaching 1.7× at 320px and returning to the normal
+					// canvas scale at the breakpoint without a responsive jump.
+					const mobileBoost = isMobile
+						? 1 + 0.7 * Math.min(1, Math.max(0, (MOBILE_BP - vw) / 320))
+						: 1;
+					p.scale = widthScale * mobileBoost;
+					// Preserve the Figma frame's 1440 × 893 proportions. The previous
+					// unrestricted expansion changed the artwork's height and made the
+					// FAQ feel much larger on tall viewports. Mobile gets a bounded
+					// extension so its illustrated floor can still reach the bottom of a
+					// tall phone without exposing the page background beneath the pin.
 					const naturalBandH = vh / p.scale;
-					const bandH = Math.max(p.trackH, naturalBandH);
+					const bandH = isMobile
+						? Math.min(Math.max(p.trackH, naturalBandH), MOBILE_BAND_MAX)
+						: p.trackH;
+					const frameH = Math.min(vh, p.trackH * p.scale);
+					const stickyH = isMobile ? vh : frameH;
 					p.track.style.setProperty("--band-h", bandH + "px");
-					// On narrow/mobile viewports specifically, that excess (vh/scale minus
-					// trackH) can be huge — a tall, narrow phone screen balloons far past
-					// trackH — and the sea floor/skirts (see .sea-floor/.sand-prop/
-					// .sand-skirt in global.css, all driven by --floor-rise) would
-					// otherwise tile solid sand into the entire gap, swamping the screen.
-					// --mobile-sand-push feeds the SAME --floor-rise variable FaqTeam.astro
-					// already uses to lift the sea floor clear of a clipped viewport
-					// (wide-aspect case) — here it goes negative instead, PUSHING the sea
-					// floor + props + skirts down by the full excess as one group, so the
-					// sand's bottom edge still lands exactly at the new (taller) band's
-					// bottom. The vacated strip between the fixed water art above and the
-					// relocated sand shows .hpin-track's mobile-only blue background
-					// instead of more sand. Above MOBILE_BP this is 0 — untouched, same as
-					// before.
-					const MOBILE_BP = 640;
-					const mobileSandPush = vw < MOBILE_BP ? Math.max(0, naturalBandH - p.trackH) : 0;
-					p.track.style.setProperty("--mobile-sand-push", mobileSandPush + "px");
+					p.track.style.top = isMobile
+						? Math.max(0, vh - bandH * p.scale) + "px"
+						: "0px";
+					p.track.style.setProperty(
+						"--mobile-sand-push",
+						(isMobile ? Math.max(0, bandH - p.trackH) : 0) + "px",
+					);
+					p.sticky.style.height = stickyH + "px";
 					// At rest the track shows vw/scale of itself. Anything past data-reveal-x
 					// would already be on screen before the pan begins, so push that content
 					// right until its left edge lands exactly on the right edge of the resting
@@ -154,10 +158,10 @@ const {
 					// A phone does not need the desktop's long 1:1 scroll cadence. Keep
 					// the complete horizontal journey, but cover it in a more compact
 					// vertical distance so the FAQ does not feel stretched out.
-					const scrollRatio = vw < MOBILE_BP ? 0.68 : 1;
+					const scrollRatio = isMobile ? 0.68 : 1;
 					p.travel = p.panTravel * scrollRatio;
 					p.section.dataset.pinScrollRatio = String(scrollRatio);
-					p.section.style.height = vh + p.travel + "px";
+					p.section.style.height = stickyH + p.travel + "px";
 					// Cached rather than read via getBoundingClientRect() every rAF
 					// frame in renderPins() (a forced synchronous layout) — the
 					// section's own top only moves when content ABOVE it reflows,

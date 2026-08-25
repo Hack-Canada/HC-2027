@@ -59,12 +59,6 @@ body {
   height: 100vh;
   width: 100%;
   overflow: hidden;
-  /* On narrow/mobile viewports the track's band height is intentionally capped
-     (see measurePins() in Layout.astro) so the sand-skirt doesn't grow to fill
-     the whole tall viewport with tiled sand. Any residual gap below the capped
-     track shows this water-blue instead of a blank strip. Invisible on
-     desktop/tablet, where the track is always tall enough to fill the sticky
-     viewport on its own. */
   background: #55c8ed;
 }
 
@@ -76,9 +70,6 @@ body {
 
 @media (max-width: 639px) {
   .hpin-sticky {
-    /* Sponsors/Judges now carries the coral scene into this section. Continue
-       from the asset's ripple-heavy bottom quarter so mobile does not repeat
-       the reef at the section boundary. */
     background-color: #2389e8;
     background-image: url("/figma/faq-team/undersea-bg.webp");
     background-position: center bottom;

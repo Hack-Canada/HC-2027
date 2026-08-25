@@ -37,7 +37,7 @@ import mailIcon from '../assets/hero/mail_open_regular.svg';
 	</a>
 	<div class="relative flex items-center gap-[clamp(0.375rem,1.67vw,1.5rem)] text-[clamp(0.35rem,1.25vw,1.125rem)] font-bold whitespace-nowrap">
 		<a href="#about" class="text-white no-underline">About</a>
-		<a href="#sponsors-judges" class="text-white no-underline">Sponsors</a>
+		<a href="#sponsors" class="text-white no-underline">Sponsors</a>
 		<a href="#faq-team" class="text-white no-underline">FAQ</a>
 		<a href="#faq-team" data-team-link class="text-white no-underline">Team</a>
 	</div>
@@ -142,7 +142,7 @@ import mailIcon from '../assets/hero/mail_open_regular.svg';
 
 			requestAnimationFrame(() => {
 				const vw = section.getBoundingClientRect().width;
-				const desiredScreenX = vw * 0.18;
+				const desiredScreenX = vw * (vw < 640 ? 0.42 : 0.18);
 				const targetRect = target.getBoundingClientRect();
 				const neededScrollDelta = targetRect.left + targetRect.width / 2 - desiredScreenX;
 				const scrollRatio = Number(section.dataset.pinScrollRatio) || 1;
