@@ -74,6 +74,37 @@ body {
   will-change: transform;
 }
 
+@media (max-width: 639px) {
+  .hpin-sticky {
+    /* Sponsors/Judges now carries the coral scene into this section. Continue
+       from the asset's ripple-heavy bottom quarter so mobile does not repeat
+       the reef at the section boundary. */
+    background-color: #2389e8;
+    background-image: url("/figma/faq-team/undersea-bg.webp");
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-size: 100% 400%;
+  }
+
+  .hpin-sticky .hpin-track {
+    background-color: transparent;
+    background-image: none;
+  }
+
+  .hpin-track .faq-water-tile {
+    display: none;
+  }
+
+  .faq-section-title {
+    transform: translateY(160px);
+  }
+
+  .faq-team-title,
+  .mtt-hud {
+    transform: translateY(72px);
+  }
+}
+
 /*
  * Hero scene ambient motion: clouds drift slowly across the sky, and the beaver
  * + boat bob together on the water. Decorative — off under reduced motion.

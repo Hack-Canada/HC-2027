@@ -145,7 +145,8 @@ import mailIcon from '../assets/hero/mail_open_regular.svg';
 				const desiredScreenX = vw * 0.18;
 				const targetRect = target.getBoundingClientRect();
 				const neededScrollDelta = targetRect.left + targetRect.width / 2 - desiredScreenX;
-				window.scrollTo({ top: window.scrollY + neededScrollDelta, behavior: 'smooth' });
+				const scrollRatio = Number(section.dataset.pinScrollRatio) || 1;
+				window.scrollTo({ top: window.scrollY + neededScrollDelta * scrollRatio, behavior: 'smooth' });
 			});
 		});
 	}

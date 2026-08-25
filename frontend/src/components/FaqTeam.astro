@@ -216,7 +216,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         style={`width:calc(${LEAD_W}px + ${SHIFT}); height:var(--band-h, ${TRACK_H}px);`}
       >
         <div
-          class="absolute"
+          class="faq-water-tile absolute"
           style={`left:${leadIn.undersea.x}px; top:calc(${leadIn.undersea.y}px - var(--mobile-sand-push, 0px)); width:${leadIn.undersea.w}px; height:calc(${leadIn.undersea.h}px + var(--mobile-sand-push, 0px) * 2);`}
         >
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
@@ -230,7 +230,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         </div>
 
         <div
-          class="absolute flex items-center justify-center"
+          class="faq-water-tile absolute flex items-center justify-center"
           style={`left:${leadIn.undersea2.x}px; top:calc(${leadIn.undersea2.y}px - var(--mobile-sand-push, 0px)); width:${leadIn.undersea2.w}px; height:calc(${leadIn.undersea2.h}px + var(--mobile-sand-push, 0px) * 2);`}
         >
           <div class="-scale-y-100 flex-none rotate-180">
@@ -341,7 +341,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
           undersea.map((u) =>
             u.flipped ? (
               <div
-                class="absolute flex w-[1445px] items-center justify-center"
+                class="faq-water-tile absolute flex w-[1445px] items-center justify-center"
                 style={`left:${u.x}px; top:calc(-1285px - var(--mobile-sand-push, 0px)); height:calc(2169px + var(--mobile-sand-push, 0px) * 2);`}
                 data-node-id={u.id}
               >
@@ -360,7 +360,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
               </div>
             ) : (
               <div
-                class="absolute w-[1445px]"
+                class="faq-water-tile absolute w-[1445px]"
                 style={`left:${u.x}px; top:calc(-1285px - var(--mobile-sand-push, 0px)); height:calc(2169px + var(--mobile-sand-push, 0px) * 2);`}
                 data-node-id={u.id}
               >
@@ -490,7 +490,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
 
         <!-- 810:42 · FAQs -->
         <p
-          class="absolute left-[42px] top-0 h-[161px] w-[234px] font-display text-[130px] leading-[normal] text-white [word-break:break-word] [text-shadow:0px_4px_24px_rgba(0,0,0,0.25)]"
+          class="faq-section-title absolute left-[42px] top-0 h-[161px] w-[234px] font-display text-[130px] leading-[normal] text-white [word-break:break-word] [text-shadow:0px_4px_24px_rgba(0,0,0,0.25)]"
           data-node-id="810:42"
         >
           FAQs
@@ -518,7 +518,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
 
         <!-- 810:46 · Meet the Team -->
         <div
-          class="absolute flex h-[61.438px] w-[442.573px] items-center justify-center left-[2817px] top-[88px]"
+          class="faq-team-title absolute flex h-[61.438px] w-[442.573px] items-center justify-center left-[2817px] top-[88px]"
           data-node-id="810:46"
           data-pin-anchor="team"
         >

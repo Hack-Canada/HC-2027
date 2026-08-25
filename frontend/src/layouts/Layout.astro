@@ -79,7 +79,7 @@ const {
 				// --reveal-shift in measurePins().
 				const revealX = Number(section.dataset.revealX) || 0;
 				const revealMax = Number(section.dataset.revealMax) || Infinity;
-				return { section, sticky, track, trackW, trackH, scaleW, revealX, revealMax, scale: 1, shift: 0, travel: 0 };
+				return { section, sticky, track, trackW, trackH, scaleW, revealX, revealMax, scale: 1, shift: 0, panTravel: 0, travel: 0 };
 			});
 
 			function measurePins() {
@@ -150,7 +150,13 @@ const {
 						String(Math.min(1, vh / p.scale / p.trackH)),
 					);
 					p.track.style.setProperty("--reveal-shift", p.shift + "px");
-					p.travel = Math.max(0, (p.trackW + p.shift) * p.scale - vw);
+					p.panTravel = Math.max(0, (p.trackW + p.shift) * p.scale - vw);
+					// A phone does not need the desktop's long 1:1 scroll cadence. Keep
+					// the complete horizontal journey, but cover it in a more compact
+					// vertical distance so the FAQ does not feel stretched out.
+					const scrollRatio = vw < MOBILE_BP ? 0.68 : 1;
+					p.travel = p.panTravel * scrollRatio;
+					p.section.dataset.pinScrollRatio = String(scrollRatio);
 					p.section.style.height = vh + p.travel + "px";
 					// Cached rather than read via getBoundingClientRect() every rAF
 					// frame in renderPins() (a forced synchronous layout) — the
@@ -168,7 +174,8 @@ const {
 				for (const p of pins) {
 					const top = p.sectionTopAbs - window.scrollY;
 					const scrolled = Math.min(Math.max(-top, 0), p.travel);
-					p.track.style.transform = `translateX(${-scrolled}px) scale(${p.scale})`;
+					const progress = p.travel > 0 ? scrolled / p.travel : 0;
+					p.track.style.transform = `translateX(${-progress * p.panTravel}px) scale(${p.scale})`;
 				}
 			}
 

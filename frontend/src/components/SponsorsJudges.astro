@@ -54,16 +54,14 @@ const BAND_TOP = 10150; // canvas Y where the band starts (just above the Sponso
          (reef) -> FaqTeam reads as one continuous descent with no flat-color
          seam between them. -->
     <div
-      class="pointer-events-none absolute inset-x-0 overflow-hidden"
-      style="top: 1997px; height: 2253px;"
+      class="judges-reef-background pointer-events-none absolute inset-x-0 overflow-hidden"
     >
       <img
         src="/figma/faq-team/undersea-bg.webp"
         alt=""
         aria-hidden="true"
-        loading="lazy"
         decoding="async"
-        class="absolute left-0 top-[-89.74%] h-[189.75%] w-full max-w-none object-cover"
+        class="judges-reef-image absolute left-0 w-full max-w-none object-cover"
       />
     </div>
 
@@ -136,6 +134,16 @@ const BAND_TOP = 10150; // canvas Y where the band starts (just above the Sponso
     --canvas-h: 4250px;
   }
 
+  .judges-reef-background {
+    top: 1997px;
+    height: 2253px;
+  }
+
+  .judges-reef-image {
+    top: -89.74%;
+    height: 189.75%;
+  }
+
   /* The responsive judge grid adds one tablet row and three mobile rows. Give
      those layouts enough canvas height instead of compressing their cards. */
   @media (max-width: 1099px) {
@@ -153,6 +161,16 @@ const BAND_TOP = 10150; // canvas Y where the band starts (just above the Sponso
     .sponsors-judges-band {
       --canvas-ar: 1440 / 7600;
       --canvas-h: 7600px;
+    }
+
+    .judges-reef-background {
+      height: calc(var(--canvas-h) - 1997px);
+    }
+
+    .judges-reef-image {
+      top: 0;
+      height: 133.333%;
+      object-fit: fill;
     }
   }
 </style>
