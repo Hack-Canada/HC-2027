@@ -6,6 +6,7 @@
  * Nothing here touches the DOM or reads the clock — `bubbleState` is a pure
  * function of scroll progress, so the transition is fully scrubbable and
  * deterministic.
+ 
  */
 
 /**
