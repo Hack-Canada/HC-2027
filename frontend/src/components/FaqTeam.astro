@@ -672,12 +672,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
             const questionId = `faq-question-${index + 1}`;
             return (
               <div
-                class="faq-leaf"
-                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px;`}
-                tabindex="0"
-                role="button"
-                aria-expanded="false"
-                aria-label={f.q}
+                class="faq-item sea-floor"
+                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; --faq-q-x:${f.textOffset?.x ?? 0}px; --faq-q-y:${f.textOffset?.y ?? 0}px;`}
               >
                 <button
                   class="faq-leaf"
@@ -721,107 +717,91 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
   </div>
 </section>
 
-<script is:inline>
-  (function () {
-    const root = document.querySelector("[data-faq-root]");
-    const leaves = root ? [...root.querySelectorAll(".faq-leaf")] : [];
-    if (!leaves.length) return;
+<script>
+  const faqHoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
 
-    // One coordinated state for the whole set, so two answers can never be up at
-    // once. `pinned` is the click/Enter selection and always wins; `hovered` and
-    // `focused` are transient previews that only surface while nothing is pinned.
-    // `suppressed` keeps a leaf from immediately previewing itself again under a
-    // cursor (or a focus ring) that never left after a click closed it.
-    let pinned = null;
-    let hovered = null;
-    let focused = null;
-    let suppressed = null;
+  document.querySelectorAll<HTMLElement>("[data-faq-root]").forEach((root) => {
+    const items = Array.from(root.querySelectorAll<HTMLElement>(".faq-item"));
+    let pinnedItem: HTMLElement | null = null;
+    let hoveredItem: HTMLElement | null = null;
+    let focusedItem: HTMLElement | null = null;
+    let suppressedItem: HTMLElement | null = null;
 
-    function render() {
-      const active = pinned || hovered || focused;
-      for (const leaf of leaves) {
-        const on = leaf === active;
-        leaf.classList.toggle("is-active", on);
-        leaf.setAttribute("aria-expanded", on ? "true" : "false");
+    const visibleItem = () => {
+      if (pinnedItem) return pinnedItem;
+      if (focusedItem && focusedItem !== suppressedItem) return focusedItem;
+      if (faqHoverQuery.matches && hoveredItem && hoveredItem !== suppressedItem) {
+        return hoveredItem;
       }
-    }
+      return null;
+    };
 
-    // Clicking the pinned leaf closes it, clicking any other one takes the pin.
-    function toggle(leaf) {
-      const closing = pinned === leaf;
-      pinned = closing ? null : leaf;
-      // On the way out the pointer and the focus ring are both still on the leaf,
-      // so clear the previews too or the answer would simply stay up.
-      hovered = null;
-      focused = null;
-      suppressed = closing ? leaf : null;
-      render();
-    }
+    const render = () => {
+      const visible = visibleItem();
 
-    for (const leaf of leaves) {
-      // Mouse only: a touch tap also fires pointerenter, which would strand a
-      // preview open behind the tap on phones.
-      leaf.addEventListener("pointerenter", (e) => {
-        if (e.pointerType !== "mouse" || leaf === suppressed) return;
-        hovered = leaf;
+      items.forEach((item) => {
+        const trigger = item.querySelector<HTMLButtonElement>("[data-faq-trigger]");
+        const answer = item.querySelector<HTMLElement>(".faq-answer");
+        const isActive = item === visible;
+        item.classList.toggle("is-active", isActive);
+        trigger?.setAttribute("aria-expanded", String(isActive));
+        answer?.setAttribute("aria-hidden", String(!isActive));
+      });
+    };
+
+    items.forEach((item) => {
+      const trigger = item.querySelector<HTMLButtonElement>("[data-faq-trigger]");
+      if (!trigger) return;
+
+      trigger.addEventListener("click", () => {
+        const closing = pinnedItem === item;
+        pinnedItem = closing ? null : item;
+        hoveredItem = null;
+        focusedItem = null;
+        suppressedItem = closing ? item : null;
         render();
       });
 
-      leaf.addEventListener("pointerleave", (e) => {
-        if (e.pointerType !== "mouse") return;
-        if (leaf === suppressed) suppressed = null;
-        if (leaf !== hovered) return;
-        hovered = null;
+      item.addEventListener("pointerenter", () => {
+        hoveredItem = item;
         render();
       });
 
-      leaf.addEventListener("click", () => toggle(leaf));
-
-      // role="button" on a <div> gets no synthesised activation, so Enter and
-      // Space have to be wired by hand.
-      leaf.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
-        e.preventDefault(); // Space would scroll the band away
-        toggle(leaf);
-      });
-
-      // Tabbing to a leaf previews it the same way hovering does. :focus-visible
-      // is deliberate — a mouse click focuses the div too, and matching plain
-      // :focus there is what let a stale answer sit next to a hovered one.
-      leaf.addEventListener("focus", () => {
-        if (leaf === suppressed || !leaf.matches(":focus-visible")) return;
-        focused = leaf;
+      item.addEventListener("pointerleave", () => {
+        if (hoveredItem === item) hoveredItem = null;
+        if (suppressedItem === item) suppressedItem = null;
         render();
       });
 
-      leaf.addEventListener("blur", () => {
-        if (leaf === suppressed) suppressed = null;
-        if (leaf !== focused) return;
-        focused = null;
+      trigger.addEventListener("focus", () => {
+        focusedItem = item;
         render();
       });
-    }
 
-    // Anywhere outside the hotspots closes the pinned answer. pointerdown runs
-    // before the leaf's own click, so a press on another leaf is left alone and
-    // its click transfers the pin normally.
-    document.addEventListener("pointerdown", (e) => {
-      if (!pinned || leaves.some((leaf) => leaf.contains(e.target))) return;
-      pinned = null;
+      trigger.addEventListener("blur", () => {
+        if (focusedItem === item) focusedItem = null;
+        if (suppressedItem === item) suppressedItem = null;
+        render();
+      });
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!pinnedItem || pinnedItem.contains(event.target as Node)) return;
+      pinnedItem = null;
       render();
     });
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape" || !pinned) return;
-      const leaf = pinned;
-      pinned = null;
-      hovered = null;
-      focused = null;
-      suppressed = leaf; // the cursor / focus ring is probably still on it
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !pinnedItem) return;
+      const trigger = pinnedItem.querySelector<HTMLButtonElement>("[data-faq-trigger]");
+      suppressedItem = pinnedItem;
+      pinnedItem = null;
+      hoveredItem = null;
+      focusedItem = null;
       render();
-      leaf.focus();
+      trigger?.focus();
     });
 
     render();
-  })();
+  });
 </script>

@@ -389,7 +389,7 @@ body {
   border-radius: 14px;
 }
 /* Lift the active leaf, and its answer, above its neighbours. */
-.faq-leaf.is-active {
+.faq-item.is-active {
   z-index: 40;
 }
 
@@ -434,7 +434,7 @@ body {
     transform 0.3s cubic-bezier(0.4, 0, 0.7, 1);
   will-change: transform, opacity;
 }
-.faq-leaf.is-active .faq-answer {
+.faq-item.is-active .faq-answer {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   /* Slight overshoot on the way in so it settles like it is buoyant. */
@@ -448,7 +448,7 @@ body {
   position: absolute;
   inset: 0;
 }
-.faq-leaf.is-active .faq-answer-inner {
+.faq-item.is-active .faq-answer-inner {
   animation: faq-float 4.4s ease-in-out 0.62s infinite;
 }
 @keyframes faq-float {
@@ -505,11 +505,11 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .faq-answer,
-  .faq-leaf.is-active .faq-answer {
+  .faq-item.is-active .faq-answer {
     transform: none;
     transition: opacity 0.2s ease;
   }
-  .faq-leaf.is-active .faq-answer-inner {
+  .faq-item.is-active .faq-answer-inner {
     animation: none;
   }
 }
