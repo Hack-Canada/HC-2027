@@ -1,0 +1,166 @@
+---
+// ── Global nav ──────────────────────────────────────────────────────────────
+// Rendered as a sibling to every page section in index.astro — deliberately
+// NOT nested inside Hero (or any other section), because Hero and every
+// section after it carries `isolate`, which forces its own stacking context.
+// `position: fixed` escapes normal-flow POSITIONING, but not stacking-context
+// MEMBERSHIP — a fixed element nested inside an `isolate`d ancestor still
+// paints within that ancestor's stacking context. Hero has no explicit
+// z-index (auto), while `#about` (and other later sections) carry an explicit
+// z-index — so any later `isolate`d section's stacking context paints entirely
+// above Hero's, burying anything fixed inside Hero (including this nav, when
+// it lived there) once scrolled past it. Living outside every section fixes
+// this the same way BubbleTransition.astro is deliberately kept outside them
+// for the identical reason (see its own top-of-file comment).
+import beaverIcon from '../assets/hero/beaver-icon.svg';
+import discordIcon from '../assets/hero/discord_regular.svg';
+import instagramIcon from '../assets/hero/instagram_regular.svg';
+import linkedinIcon from '../assets/hero/linkedin_regular.svg';
+import mailIcon from '../assets/hero/mail_open_regular.svg';
+---
+
+{/* Nav bar — frosted glass; a cursor-tracking shine sweeps it on hover (pointer devices only, so mobile keeps the default look). Hides on scroll-down and reappears on scroll-up past the first screen, but stays put on mobile. */}
+<nav
+	data-glass-nav
+	aria-label="Main navigation"
+	class="group fixed top-[clamp(0.625rem,2.1vw,2rem)] left-1/2 z-50 flex w-[77.8%] -translate-x-1/2 items-center gap-[clamp(0.25rem,1.1vw,1rem)] overflow-hidden rounded-full border border-white/30 bg-white/25 px-[clamp(0.5rem,1.67vw,1.5rem)] py-[clamp(0.125rem,0.55vw,0.5rem)] text-white shadow-sm backdrop-blur-md transition-[background-color,backdrop-filter,border-color,transform] duration-300 animate-[fade-in-up_0.8s_ease-out_600ms_both] [@media(hover:hover)]:hover:border-white/50 [@media(hover:hover)]:hover:bg-white/35 [@media(hover:hover)]:hover:backdrop-blur-lg"
+>
+	{/* Cursor-follow shine — positioned via --mx/--my custom properties set by the script below. */}
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 [@media(hover:hover)]:group-hover:opacity-100"
+		style="background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.55), transparent 70%);"
+	></div>
+
+	<a href="#hero" class="relative flex shrink-0 items-center gap-2 no-underline">
+		<img src={beaverIcon.src} alt="" class="h-[clamp(0.65rem,2.78vw,2.5rem)] w-auto shrink-0" />
+	</a>
+	<div class="relative flex items-center gap-[clamp(0.375rem,1.67vw,1.5rem)] text-[clamp(0.35rem,1.25vw,1.125rem)] font-bold whitespace-nowrap">
+		<a href="#about" class="text-white no-underline">About</a>
+		<a href="#sponsors" class="text-white no-underline">Sponsors</a>
+		<a href="#faq-team" class="text-white no-underline">FAQ</a>
+		<a href="#faq-team" data-team-link class="text-white no-underline">Team</a>
+	</div>
+	<div class="relative ml-auto flex shrink-0 items-center gap-[clamp(0rem,0.28vw,0.25rem)]">
+		<a href="#" aria-label="Discord" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
+			<img src={discordIcon.src} alt="" class="size-[clamp(0.4rem,1.39vw,1.25rem)]" />
+		</a>
+		<a href="#" aria-label="Instagram" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
+			<img src={instagramIcon.src} alt="" class="size-[clamp(0.4rem,1.39vw,1.25rem)]" />
+		</a>
+		<a href="#" aria-label="LinkedIn" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
+			<img src={linkedinIcon.src} alt="" class="size-[clamp(0.4rem,1.39vw,1.25rem)]" />
+		</a>
+		<a href="#" aria-label="Email" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
+			<img src={mailIcon.src} alt="" class="size-[clamp(0.4rem,1.39vw,1.25rem)]" />
+		</a>
+	</div>
+</nav>
+
+<script>
+	const glassNav = document.querySelector<HTMLElement>('[data-glass-nav]');
+	if (glassNav && window.matchMedia('(hover: hover)').matches) {
+		glassNav.addEventListener('mousemove', (event) => {
+			const rect = glassNav.getBoundingClientRect();
+			const x = ((event.clientX - rect.left) / rect.width) * 100;
+			const y = ((event.clientY - rect.top) / rect.height) * 100;
+			glassNav.style.setProperty('--mx', `${x}%`);
+			glassNav.style.setProperty('--my', `${y}%`);
+		});
+	}
+	if (glassNav) {
+		const showHideMq = window.matchMedia('(min-width: 640px)');
+		const heroEl = document.querySelector<HTMLElement>('#hero');
+		let alwaysShowBelow = 80;
+
+		function measureHero() {
+			alwaysShowBelow = heroEl ? heroEl.getBoundingClientRect().height : 80;
+		}
+
+		// Sampled periodically rather than reacting to every raw scroll event.
+		// Real trackpad/mouse-wheel scrolling delivers many small, sometimes
+		// noisy events (momentum, brief direction reversals) — an accumulator
+		// that resets on any single opposite-direction event can get stuck
+		// mid-gesture and never reach its hide threshold. Comparing net
+		// movement over a fixed short window is immune to that per-event
+		// noise and is the standard robust pattern for hide-on-scroll headers.
+		let sampledY = window.scrollY;
+		// Tracks whether the previous sample was still within Hero's "always show"
+		// range, so crossing out of it hides the nav immediately on that exact
+		// sample rather than waiting for a subsequent net-downward-scroll sample
+		// to happen to register (which could otherwise lag noticeably behind the
+		// Hero boundary, or on a slow scroll never even cross the 6px threshold).
+		let wasBelowHero = true;
+		function sample() {
+			if (!glassNav) return;
+			if (!showHideMq.matches) {
+				glassNav.style.transform = '';
+				sampledY = window.scrollY;
+				return;
+			}
+			const y = window.scrollY;
+			const belowHero = y < alwaysShowBelow;
+			if (belowHero) {
+				glassNav.style.transform = '';
+			} else if (wasBelowHero) {
+				glassNav.style.transform = 'translate(-50%, -150%)';
+			} else if (y - sampledY > 6) {
+				glassNav.style.transform = 'translate(-50%, -150%)';
+			} else if (y - sampledY < -6) {
+				glassNav.style.transform = '';
+			}
+			wasBelowHero = belowHero;
+			sampledY = y;
+		}
+		measureHero();
+		wasBelowHero = window.scrollY < alwaysShowBelow;
+		addEventListener('resize', measureHero);
+		setInterval(sample, 150);
+	}
+
+	// "Team" deep-links into the FAQ/Team pinned horizontal-scroll section,
+	// panned to the "Meet the Team" heading rather than just the section's
+	// vertical start (which would only show the FAQs, at the pan's resting
+	// position). Layout.astro's renderPins() maps vertical scroll 1:1 onto the
+	// pin's horizontal pan once the pin is actually engaged (section top at
+	// the viewport top) — before that there's a "dead zone" where scrolling
+	// doesn't pan at all. So: jump straight to the pin's engaged start first,
+	// then measure the target's on-screen position (now meaningful) and pan
+	// the residual distance smoothly. Uses live getBoundingClientRect() deltas
+	// rather than reconstructing the pin's scale/shift/travel formulas, so
+	// it's correct regardless of the target's nesting inside the track.
+	const teamLink = document.querySelector<HTMLAnchorElement>('[data-team-link]');
+	if (teamLink) {
+		teamLink.addEventListener('click', (event) => {
+			const section = document.querySelector<HTMLElement>('.hpin');
+			const target = section?.querySelector<HTMLElement>('[data-pin-anchor="team"]');
+			if (!section || !target) return; // fall back to the plain #faq-team jump
+			event.preventDefault();
+
+			const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+			window.scrollTo({ top: sectionTop, behavior: 'instant' });
+
+			requestAnimationFrame(() => {
+				const vw = section.getBoundingClientRect().width;
+				const desiredScreenX = vw * (vw < 640 ? 0.42 : 0.18);
+				const targetRect = target.getBoundingClientRect();
+				const neededScrollDelta = targetRect.left + targetRect.width / 2 - desiredScreenX;
+				const scrollRatio = Number(section.dataset.pinScrollRatio) || 1;
+				window.scrollTo({ top: window.scrollY + neededScrollDelta * scrollRatio, behavior: 'smooth' });
+			});
+		});
+	}
+</script>
+
+<style>
+	@keyframes fade-in-up {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+</style>

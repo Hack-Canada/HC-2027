@@ -4,12 +4,10 @@ import sandBackground from '../../assets/about/sand background.webp';
 import watergif from "../../assets/about/woosh-wave.gif"
 import footprints from '../../assets/about/footsteps-detailed.webp';
 
-//beavers
-import beaver from '../../assets/about/chip-walk-id1.webp';
-import beaver2 from "../../assets/about/chip-walk-id2.webp";
-import beaver3 from "../../assets/about/chip-walk-lwalk.webp";
-import beaver4 from "../../assets/about/chip-walk-r1.webp";
-import beaver5 from "../../assets/about/chip-walk-r2.webp";
+// Original beaver artwork. Each trail keeps one character throughout its walk.
+import beaverIdleOne from '../../assets/about/chip-walk-id1.webp';
+import beaverReactOne from '../../assets/about/chip-walk-r1.webp';
+import beaverReactTwo from '../../assets/about/chip-walk-r2.webp';
 
 //photos
 import hackerPicture1 from "../../assets/about/Group 1.webp"
@@ -39,7 +37,7 @@ const trailThree = [
 <section
 	id="about"
 	data-about-section
-	data-beaver-sequence
+	data-beaver-trail-root
 	class="relative isolate z-10 -mt-[clamp(5rem,24vw,31rem)] h-auto w-full overflow-x-clip"
 >
     <!--background -->
@@ -63,6 +61,7 @@ const trailThree = [
 		{
 			trail.map((step) => (
 				<img
+					data-beaver-path-point="trail-one"
 					src={footprints.src}
 					alt="foot steps"
 					aria-hidden="true"
@@ -78,26 +77,41 @@ const trailThree = [
 				/>
 			))
 		}
+		<span
+			data-beaver-walk-start="trail-one"
+			aria-hidden="true"
+			class="absolute top-[0.8%] left-[37.4%] h-px w-px"
+		></span>
+		<span
+			data-beaver-walk-end="trail-one"
+			aria-hidden="true"
+			class="absolute top-[14%] left-[43%] h-px w-px"
+		></span>
 
 		<!-- beaver 1 -->
 		<div
-			data-drag-layer
-			class="pointer-events-none absolute top-[14%] left-[43%] z-20 w-[15%] -translate-x-1/2 -translate-y-1/2"
+			data-beaver-walker="trail-one"
+			data-beaver-final-rotation="25"
+			class="pointer-events-none absolute top-[14%] left-[43%] z-20"
 		>
-			<!-- draggable part -->
 			<div
-				data-scroll-frame
-				data-gsap-drag
-				data-alpha-drag
-				class="pointer-events-auto w-full cursor-grab touch-none select-none"
+				data-drag-layer
+				class="pointer-events-none w-[15vw] -translate-x-1/2 -translate-y-1/2"
 			>
-				<img
-					data-alpha-mask
-					draggable="false"
-					src={beaver4.src}
-					alt="HackCanada beaver"
-					class="block h-auto w-full rotate-[25deg]"
-				/>
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					class="pointer-events-auto relative aspect-square w-full cursor-grab touch-none select-none"
+				>
+					<img
+						data-alpha-mask
+						data-beaver-original
+						draggable="false"
+						src={beaverReactOne.src}
+						alt="HackCanada beaver"
+						class="absolute inset-0 block h-auto w-full"
+					/>
+				</div>
 			</div>
 		</div>
     </div>
@@ -129,6 +143,7 @@ const trailThree = [
 	<div class="pointer-events-none absolute inset-0 z-10">
 		{trailTwo.map( (step) => {
 			return (<img 
+				data-beaver-path-point="trail-two"
 				src={footprints.src}
 				alt="foot steps"
 				class="absolute h-auto left-[var(--step-left)] top-[var(--step-top)] w-[var(--step-width)]"
@@ -142,81 +157,106 @@ const trailThree = [
 					`}
 			/>)
 		})}
+		<span
+			data-beaver-walk-start="trail-two"
+			aria-hidden="true"
+			class="absolute top-[36.7%] left-[29.8%] h-px w-px"
+		></span>
+		<span
+			data-beaver-walk-end="trail-two"
+			aria-hidden="true"
+			class="absolute top-[44.2%] left-[10.5%] h-px w-px"
+		></span>
 		<!-- beaver 2 -->
 		<div
-			data-drag-layer
-			class="pointer-events-none absolute top-[49.7%] left-[16.75%] z-20 w-[15%] -translate-x-1/2 -translate-y-1/2"
+			data-beaver-walker="trail-two"
+			data-beaver-final-rotation="-25"
+			data-beaver-path-offset-x="-8"
+			class="pointer-events-none absolute top-[44.2%] left-[10.5%] z-20"
 		>
-			<!-- draggable part -->
 			<div
-				data-scroll-frame
-				data-gsap-drag
-				data-alpha-drag
-				class="pointer-events-auto w-full cursor-grab touch-none select-none"
+				data-drag-layer
+				class="pointer-events-none w-[15vw] -translate-x-1/2 -translate-y-1/2"
 			>
-				<img
-					data-alpha-mask
-					draggable="false"
-					src={beaver.src}
-					alt="HackCanada beaver"
-					class="block h-auto w-full -rotate-[25deg]"
-				/>
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					class="pointer-events-auto relative aspect-square w-full cursor-grab touch-none select-none"
+				>
+					<img
+						data-alpha-mask
+						data-beaver-original
+						draggable="false"
+						src={beaverIdleOne.src}
+						alt="HackCanada beaver"
+						class="absolute inset-0 block h-auto w-full"
+					/>
+				</div>
 			</div>
 		</div>
 		<!-- hacker images -->
 		 
 		<div
 			data-drag-layer
+			data-about-photo-layer
 			class="pointer-events-none absolute top-[36.4%] left-[27.6%] w-[39.5%]"
 		>
-			<div
-				data-gsap-drag
-				data-alpha-drag
-				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
-			>
-				<img
-					data-alpha-mask
-					draggable="false"
-					src={hackerPicture2.src}
-					alt="picture of hackers"
-					class="block h-auto w-full"
-				/>
+			<div data-about-photo-stage class="w-full opacity-100 min-[700px]:invisible min-[700px]:opacity-0">
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+				>
+					<img
+						data-alpha-mask
+						draggable="false"
+						src={hackerPicture2.src}
+						alt="picture of hackers"
+						class="block h-auto w-full"
+					/>
+				</div>
 			</div>
 		</div>
 		<div
 			data-drag-layer
+			data-about-photo-layer
 			class="pointer-events-none absolute top-[48.65%] left-[5.3%] w-[44.7%]"
 		>
-			<div
-				data-gsap-drag
-				data-alpha-drag
-				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
-			>
-				<img
-					data-alpha-mask
-					draggable="false"
-					src={hackerPicture1.src}
-					alt="picture of hackers"
-					class="block h-auto w-full"
-				/>
+			<div data-about-photo-stage class="w-full opacity-100 min-[700px]:invisible min-[700px]:opacity-0">
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+				>
+					<img
+						data-alpha-mask
+						draggable="false"
+						src={hackerPicture1.src}
+						alt="picture of hackers"
+						class="block h-auto w-full"
+					/>
+				</div>
 			</div>
 		</div>
 		<div
 			data-drag-layer
+			data-about-photo-layer
 			class="pointer-events-none absolute top-[63.55%] left-[11.6%] w-[49.6%]"
 		>
-			<div
-				data-gsap-drag
-				data-alpha-drag
-				class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
-			>
-				<img
-					data-alpha-mask
-					draggable="false"
-					src={hackerPicture3.src}
-					alt="picture of hackers"
-					class="block h-auto w-full"
-				/>
+			<div data-about-photo-stage class="w-full opacity-100 min-[700px]:invisible min-[700px]:opacity-0">
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
+				>
+					<img
+						data-alpha-mask
+						draggable="false"
+						src={hackerPicture3.src}
+						alt="picture of hackers"
+						class="block h-auto w-full"
+					/>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -224,6 +264,7 @@ const trailThree = [
 		{trailThree.map( (step) => {
 			return (
 				<img
+					data-beaver-path-point="trail-three"
 					src={footprints.src}
 					alt="footprints"
 					class="absolute left-[var(--step-left)] top-[var(--step-top)] w-[var(--step-width)]"
@@ -238,24 +279,39 @@ const trailThree = [
 				/>
 			)
 		})}
+		<span
+			data-beaver-walk-start="trail-three"
+			aria-hidden="true"
+			class="absolute top-[83.3%] left-[45.8%] h-px w-px"
+		></span>
+		<span
+			data-beaver-walk-end="trail-three"
+			aria-hidden="true"
+			class="absolute top-[93.9%] left-[33%] h-px w-px"
+		></span>
 		<div
-			data-drag-layer
-			class="pointer-events-none absolute top-[93.9%] left-[33%] z-20 w-[15%] -translate-x-1/2 -translate-y-1/2"
+			data-beaver-walker="trail-three"
+			data-beaver-final-rotation="30"
+			class="pointer-events-none absolute top-[93.9%] left-[33%] z-20"
 		>
-			<!-- draggable part -->
 			<div
-				data-scroll-frame
-				data-gsap-drag
-				data-alpha-drag
-				class="pointer-events-auto w-full cursor-grab touch-none select-none"
+				data-drag-layer
+				class="pointer-events-none w-[15vw] -translate-x-1/2 -translate-y-1/2"
 			>
-				<img
-					data-alpha-mask
-					draggable="false"
-					src={beaver5.src}
-					alt="HackCanada beaver"
-					class="block h-auto w-full rotate-[30deg]"
-				/>
+				<div
+					data-gsap-drag
+					data-alpha-drag
+					class="pointer-events-auto relative aspect-square w-full cursor-grab touch-none select-none"
+				>
+					<img
+						data-alpha-mask
+						data-beaver-original
+						draggable="false"
+						src={beaverReactTwo.src}
+						alt="HackCanada beaver"
+						class="absolute inset-0 block h-auto w-full"
+					/>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -263,22 +319,25 @@ const trailThree = [
 
 </section>
 
+<style is:global>
+	@media (min-width: 701px) {
+		[data-beaver-trail-root]:not([data-beaver-trail-ready]) [data-beaver-walker] {
+			visibility: hidden;
+		}
+	}
+</style>
+
 <script>
+	import { initializeAboutPhotoSequence } from '../../scripts/aboutPhotoSequence';
+	import { initializeBeaverTrailWalk } from '../../scripts/beaverTrailWalk';
 	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
-	import { initializeViewportFrameSequence } from '../../scripts/scrollFrameSequence';
 
 	const sequence =
-		document.querySelector<HTMLElement>('[data-beaver-sequence]');
+		document.querySelector<HTMLElement>('[data-beaver-trail-root]');
 
 	if (sequence) {
 		initializeSnapBackDragging(sequence);
-
-		initializeViewportFrameSequence({
-			sequence,
-			frameSelector: '[data-scroll-frame]',
-			fadeDuration: 0.2,
-			transitionDelay: 0.15,
-			keepLastVisibleOnScrollDown: true,
-		});
+		initializeBeaverTrailWalk(sequence);
+		initializeAboutPhotoSequence(sequence);
 	}
 </script>

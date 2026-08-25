@@ -6,6 +6,13 @@
  * pure function, so the arc is checked here instead: bubble count on screen and
  * the fraction of the viewport covered, sampled across progress.
  *
+ * Design intent (gradual underwater build, not a top-down screen wipe):
+ *   - Bubbles enter below the viewport and travel upward past the top.
+ *   - Density starts near zero (a bubble or two) and increases as t grows —
+ *     no synchronized mid-transition peak/wall.
+ *   - Coverage and veil opacity stay low throughout: bubbles are decorative,
+ *     never an opaque blanket hiding the section behind.
+ *
  *   node scripts/bubble-wash-check.mjs
  */
 import {
@@ -82,87 +89,55 @@ for (let i = 0; i <= 20; i++) {
 
 console.log("\nTimeline expectations:");
 check("t=0.00 nothing on screen", rows["0.00"].onScreen === 0, `${rows["0.00"].onScreen} bubbles`);
-// Coverage, not headcount, is what the opening actually looks like. With a dense
-// foam field a raw count of ~30 can still be a nearly empty screen, so assert that
-// the screen is still mostly clear at 0.15 while some bubbles are present.
 check(
-  "t=0.15 bubbles present but screen still mostly clear (<15%)",
-  rows["0.15"].onScreen >= 1 && rows["0.15"].coverage < 0.15,
-  `${rows["0.15"].onScreen} bubbles, ${(rows["0.15"].coverage * 100).toFixed(0)}% coverage`,
+  "t=0.10 at most a handful of individual bubbles (1-6)",
+  rows["0.10"].onScreen >= 1 && rows["0.10"].onScreen <= 6,
+  `${rows["0.10"].onScreen} bubbles`,
 );
 check(
-  "t=0.35 cluster entering, denser than 0.15",
-  rows["0.35"].onScreen > rows["0.15"].onScreen,
-  `${rows["0.15"].onScreen} -> ${rows["0.35"].onScreen}`,
-);
-// The spec places the densest moment at t 0.45-0.65, so assert on the peak
-// within that window rather than exactly 0.50.
-const denseWindow = Object.entries(rows).filter(([k]) => Number(k) >= 0.45 && Number(k) <= 0.65);
-const peakCoverage = Math.max(...denseWindow.map(([, v]) => v.coverage));
-// The reference animation hides the outgoing scene completely at the midpoint, so
-// the bar here is a near-total blanket rather than the 55% a sparse field managed.
-check(
-  "peak coverage in 0.45-0.65 blankets >= 80% of viewport",
-  peakCoverage >= 0.8,
-  `${(peakCoverage * 100).toFixed(0)}%`,
+  "density builds through the first two-thirds: 0.10 < 0.35 < 0.60 (individual bubbles growing to many)",
+  rows["0.10"].onScreen < rows["0.35"].onScreen && rows["0.35"].onScreen < rows["0.60"].onScreen,
+  `${rows["0.10"].onScreen} -> ${rows["0.35"].onScreen} -> ${rows["0.60"].onScreen}`,
 );
 check(
-  "veil is near-opaque at the peak so the section behind is hidden",
-  veilOpacity(0.5) >= 0.85,
-  `${veilOpacity(0.5).toFixed(2)}`,
+  "stays well above the opening count through the end (no snap back to near-zero)",
+  rows["0.85"].onScreen > rows["0.10"].onScreen * 3,
+  `${rows["0.10"].onScreen} -> ${rows["0.85"].onScreen}`,
 );
 check(
-  "peak coverage lands in 0.45-0.65",
-  (() => {
-    let best = null;
-    for (const [k, v] of Object.entries(rows)) if (!best || v.coverage > rows[best].coverage) best = k;
-    return Number(best) >= 0.45 && Number(best) <= 0.65;
-  })(),
-  `densest at t=${Object.entries(rows).reduce((a, b) => (b[1].coverage > a[1].coverage ? b : a))[0]}`,
+  "coverage never blankets the screen — stays under 45% at every sample (a wall was 90%+)",
+  Object.values(rows).every((r) => r.coverage < 0.45),
+  `peak ${(Math.max(...Object.values(rows).map((r) => r.coverage)) * 100).toFixed(0)}%`,
 );
 check(
-  "cluster travels downward (median Y rises 0.35 -> 0.70)",
-  rows["0.70"].medianY > rows["0.35"].medianY,
-  `${Math.round(rows["0.35"].medianY)}px -> ${Math.round(rows["0.70"].medianY)}px`,
+  "veil stays subtle — never fades the background much (< 0.2 at every sample)",
+  Object.values(rows).every((r) => r.veil < 0.2),
+  `peak veil ${Math.max(...Object.values(rows).map((r) => r.veil)).toFixed(2)}`,
 );
 check(
-  "t=0.70 cluster still visible while descending",
-  rows["0.70"].onScreen >= 5,
-  `${rows["0.70"].onScreen} bubbles, ${(rows["0.70"].coverage * 100).toFixed(0)}% coverage`,
-);
-check(
-  "t=0.85 only trailing bubbles remain (2-8)",
-  rows["0.85"].onScreen >= 2 && rows["0.85"].onScreen <= 8,
-  `${rows["0.85"].onScreen} bubbles`,
-);
-check(
-  "t=0.85 sparse — coverage under 20%",
-  rows["0.85"].coverage < 0.2,
-  `${(rows["0.85"].coverage * 100).toFixed(0)}%`,
-);
-check("t=1.00 fully clear", rows["1.00"].onScreen === 0, `${rows["1.00"].onScreen} bubbles`);
-check(
-  "no abrupt cliff: coverage never drops >30 points between samples",
-  (() => {
-    const ks = Object.keys(rows);
-    for (let i = 1; i < ks.length; i++) {
-      if (rows[ks[i - 1]].coverage - rows[ks[i]].coverage > 0.3) return false;
-    }
-    return true;
-  })(),
-);
-check(
-  "every bubble travels strictly downward",
+  "every bubble travels strictly upward (bottom to top)",
   BUBBLES.every((b) => {
-    let prev = -Infinity;
+    let prev = Infinity;
     for (let i = 1; i < 20; i++) {
       const s = bubbleState(b, b.start + (i / 20) * b.dur, VH, 1);
       if (!s.visible) continue;
-      if (s.y < prev) return false;
+      if (s.y > prev) return false;
       prev = s.y;
     }
     return true;
   }),
+);
+check(
+  "no abrupt jump: coverage never more than doubles between adjacent samples (count alone can ramp faster during the early build-up)",
+  (() => {
+    const ks = Object.keys(rows);
+    for (let i = 1; i < ks.length; i++) {
+      const prev = rows[ks[i - 1]].coverage;
+      const cur = rows[ks[i]].coverage;
+      if (prev >= 0.03 && cur > prev * 2 + 0.02) return false;
+    }
+    return true;
+  })(),
 );
 
 check(
@@ -198,19 +173,25 @@ for (const [label, w] of [["mobile", 390], ["tablet", 820], ["desktop", 1440]]) 
     `  ${label.padEnd(8)} ${String(n).padStart(2)} bubbles, ${big} large, peak coverage ${(peak.coverage * 100).toFixed(0)}%`,
   );
 }
-// Density targets are deliberately far above the brief's original 12-18/18-25/25-35:
-// those describe a sparse particle field, and the reference transition is a dense
-// foam that fully hides the scene. Ceilings are here to keep the sprite count sane
-// per device rather than to keep it sparse.
+// Pulled back down from the previous round's 158 total per feedback that it
+// had gotten too dense/clumped — spread over more (narrower) bands instead so
+// it still reads as present rather than sparse, while being lighter-weight
+// (fewer concurrent elements at peak) for scroll performance too. No tier
+// should carry giant bubbles regardless of density.
 const mob = BUBBLES.filter((b) => b.tier <= tierFor(390)).length;
 const tab = BUBBLES.filter((b) => b.tier <= tierFor(820)).length;
-check("mobile density in 30-60", mob >= 30 && mob <= 60, `${mob}`);
-check("tablet density in 70-120", tab >= 70 && tab <= 120, `${tab}`);
-check("desktop density in 120-180", BUBBLES.length >= 120 && BUBBLES.length <= 180, `${BUBBLES.length}`);
+check("mobile density in 20-50 (clearly present, still calmer than tablet/desktop)", mob >= 20 && mob <= 50, `${mob}`);
+check("tablet density in 55-100 (more scatter than mobile)", tab >= 55 && tab <= 100, `${tab}`);
+check("desktop density in 70-110 (fuller, most scattered)", BUBBLES.length >= 70 && BUBBLES.length <= 110, `${BUBBLES.length}`);
 check(
-  "mobile keeps several large bubbles",
-  BUBBLES.filter((b) => b.tier === 1 && b.size * sizeScaleFrom(390, 780) >= 120).length >= 4,
-  `${BUBBLES.filter((b) => b.tier === 1 && b.size * sizeScaleFrom(390, 780) >= 120).length} >= 120px on mobile`,
+  "no giant bubbles anywhere — nothing exceeds 220px at desktop scale",
+  BUBBLES.every((b) => b.size <= 220),
+  `max ${Math.max(...BUBBLES.map((b) => b.size))}px`,
+);
+check(
+  "mobile stays calm — no bubble over 130px scaled at mobile size",
+  BUBBLES.filter((b) => b.tier === 1).every((b) => b.size * sizeScaleFrom(390, 780) <= 130),
+  `max mobile-scaled ${Math.max(0, ...BUBBLES.filter((b) => b.tier === 1).map((b) => b.size * sizeScaleFrom(390, 780))).toFixed(0)}px`,
 );
 
 console.log(`\n${failures === 0 ? "All checks passed." : `${failures} check(s) failed.`}\n`);
