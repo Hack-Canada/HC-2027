@@ -119,7 +119,12 @@ const ANSWER_W = 411 * ANSWER_SCALE;
 const ANSWER_H = 216 * ANSWER_SCALE;
 const ANSWER_GAP = 20;
 
-const faqs = [
+const faqs: Array<{
+  q: string;
+  a: string;
+  leaf: { x0: number; y0: number; x1: number; y1: number };
+  textOffset?: { x: number; y: number };
+}> = [
   {
     q: "Who can attend?",
     a: "Any student 18+, from any school or program. First-time hackers are very welcome — no experience needed.",
@@ -129,6 +134,7 @@ const faqs = [
     q: "How much does it cost?",
     a: "Nothing. Hack Canada is free, including meals, swag and workshops for every attendee.",
     leaf: { x0: 732, y0: 206, x1: 1083, y1: 414 },
+    textOffset: { x: -5, y: 17 },
   },
   {
     q: "Do I need a team?",
@@ -139,6 +145,7 @@ const faqs = [
     q: "What should I bring?",
     a: "Your laptop, charger, student ID and a water bottle. We handle food, space and plenty of caffeine.",
     leaf: { x0: 798, y0: 406, x1: 1124, y1: 634 },
+    textOffset: { x: 6, y: 12 },
   },
   {
     q: "When is it?",
@@ -663,7 +670,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
             return (
               <div
                 class="faq-item sea-floor"
-                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px;`}
+                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; --faq-q-x:${f.textOffset?.x ?? 0}px; --faq-q-y:${f.textOffset?.y ?? 0}px;`}
               >
                 <button
                   class="faq-leaf"

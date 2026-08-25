@@ -381,6 +381,7 @@ body {
   overflow-wrap: break-word;
   color: #fff;
   text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transform: translate(var(--faq-q-x, 0), var(--faq-q-y, 0));
   pointer-events: none;
 }
 
