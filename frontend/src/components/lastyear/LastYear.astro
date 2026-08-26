@@ -15,6 +15,7 @@ import endingDock from '../../assets/about/ending dock.webp';
 import walkTrail from '../../assets/about/footsteps-simple.webp';
 import detailedWalkTrail from '../../assets/about/footsteps-detailed.webp';
 import bridge from '../../assets/about/bridge.webp';
+import underseaBackground from '../../assets/undersea-background-1.webp';
 
 // Hacker project 1
 import hackerProject1Card from '../../assets/about/Group 7.svg';
@@ -493,9 +494,16 @@ const hackerProjectTwo = [
 	</div>
 
 	<!-- Water -->
-	<div data-bridge-stage class="relative h-[calc(181.3vw-4.5rem)] overflow-visible bg-[#58c8ef] min-[400px]:h-auto min-[400px]:min-h-[105vw]">
+	<div data-bridge-stage class="relative h-[calc(181.3vw-4.5rem)] overflow-hidden bg-[#2389e8] min-[400px]:h-auto min-[400px]:min-h-[105vw]">
+		<img
+			src={underseaBackground.src}
+			alt=""
+			aria-hidden="true"
+			class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-top"
+		/>
+
 		<div
-			class="pointer-events-none absolute inset-x-0 top-0 z-0 h-40 bg-cover bg-center min-[400px]:h-[28vw]"
+			class="pointer-events-none absolute inset-x-0 top-0 z-[1] h-40 bg-cover bg-center min-[400px]:h-[28vw]"
 			style={`background-image: url(${sandBackground.src});`}
 			aria-hidden="true"
 		></div>
@@ -504,8 +512,15 @@ const hackerProjectTwo = [
 			src={waterSurface.src}
 			alt=""
 			aria-hidden="true"
-			class="pointer-events-none absolute top-0 left-1/2 z-[1] w-[190%] max-w-none -translate-x-1/2 min-[400px]:w-[135%]"
+			class="pointer-events-none absolute top-0 left-1/2 z-[2] w-[190%] max-w-none -translate-x-1/2 min-[400px]:w-[135%]"
+			style="-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 40%,rgba(0,0,0,.72) 58%,transparent 82%);mask-image:linear-gradient(to bottom,#000 0%,#000 40%,rgba(0,0,0,.72) 58%,transparent 82%);"
 		/>
+
+		<span
+			data-bubble-foam-anchor
+			aria-hidden="true"
+			class="pointer-events-none absolute left-0 top-[61%] h-px w-px"
+		></span>
 
 		<div class="pointer-events-none absolute top-[-4.5rem] left-1/2 z-20 aspect-[1409/1703] w-[150%] -translate-x-1/2 min-[400px]:top-[-18.26vw] min-[400px]:left-[2.15%] min-[400px]:w-[97.85%] min-[400px]:translate-x-0">
 			<img

@@ -3,9 +3,10 @@ import { BUBBLES, ART_SRC } from "../lib/bubbleWash.js";
 
 interface Props {
   anchor: string;
+  bandAnchor?: string;
   span?: number;
 }
-const { anchor, span = 1.8 } = Astro.props;
+const { anchor, bandAnchor = anchor, span = 1.8 } = Astro.props;
 
 // A staggered pair of bubble rows recreates the dense foam line under the dock
 // in the Figma transition. Positions are fixed so reverse scrolling restores
@@ -28,7 +29,13 @@ const FOAM_BAND = [
 ];
 ---
 
-<div class="bubble-wash" data-anchor={anchor} data-span={span} aria-hidden="true">
+<div
+  class="bubble-wash"
+  data-anchor={anchor}
+  data-band-anchor={bandAnchor}
+  data-span={span}
+  aria-hidden="true"
+>
   <div class="bubble-wash__veil"></div>
   <div class="bubble-wash__foam-band">
     {FOAM_BAND.map((bubble) => (
@@ -146,6 +153,7 @@ const FOAM_BAND = [
 
   for (const root of document.querySelectorAll<HTMLElement>(".bubble-wash")) {
     const anchorEl = document.querySelector<HTMLElement>(root.dataset.anchor || "");
+    const bandAnchorEl = document.querySelector<HTMLElement>(root.dataset.bandAnchor || "") ?? anchorEl;
     const span = Number(root.dataset.span) || 1.8;
     const veil = root.querySelector<HTMLElement>(".bubble-wash__veil")!;
     const foamBand = root.querySelector<HTMLElement>(".bubble-wash__foam-band")!;
@@ -158,12 +166,14 @@ const FOAM_BAND = [
     let measuredW = 0;
     let measuredH = 0;
     let seamAbs = 0;
+    let bandAbs = 0;
 
     function measure() {
       if (innerWidth <= 0 || innerHeight <= 0) return false;
       measuredW = innerWidth;
       measuredH = innerHeight;
       seamAbs = anchorEl!.getBoundingClientRect().top + scrollY;
+      bandAbs = bandAnchorEl!.getBoundingClientRect().top + scrollY;
       const maxTier = tierFor(innerWidth);
       sizeScale = sizeScaleFrom(innerWidth, innerHeight);
       foamBubbles.forEach((el) => {
@@ -200,8 +210,7 @@ const FOAM_BAND = [
       const effectiveSpan = innerWidth < 640 ? span * 0.85 : span;
       const len = vh * effectiveSpan;
       // Keep the wash active until the real LastYear/Sponsors boundary is near
-      // the top of the viewport. This lets the dense foam line stay attached to
-      // that join instead of clearing before the new underwater scene arrives.
+      // the top of the viewport, while the foam itself follows the dock marker.
       const BLEED = 0.85;
       const t = len > 0 ? clamp01((scrollY + vh * (1 - BLEED) - (seam - len)) / len) : 0;
       const hidden = t <= 0.001 || t >= 0.999;
@@ -217,7 +226,7 @@ const FOAM_BAND = [
           root.style.opacity = String(fade * 0.6);
           veil.style.opacity = String(fade * 0.14);
           foamBand.style.opacity = String(fade * 0.8);
-          foamBand.style.transform = `translate3d(0, ${(seam - scrollY).toFixed(0)}px, 0)`;
+          foamBand.style.transform = `translate3d(0, ${(bandAbs - scrollY).toFixed(0)}px, 0)`;
           for (const { el, cfg } of active) {
             el.style.opacity = String(LAYER_OPACITY[cfg.depth]);
             const y = vh * (0.08 + 0.8 * (cfg.phase / 3));
@@ -227,7 +236,9 @@ const FOAM_BAND = [
           root.style.opacity = "1";
           veil.style.opacity = veilOpacity(t).toFixed(3);
           const bandP = clamp01((t - 0.28) / 0.6);
-          const bandY = seam - scrollY + Math.sin(Math.PI * t) * vh * 0.025;
+          // The dense row follows the dock's front edge while the smaller
+          // bubbles keep travelling across the full section transition.
+          const bandY = bandAbs - scrollY + Math.sin(Math.PI * t) * vh * 0.025;
           const bandFadeIn = clamp01(bandP / 0.18);
           const bandFadeOut = clamp01((1 - bandP) / 0.2);
           foamBand.style.opacity = String(Math.min(bandFadeIn, bandFadeOut) * 0.96);
