@@ -61,9 +61,20 @@ const BAND_TOP = 9800;
         alt=""
         aria-hidden="true"
         decoding="async"
-        class="absolute left-0 top-[-86.52%] h-[186.52%] w-full max-w-none"
+        class="absolute left-0 top-[-143.73%] h-[309.85%] w-full max-w-none"
       />
     </div>
+
+    <!-- Match FAQ's natural-size crop for the final part of the section. The
+         mask quietly replaces the stretched Judge backdrop before the seam, so
+         both the source row and texture scale continue into FAQ. -->
+    <img
+      src="/figma/faq-team/undersea-bg.webp"
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+      class="faq-seam-continuation pointer-events-none absolute left-0 z-0 h-[4096px] w-[1440px] max-w-none"
+    />
 
     <!-- Everything below keeps its Figma canvas coordinates; this wrapper slides
          the group up so the band starts at the top of this section. -->
@@ -132,7 +143,33 @@ const BAND_TOP = 9800;
   .sponsors-judges-band {
     --canvas-ar: 1440 / 3900;
     --canvas-h: 3900px;
+    --faq-seam-image-top: 678.08px;
     position: relative;
+  }
+
+  .faq-seam-continuation {
+    top: var(--faq-seam-image-top);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 62%,
+      rgba(0, 0, 0, 0.74) 69%,
+      #000 74%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 62%,
+      rgba(0, 0, 0, 0.74) 69%,
+      #000 74%
+    );
+  }
+
+  /* These swimmers begin below the shortened desktop composition; rendering
+     only their clipped tips on the FAQ seam makes the background look split. */
+  .judges-swim-layer .swim:nth-child(1),
+  .judges-swim-layer .swim:nth-child(3) {
+    display: none;
   }
 
   /* The responsive judge grid adds one tablet row and three mobile rows. Give
@@ -141,6 +178,7 @@ const BAND_TOP = 9800;
     .sponsors-judges-band {
       --canvas-ar: 1440 / 5000;
       --canvas-h: 5000px;
+      --faq-seam-image-top: 1778.08px;
     }
 
     .judges-swim-layer {
@@ -152,6 +190,7 @@ const BAND_TOP = 9800;
     .sponsors-judges-band {
       --canvas-ar: 1440 / 8100;
       --canvas-h: 8100px;
+      --faq-seam-image-top: 4878.08px;
     }
   }
 

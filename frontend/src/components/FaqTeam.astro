@@ -63,7 +63,9 @@ const CONCH_Y = 566 + CONCH_DY;
 
 
 const leadIn = {
-  undersea: { x: 0, y: 13685 - 14970, w: 1445, h: 2169 },
+  // The first tile is compressed by 5px to the shared 1440px canvas width.
+  // That makes its x-axis identical to the Judge crop at the section seam.
+  undersea: { x: 0, y: 13685 - 14970, w: 1440, h: 2169 },
   
   undersea2: { x: 1433, y: 13685 - 14970, w: 1445, h: 2169 },
   sandshore: { x: -91, y: 15483 - 14970, w: 2443, h: 428 },
