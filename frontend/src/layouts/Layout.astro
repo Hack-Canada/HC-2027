@@ -85,7 +85,17 @@ const {
 			function measurePins() {
 				const vh = window.innerHeight;
 				const MOBILE_BP = 640;
-				const MOBILE_BAND_MAX = 1500;
+				// Cap on how far the illustrated band may stretch. Only applies where the
+				// sticky paints its own water backdrop (see WATER_BACKDROP_AR): there the
+				// band covers the bottom of the viewport and the backdrop fills above it,
+				// so the band does not have to reach all the way up.
+				const BAND_MAX = 1500;
+				// Below this aspect the sticky paints the water itself and .faq-water-tile
+				// is hidden (see the matching @media in global.css). Set at 5/4 so it takes
+				// in every portrait phone and tablet while staying clear of 16:10 laptops
+				// (1.6) — flipping those to the backdrop treatment would change what most
+				// people see for the sake of a few stray pixels.
+				const WATER_BACKDROP_AR = 5 / 4;
 				for (const p of pins) {
 					const vw = p.sticky.clientWidth;
 					if (vw <= 0 || vh <= 0) continue;
@@ -114,18 +124,40 @@ const {
 					// extension so its illustrated floor can still reach the bottom of a
 					// tall phone without exposing the page background beneath the pin.
 					const naturalBandH = vh / p.scale;
-					const bandH = isMobile
-						? Math.min(Math.max(p.trackH, naturalBandH), MOBILE_BAND_MAX)
+					// The band fails to fill the viewport whenever the viewport is taller
+					// than the 1440x893 Figma frame scales to. That is a question of ASPECT,
+					// not width: phones were caught only because they are narrow AND tall,
+					// so a portrait tablet (820x1180 -> 672px of bare page background under
+					// the pin) fell through to the desktop branch and reopened the very gap
+					// issue #23 closed for phones. Gate on the shortfall itself.
+					const isTall = naturalBandH > p.trackH;
+					// Where the sticky paints its own water, cap the stretch and let the
+					// backdrop cover what the band no longer reaches. Where the band still
+					// carries the water itself (.faq-water-tile), it has to span the whole
+					// viewport — those tiles take their height from --mobile-sand-push
+					// against a fixed width, so every extra pixel of band stretches the
+					// texture, and stopping short would expose the page background again.
+					const usesWaterBackdrop = vw / vh < WATER_BACKDROP_AR;
+					const bandH = isTall
+						? usesWaterBackdrop
+							? Math.min(naturalBandH, BAND_MAX)
+							: naturalBandH
 						: p.trackH;
 					const frameH = Math.min(vh, p.trackH * p.scale);
-					const stickyH = isMobile ? vh : frameH;
+					const stickyH = isTall ? vh : frameH;
 					p.track.style.setProperty("--band-h", bandH + "px");
-					p.track.style.top = isMobile
+					// Anchor the band to the BOTTOM of the viewport, so the sea floor lands
+					// on the bottom edge and any shortfall opens at the top, where the
+					// water backdrop is there to cover it.
+					p.track.style.top = isTall
 						? Math.max(0, vh - bandH * p.scale) + "px"
 						: "0px";
+					// Named for the phones it was introduced for; it now drives every
+					// viewport tall enough to need it. Pushes the sea floor down the band
+					// by however far the band was extended.
 					p.track.style.setProperty(
 						"--mobile-sand-push",
-						(isMobile ? Math.max(0, bandH - p.trackH) : 0) + "px",
+						(isTall ? Math.max(0, bandH - p.trackH) : 0) + "px",
 					);
 					p.sticky.style.height = stickyH + "px";
 					// At rest the track shows vw/scale of itself. Anything past data-reveal-x

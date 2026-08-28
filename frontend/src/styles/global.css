@@ -69,7 +69,21 @@ body {
   will-change: transform;
 }
 
-@media (max-width: 639px) {
+/*
+ * The pinned FAQ band is a 1440x893 frame, so on any viewport TALLER than that
+ * scales to, it cannot fill the screen on its own. Below this aspect the sticky
+ * paints the water column itself and the band's own .faq-water-tile layers are
+ * hidden — those tiles take their height from --mobile-sand-push against a
+ * fixed width, so stretching them far enough to cover a portrait tablet would
+ * distort the texture ~2x.
+ *
+ * 5/4 rather than the frame's own 1440/893 (1.61): that threshold sits right on
+ * top of 16:10 laptops, which would flip every MacBook to this treatment to
+ * close a 7px gap. Between 5/4 and 1.61 the band simply extends to the full
+ * viewport height instead — see WATER_BACKDROP_AR in Layout.astro, which must
+ * stay in step with this number.
+ */
+@media (max-aspect-ratio: 5 / 4) {
   .hpin-sticky {
     background-color: #2389e8;
     background-image: url("/figma/faq-team/undersea-bg.webp");
@@ -136,7 +150,11 @@ body {
   .hpin-track .faq-water-tile {
     display: none;
   }
+}
 
+/* Phone-only typography: nudges tuned against a phone's text size, not against
+   the band geometry above, so these stay gated on width. */
+@media (max-width: 639px) {
   .faq-section-title {
     transform: translateY(160px);
   }
