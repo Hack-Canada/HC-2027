@@ -95,6 +95,38 @@ body {
     mask-image: linear-gradient(to bottom, #000 0%, #000 85%, transparent 100%);
   }
 
+  /*
+   * The water column above is one 400vh render anchored at -314.64vh, so its
+   * bottom row lands at 85.36vh. sandshore.webp is fully transparent above its
+   * shoreline and, once --mobile-sand-push drops the sea floor, the opaque sand
+   * does not begin until ~89vh — leaving ~34px (at 414x896) where neither layer
+   * paints and the flat background-color showed through as a hard blue band
+   * between the ocean and the beach.
+   *
+   * Closed the way .sand-skirt closes the matching gap under the sea floor: the
+   * SAME image mirrored, so the skirt's top row IS the column's bottom row and
+   * the join cannot be seen. Sized 100% 400vh to match the column's
+   * magnification exactly, and anchored to the box's bottom BEFORE the flip so
+   * that bottom row is what lands at the top. Both layers are measured in vh,
+   * so the join stays exact whatever vh resolves to. Height is 20vh rather
+   * than the 14.64vh that reaches the bottom exactly — the sticky is sized in
+   * px from innerHeight, which drifts from vh while a mobile toolbar shows, and
+   * the surplus is clipped by .hpin-sticky's overflow.
+   */
+  .hpin-sticky::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 85.36vh;
+    left: 0;
+    width: 100%;
+    height: 20vh;
+    pointer-events: none;
+    background: url("/figma/faq-team/undersea-bg.webp") center bottom / 100% 400vh
+      no-repeat;
+    transform: scaleY(-1);
+  }
+
   .hpin-sticky .hpin-track {
     z-index: 1;
     background-color: transparent;
