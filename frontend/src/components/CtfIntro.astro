@@ -1,0 +1,844 @@
+---
+const collectibles = [
+	{ id: "log-1", type: "log", label: "Log", target: "#hero", x: "67%", y: "38%", rotate: "-8deg" },
+	{ id: "stick-1", type: "stick", label: "Stick", target: "#hero", x: "86%", y: "52%", rotate: "18deg" },
+	{ id: "log-2", type: "log", label: "Log", target: "#about", x: "14%", y: "31%", rotate: "7deg" },
+	{ id: "glue-1", type: "glue", label: "Glue", target: "#about", x: "77%", y: "61%", rotate: "-5deg" },
+	{ id: "stick-2", type: "stick", label: "Stick", target: "#last-year", x: "82%", y: "19%", rotate: "-22deg" },
+	{ id: "log-3", type: "log", label: "Log", target: "#sponsors-judges", x: "11%", y: "13%", rotate: "11deg" },
+];
+---
+
+<div data-ctf-intro>
+	<svg class="ctf-svg-definitions" aria-hidden="true">
+		<defs>
+			<symbol id="ctf-log-icon" viewBox="0 0 64 64">
+				<path d="M11 20 44 11l11 12-7 27-34 3-8-11z" fill="#6f3e24" stroke="#3a251b" stroke-width="4" stroke-linejoin="round"/>
+				<path d="m13 21 31-8 9 10-32 8z" fill="#9e5b32"/>
+				<ellipse cx="14" cy="38" rx="9" ry="16" transform="rotate(-17 14 38)" fill="#d09152" stroke="#3a251b" stroke-width="4"/>
+				<path d="M10 30c7 2 10 8 8 17M8 38c5-1 9 1 12 5" fill="none" stroke="#9e5b32" stroke-width="3" stroke-linecap="round"/>
+				<path d="m31 17-4 10m13-13-4 10m6 6-5 19" stroke="#c27a45" stroke-width="3" stroke-linecap="round"/>
+			</symbol>
+			<symbol id="ctf-stick-icon" viewBox="0 0 64 64">
+				<path d="M14 54 49 10" stroke="#3a251b" stroke-width="11" stroke-linecap="round"/>
+				<path d="M14 54 49 10" stroke="#9e5b32" stroke-width="6" stroke-linecap="round"/>
+				<path d="m32 31-9-7m15 0 8 5" fill="none" stroke="#3a251b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+				<path d="m32 31-9-7m15 0 8 5" fill="none" stroke="#9e5b32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+			</symbol>
+			<symbol id="ctf-glue-icon" viewBox="0 0 64 64">
+				<path d="M25 8h15v10H25z" fill="#eafaff" stroke="#244d62" stroke-width="3"/>
+				<path d="m22 19 21-1 6 11-2 26H17l-2-26z" fill="#f7fdff" stroke="#244d62" stroke-width="4" stroke-linejoin="round"/>
+				<path d="M18 32h29v15H18z" fill="#54c7dc"/>
+				<path d="M27 9h11" stroke="#54c7dc" stroke-width="3"/>
+				<path d="m28 46 7-12 6 12z" fill="#fff2a6"/>
+			</symbol>
+			<symbol id="ctf-paddle-icon" viewBox="0 0 80 80">
+				<path d="m58 12-33 45" stroke="#3a251b" stroke-width="9" stroke-linecap="round"/>
+				<path d="m58 12-33 45" stroke="#b86d38" stroke-width="5" stroke-linecap="round"/>
+				<path d="M27 50c-8 3-16 12-16 20 8 3 19-2 24-10 3-5-3-13-8-10Z" fill="#d58a4a" stroke="#3a251b" stroke-width="4" stroke-linejoin="round"/>
+				<path d="M54 11c3-4 8-5 11-2 2 3 0 7-4 9" fill="#d58a4a" stroke="#3a251b" stroke-width="4" stroke-linecap="round"/>
+			</symbol>
+		</defs>
+	</svg>
+
+	{
+		collectibles.map((item) => (
+			<button
+				type="button"
+				class="ctf-collectible"
+				data-ctf-collectible
+				data-item-id={item.id}
+				data-item-type={item.type}
+				data-target={item.target}
+				style={"--ctf-x:" + item.x + ";--ctf-y:" + item.y + ";--ctf-rotate:" + item.rotate}
+				aria-label={"Collect " + item.label}
+			>
+				<svg viewBox="0 0 64 64" aria-hidden="true">
+					<use href={"#ctf-" + item.type + "-icon"}></use>
+				</svg>
+				<span>Collect {item.label}</span>
+			</button>
+		))
+	}
+</div>
+
+<section id="ctf-crafting-site" class="ctf-crafting-site" aria-labelledby="ctf-site-title">
+	<div class="ctf-shore-foam" aria-hidden="true"></div>
+	<div class="ctf-site-copy">
+		<p class="ctf-eyebrow">A curious spot on the shore</p>
+		<h2 id="ctf-site-title">Something is buried here...</h2>
+		<p data-ctf-site-hint>Drag the rock out of the way.</p>
+	</div>
+
+	<div class="ctf-dig-site">
+		<button
+			type="button"
+			class="ctf-crafting-table"
+			data-ctf-crafting-table
+			disabled
+			aria-hidden="true"
+			aria-label="Open the crafting table"
+		>
+			<span class="ctf-table-top" aria-hidden="true">
+				<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+			</span>
+			<span>Open crafting table</span>
+		</button>
+
+		<button
+			type="button"
+			class="ctf-rock"
+			data-ctf-rock
+			aria-label="Drag this rock away from the crafting table"
+		>
+			<svg viewBox="0 0 260 190" aria-hidden="true">
+				<defs>
+					<linearGradient id="ctf-rock-gradient" x1="0" y1="0" x2="1" y2="1">
+						<stop offset="0" stop-color="#9a8779"/>
+						<stop offset=".55" stop-color="#675c57"/>
+						<stop offset="1" stop-color="#403c3b"/>
+					</linearGradient>
+				</defs>
+				<path d="M25 146 12 105l25-58 61-30 78 9 58 48 12 58-31 39-148 4Z" fill="url(#ctf-rock-gradient)" stroke="#3f3735" stroke-width="8" stroke-linejoin="round"/>
+				<path d="m38 62 61-36 55 10-20 35-70 22Z" fill="#b09b89" opacity=".6"/>
+				<path d="m71 101 45-13 32 19-17 39-62 7-22-25Z" fill="#5d5350" opacity=".7"/>
+				<path d="m169 48 42 34 10 43-31-10-37-42Z" fill="#4c4644" opacity=".72"/>
+			</svg>
+			<span>Drag me</span>
+		</button>
+	</div>
+</section>
+
+<aside class="ctf-inventory" data-ctf-inventory hidden aria-label="CTF inventory">
+	<div class="ctf-inventory-heading">
+		<strong>Adventure inventory</strong>
+		<span data-ctf-progress>0/6 materials</span>
+		<button type="button" data-ctf-reset aria-label="Reset the CTF quest">Reset</button>
+	</div>
+	<div class="ctf-inventory-slots" data-ctf-inventory-slots></div>
+</aside>
+
+<div class="ctf-toast" data-ctf-toast hidden role="status" aria-live="polite"></div>
+
+<div class="ctf-paddle-cursor" data-ctf-paddle hidden aria-hidden="true">
+	<svg viewBox="0 0 80 80"><use href="#ctf-paddle-icon"></use></svg>
+</div>
+
+<dialog class="ctf-dialog ctf-crafting-dialog" data-ctf-crafting-dialog aria-labelledby="ctf-crafting-title">
+	<div class="ctf-dialog-panel">
+		<header>
+			<div>
+				<p>Beach workbench</p>
+				<h2 id="ctf-crafting-title">Craft a way forward</h2>
+			</div>
+			<button type="button" class="ctf-close-button" data-ctf-close-crafting aria-label="Close crafting table">×</button>
+		</header>
+
+		<div class="ctf-crafting-layout">
+			<div>
+				<p class="ctf-panel-label">3 × 3 crafting grid</p>
+				<div class="ctf-crafting-grid" data-ctf-crafting-grid>
+					{
+						Array.from({ length: 9 }, (_, index) => (
+							<button
+								type="button"
+								data-ctf-craft-slot
+								data-index={index}
+								aria-label={"Empty crafting slot " + (index + 1)}
+							></button>
+						))
+					}
+				</div>
+			</div>
+
+			<div class="ctf-recipe-note">
+				<p class="ctf-panel-label">Weathered note</p>
+				<strong>Shape it like a pickaxe.</strong>
+				<p>Place three logs across the top, two sticks down the middle, and the glue beside the first stick.</p>
+			</div>
+		</div>
+
+		<div class="ctf-craft-inventory-wrap">
+			<p class="ctf-panel-label">Your materials</p>
+			<div class="ctf-craft-inventory" data-ctf-craft-inventory></div>
+			<p class="ctf-craft-help">Drag a material into the grid, or select it and then choose a slot. Select a filled slot to take it back.</p>
+		</div>
+
+		<footer>
+			<p data-ctf-craft-status>Collect all six materials to complete the recipe.</p>
+			<button type="button" class="ctf-craft-button" data-ctf-craft-button disabled>Craft paddle</button>
+		</footer>
+	</div>
+</dialog>
+
+<dialog class="ctf-dialog ctf-unlock-dialog" data-ctf-unlock-dialog aria-labelledby="ctf-unlock-title">
+	<div class="ctf-dialog-panel">
+		<div class="ctf-unlock-icon" aria-hidden="true">⚓</div>
+		<p class="ctf-eyebrow">New challenge unlocked</p>
+		<h2 id="ctf-unlock-title">Shipwrecked</h2>
+		<p>The beaver made it out to sea. The next part of the CTF is now open.</p>
+		<button type="button" class="ctf-craft-button" data-ctf-close-unlock>Continue exploring</button>
+	</div>
+</dialog>
+
+<script>
+	import { setupCtfIntro } from "../scripts/ctfIntro";
+	setupCtfIntro();
+</script>
+
+<style is:global>
+	.ctf-svg-definitions {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+	}
+
+	.ctf-collectible-host {
+		position: relative;
+	}
+
+	.ctf-collectible {
+		position: absolute;
+		z-index: 70;
+		left: var(--ctf-x);
+		top: var(--ctf-y);
+		width: clamp(3.25rem, 5.4vw, 5.75rem);
+		aspect-ratio: 1;
+		padding: .4rem;
+		border: 0;
+		border-radius: 1rem;
+		background: rgba(255, 247, 218, .24);
+		box-shadow: 0 0 0 2px rgba(255,255,255,.5), 0 10px 24px rgba(63,42,23,.2);
+		cursor: pointer;
+		transform: translate(-50%, -50%) rotate(var(--ctf-rotate));
+		transition: transform .2s ease, filter .2s ease, opacity .3s ease;
+		animation: ctf-item-float 2.8s ease-in-out infinite;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.ctf-collectible svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+		filter: drop-shadow(0 5px 3px rgba(47, 31, 22, .28));
+	}
+
+	.ctf-collectible > span {
+		position: absolute;
+		left: 50%;
+		bottom: calc(100% + .45rem);
+		padding: .35rem .6rem;
+		border-radius: .55rem;
+		background: #35281f;
+		color: white;
+		font: 700 .7rem/1.1 Inter, sans-serif;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transform: translate(-50%, .3rem);
+		transition: opacity .15s ease, transform .15s ease;
+	}
+
+	.ctf-collectible:hover,
+	.ctf-collectible:focus-visible {
+		filter: brightness(1.12);
+		transform: translate(-50%, -50%) rotate(0) scale(1.14);
+		outline: 3px solid #fff4a8;
+		outline-offset: 4px;
+	}
+
+	.ctf-collectible:hover > span,
+	.ctf-collectible:focus-visible > span {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+
+	.ctf-collectible.is-collected {
+		pointer-events: none;
+		animation: ctf-collect .34s ease-in forwards;
+	}
+
+	@keyframes ctf-item-float {
+		0%, 100% { translate: 0 0; }
+		50% { translate: 0 -.55rem; }
+	}
+
+	@keyframes ctf-collect {
+		to {
+			opacity: 0;
+			transform: translate(-50%, -80%) rotate(15deg) scale(.2);
+		}
+	}
+
+	.ctf-crafting-site {
+		position: relative;
+		isolation: isolate;
+		min-height: min(46rem, 92svh);
+		overflow: hidden;
+		padding: clamp(6rem, 12vw, 10rem) 1.5rem 6rem;
+		text-align: center;
+		color: #6f482d;
+		background:
+			radial-gradient(circle at 18% 76%, rgba(255,255,255,.16) 0 3px, transparent 4px),
+			radial-gradient(circle at 82% 62%, rgba(122,77,42,.12) 0 4px, transparent 5px),
+			linear-gradient(#66cceb 0 10%, #d9f4f0 10% 14%, #f7d6a3 14%, #e4b978 100%);
+	}
+
+	.ctf-shore-foam {
+		position: absolute;
+		z-index: -1;
+		inset: 6% -8% auto;
+		height: 13%;
+		border-radius: 50%;
+		background: rgba(255,255,255,.7);
+		filter: blur(2px);
+		transform: rotate(-1.5deg);
+	}
+
+	.ctf-site-copy {
+		position: relative;
+		z-index: 4;
+		max-width: 42rem;
+		margin: 0 auto 2.5rem;
+	}
+
+	.ctf-eyebrow,
+	.ctf-dialog header p,
+	.ctf-panel-label {
+		margin: 0 0 .45rem;
+		font: 800 .72rem/1.2 Inter, sans-serif;
+		letter-spacing: .16em;
+		text-transform: uppercase;
+	}
+
+	.ctf-site-copy h2,
+	.ctf-dialog h2 {
+		margin: 0;
+		font-family: "Londrina Solid", Inter, sans-serif;
+		font-size: clamp(2.7rem, 6vw, 5.5rem);
+		font-weight: 900;
+		line-height: .95;
+	}
+
+	.ctf-site-copy > p:last-child {
+		margin: 1rem 0 0;
+		font: 700 clamp(.9rem, 1.7vw, 1.15rem)/1.4 Inter, sans-serif;
+	}
+
+	.ctf-dig-site {
+		position: relative;
+		width: min(35rem, 92vw);
+		height: clamp(17rem, 35vw, 23rem);
+		margin: 0 auto;
+	}
+
+	.ctf-crafting-table,
+	.ctf-rock {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		border: 0;
+		background: transparent;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.ctf-crafting-table {
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: clamp(10rem, 22vw, 14rem);
+		transform: translate(-50%, -42%);
+		color: #402818;
+		cursor: pointer;
+	}
+
+	.ctf-crafting-table:disabled {
+		cursor: default;
+	}
+
+	.ctf-crafting-table > span:last-child {
+		margin-top: .75rem;
+		padding: .5rem .85rem;
+		border-radius: 999px;
+		background: #fff7d7;
+		box-shadow: 0 4px 0 #a76539;
+		font: 900 .78rem/1 Inter, sans-serif;
+		opacity: 0;
+		transition: opacity .2s ease;
+	}
+
+	.ctf-crafting-table:not(:disabled) > span:last-child {
+		opacity: 1;
+	}
+
+	.ctf-crafting-table:not(:disabled):hover .ctf-table-top,
+	.ctf-crafting-table:not(:disabled):focus-visible .ctf-table-top {
+		transform: translateY(-5px) rotate(-2deg);
+		filter: brightness(1.08);
+	}
+
+	.ctf-table-top {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		width: 100%;
+		aspect-ratio: 1;
+		padding: .65rem;
+		border: .55rem solid #4a2c1c;
+		border-radius: .5rem;
+		background: #88512f;
+		box-shadow: inset 0 0 0 .25rem #c47a43, 0 1.25rem 0 -.35rem #573420, 0 1.65rem 1rem rgba(83,48,23,.32);
+		transition: transform .2s ease, filter .2s ease;
+	}
+
+	.ctf-table-top i {
+		border: 2px solid #6e3e25;
+		background: linear-gradient(135deg, #d59354, #a96138);
+	}
+
+	.ctf-rock {
+		z-index: 3;
+		width: clamp(16rem, 38vw, 26rem);
+		padding: 0;
+		color: white;
+		cursor: grab;
+		touch-action: none;
+		transform: translate(-50%, -46%) rotate(-5deg);
+		transition: transform .55s cubic-bezier(.2,.8,.2,1), filter .2s ease;
+		filter: drop-shadow(0 1.5rem .8rem rgba(78,48,29,.28));
+	}
+
+	.ctf-rock:active {
+		cursor: grabbing;
+	}
+
+	.ctf-rock svg {
+		display: block;
+		width: 100%;
+	}
+
+	.ctf-rock span {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		padding: .55rem .8rem;
+		border-radius: 999px;
+		background: rgba(49,41,38,.78);
+		font: 900 .75rem/1 Inter, sans-serif;
+		transform: translate(-50%, -50%);
+		transition: opacity .2s ease;
+	}
+
+	.ctf-rock[data-rock-moved="true"] {
+		pointer-events: none;
+		transform: translate(78%, -70%) rotate(22deg) scale(.82);
+	}
+
+	.ctf-rock[data-rock-moved="true"] span {
+		opacity: 0;
+	}
+
+	.ctf-inventory {
+		position: fixed;
+		z-index: 500;
+		left: 50%;
+		bottom: max(1rem, env(safe-area-inset-bottom));
+		width: min(38rem, calc(100vw - 1rem));
+		padding: .55rem;
+		border: 3px solid #3b2d26;
+		border-radius: .8rem;
+		color: #fff7dc;
+		background: linear-gradient(#6a5144, #49382f);
+		box-shadow: 0 10px 30px rgba(22,17,14,.38), inset 0 0 0 2px rgba(255,255,255,.12);
+		transform: translateX(-50%);
+	}
+
+	.ctf-inventory-heading {
+		display: flex;
+		align-items: center;
+		gap: .65rem;
+		padding: .1rem .25rem .45rem;
+		font: 700 .7rem/1 Inter, sans-serif;
+	}
+
+	.ctf-inventory-heading strong {
+		margin-right: auto;
+		font-size: .76rem;
+	}
+
+	.ctf-inventory-heading button {
+		border: 0;
+		color: #ffe5c8;
+		background: transparent;
+		font: inherit;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+
+	.ctf-inventory-slots {
+		display: grid;
+		grid-template-columns: repeat(9, minmax(0, 1fr));
+		gap: .25rem;
+	}
+
+	.ctf-inventory-slot,
+	.ctf-craft-source,
+	.ctf-crafting-grid button {
+		position: relative;
+		display: grid;
+		place-items: center;
+		aspect-ratio: 1;
+		min-width: 0;
+		border: 2px solid #2e2723;
+		border-top-color: #bc9c83;
+		border-left-color: #bc9c83;
+		border-radius: .3rem;
+		background: rgba(32,26,23,.45);
+		box-shadow: inset 0 0 0 2px rgba(255,255,255,.08);
+	}
+
+	.ctf-generated-icon {
+		display: grid;
+		place-items: center;
+		width: 82%;
+		height: 82%;
+		pointer-events: none;
+	}
+
+	.ctf-generated-icon svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+		filter: drop-shadow(0 3px 2px rgba(0,0,0,.25));
+	}
+
+	.ctf-item-count {
+		position: absolute;
+		right: .14rem;
+		bottom: .08rem;
+		color: white;
+		font: 900 clamp(.62rem, 1.7vw, .85rem)/1 Inter, sans-serif;
+		text-shadow: -1px -1px #241a15, 1px -1px #241a15, -1px 1px #241a15, 1px 1px #241a15;
+	}
+
+	.ctf-toast {
+		position: fixed;
+		z-index: 700;
+		left: 50%;
+		top: max(5.8rem, calc(env(safe-area-inset-top) + 1rem));
+		width: min(28rem, calc(100vw - 2rem));
+		padding: .85rem 1rem;
+		border: 2px solid #3d3029;
+		border-radius: .8rem;
+		background: #fff7d7;
+		box-shadow: 0 10px 28px rgba(35,25,20,.28);
+		color: #4d3729;
+		font: 800 .9rem/1.35 Inter, sans-serif;
+		text-align: center;
+		transform: translateX(-50%);
+		animation: ctf-toast-in .25s ease-out;
+	}
+
+	@keyframes ctf-toast-in {
+		from { opacity: 0; transform: translate(-50%, -.6rem); }
+	}
+
+	.ctf-paddle-cursor {
+		position: fixed;
+		z-index: 650;
+		left: 0;
+		top: 0;
+		width: clamp(4.5rem, 8vw, 7rem);
+		pointer-events: none;
+		transform: translate(-35%, -32%) rotate(-18deg);
+		filter: drop-shadow(0 8px 5px rgba(41,28,19,.34));
+		will-change: left, top;
+	}
+
+	.ctf-paddle-cursor svg {
+		display: block;
+		width: 100%;
+	}
+
+	.ctf-dialog {
+		width: min(48rem, calc(100vw - 1.5rem));
+		max-height: calc(100svh - 1.5rem);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 0;
+		border: 0;
+		border-radius: 1.4rem;
+		color: #3d2e26;
+		background: transparent;
+		box-shadow: 0 24px 80px rgba(24,18,15,.42);
+	}
+
+	.ctf-dialog::backdrop {
+		background: rgba(17,31,38,.68);
+		backdrop-filter: blur(5px);
+	}
+
+	.ctf-dialog-panel {
+		padding: clamp(1.2rem, 4vw, 2.2rem);
+		border: 4px solid #5b3b28;
+		border-radius: 1.4rem;
+		background:
+			linear-gradient(rgba(255,248,222,.96), rgba(244,220,171,.97)),
+			repeating-linear-gradient(90deg, transparent 0 38px, rgba(101,65,37,.08) 39px 40px);
+	}
+
+	.ctf-dialog header,
+	.ctf-dialog footer {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		justify-content: space-between;
+	}
+
+	.ctf-dialog header {
+		margin-bottom: 1.25rem;
+	}
+
+	.ctf-dialog h2 {
+		font-size: clamp(2rem, 5vw, 3.6rem);
+	}
+
+	.ctf-close-button {
+		flex: 0 0 auto;
+		width: 2.7rem;
+		height: 2.7rem;
+		border: 2px solid #5b3b28;
+		border-radius: 50%;
+		color: #5b3b28;
+		background: #fff8de;
+		font: 800 1.7rem/1 Inter, sans-serif;
+		cursor: pointer;
+	}
+
+	.ctf-crafting-layout {
+		display: grid;
+		grid-template-columns: minmax(13rem, 1fr) minmax(12rem, .85fr);
+		gap: clamp(1rem, 4vw, 2rem);
+		align-items: center;
+	}
+
+	.ctf-panel-label {
+		color: #8e6547;
+	}
+
+	.ctf-crafting-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: .4rem;
+		padding: .55rem;
+		border: 4px solid #5a3825;
+		border-radius: .6rem;
+		background: #94623e;
+	}
+
+	.ctf-crafting-grid button {
+		border-width: 3px;
+		cursor: pointer;
+		transition: background .15s ease, transform .15s ease;
+	}
+
+	.ctf-crafting-grid button:hover,
+	.ctf-crafting-grid button:focus-visible,
+	.ctf-crafting-grid button.is-drop-target {
+		background: rgba(255,243,181,.45);
+		transform: scale(1.04);
+		outline: 2px solid #fff0a8;
+	}
+
+	.ctf-recipe-note {
+		padding: 1rem;
+		border: 2px dashed #a77955;
+		border-radius: .6rem;
+		background: rgba(255,250,223,.7);
+		transform: rotate(1.2deg);
+	}
+
+	.ctf-recipe-note strong {
+		display: block;
+		margin-bottom: .5rem;
+		font: 900 1.05rem/1.2 Inter, sans-serif;
+	}
+
+	.ctf-recipe-note p:last-child,
+	.ctf-craft-help,
+	.ctf-dialog footer p,
+	.ctf-unlock-dialog .ctf-dialog-panel > p {
+		margin: 0;
+		font: 650 .84rem/1.5 Inter, sans-serif;
+	}
+
+	.ctf-craft-inventory-wrap {
+		margin-top: 1.25rem;
+	}
+
+	.ctf-craft-inventory {
+		display: grid;
+		grid-template-columns: repeat(3, 4.2rem);
+		gap: .5rem;
+	}
+
+	.ctf-craft-source {
+		border-width: 3px;
+		color: #3d2e26;
+		cursor: grab;
+	}
+
+	.ctf-craft-source:disabled {
+		opacity: .38;
+		cursor: not-allowed;
+	}
+
+	.ctf-craft-source[aria-pressed="true"] {
+		outline: 4px solid #e8a83f;
+		outline-offset: 2px;
+		background: #fff1ae;
+	}
+
+	.ctf-craft-help {
+		margin-top: .55rem;
+		color: #765943;
+	}
+
+	.ctf-dialog footer {
+		margin-top: 1.25rem;
+		padding-top: 1rem;
+		border-top: 2px solid rgba(91,59,40,.22);
+	}
+
+	.ctf-dialog footer p {
+		max-width: 28rem;
+	}
+
+	.ctf-craft-button {
+		flex: 0 0 auto;
+		padding: .8rem 1.15rem;
+		border: 2px solid #3e542b;
+		border-radius: .65rem;
+		color: white;
+		background: #618b42;
+		box-shadow: 0 4px 0 #355027;
+		font: 900 .85rem/1 Inter, sans-serif;
+		cursor: pointer;
+	}
+
+	.ctf-craft-button:disabled {
+		border-color: #75685d;
+		background: #9b8c80;
+		box-shadow: 0 4px 0 #655a51;
+		cursor: not-allowed;
+		opacity: .68;
+	}
+
+	.ctf-unlock-dialog {
+		width: min(31rem, calc(100vw - 1.5rem));
+		text-align: center;
+	}
+
+	.ctf-unlock-dialog .ctf-dialog-panel {
+		display: grid;
+		justify-items: center;
+		gap: .8rem;
+	}
+
+	.ctf-unlock-icon {
+		display: grid;
+		place-items: center;
+		width: 5rem;
+		height: 5rem;
+		border-radius: 50%;
+		background: #79cee0;
+		font-size: 2.4rem;
+	}
+
+	[data-ctf-boat-part] {
+		will-change: transform, opacity;
+	}
+
+	.ctf-hero-action-overlay {
+		z-index: 620 !important;
+	}
+
+	[data-ctf-boat-part].ctf-sailing {
+		animation: ctf-sail-away 2.35s cubic-bezier(.35,.04,.25,1) forwards !important;
+	}
+
+	[data-ctf-boat-part].ctf-sailed-away {
+		opacity: 0 !important;
+		transform: translateX(115vw) translateY(-2vw) rotate(3deg) !important;
+	}
+
+	@keyframes ctf-sail-away {
+		0% { opacity: 1; transform: translateX(0) translateY(0) rotate(0); }
+		35% { transform: translateX(22vw) translateY(-.6vw) rotate(1deg); }
+		100% { opacity: 0; transform: translateX(115vw) translateY(-2vw) rotate(3deg); }
+	}
+
+	@media (max-width: 640px) {
+		.ctf-collectible {
+			width: 3.45rem;
+		}
+
+		.ctf-inventory {
+			bottom: max(.45rem, env(safe-area-inset-bottom));
+			padding: .4rem;
+		}
+
+		.ctf-inventory-heading {
+			gap: .4rem;
+			font-size: .6rem;
+		}
+
+		.ctf-inventory-heading strong {
+			font-size: .66rem;
+		}
+
+		.ctf-inventory-slots {
+			gap: .12rem;
+		}
+
+		.ctf-crafting-layout {
+			grid-template-columns: 1fr;
+		}
+
+		.ctf-dialog-panel {
+			padding: 1rem;
+		}
+
+		.ctf-dialog footer {
+			align-items: stretch;
+			flex-direction: column;
+		}
+
+		.ctf-craft-inventory {
+			grid-template-columns: repeat(3, minmax(3.4rem, 1fr));
+		}
+
+		.ctf-crafting-site {
+			min-height: 42rem;
+		}
+
+		.ctf-rock[data-rock-moved="true"] {
+			transform: translate(52%, -96%) rotate(22deg) scale(.68);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ctf-collectible {
+			animation: none;
+		}
+
+		.ctf-rock,
+		.ctf-table-top {
+			transition-duration: .01ms;
+		}
+
+		[data-ctf-boat-part].ctf-sailing {
+			animation-duration: .01ms !important;
+		}
+	}
+</style>

@@ -66,22 +66,43 @@ import ripples from '../../assets/hero/ripples.webp';
 	</div>
 
 	{/* Boat hull + ripples, floating beneath the beaver. */}
-	<div class="pointer-events-none absolute top-[62%] left-[6.5%] z-20 h-[25.2%] w-[42.9%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_350ms_both]">
+	<div data-ctf-boat-part class="pointer-events-none absolute top-[62%] left-[6.5%] z-20 h-[25.2%] w-[42.9%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_350ms_both]">
 		<img src={ripples.src} alt="" class="absolute top-[-321.53%] left-[0.16%] h-[474.4%] w-[213.13%] max-w-none" />
 		<img src={boatBack.src} alt="" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
 	</div>
 
 	{/* Beaver and flag, kept as separate artwork layers for crisp scaling. */}
-	<div class="pointer-events-none absolute top-[45%] left-[19.6%] z-20 h-[32.7%] w-[32.6%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_400ms_both]">
+	<div data-ctf-boat-part class="pointer-events-none absolute top-[45%] left-[19.6%] z-20 h-[32.7%] w-[32.6%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_400ms_both]">
 		<img src={beaverStance.src} alt="Hack Canada beaver holding a flag" class="absolute top-[-41.29%] left-0 h-[141.36%] w-[139.82%] max-w-none" />
 		<img src={beaverPole.src} alt="" class="absolute top-[-41.98%] -left-[0.07%] h-[141.98%] w-[139.97%] max-w-none" />
 		<img src={beaverFlag.src} alt="" class="absolute top-[-41.55%] -left-[0.59%] h-[142.23%] w-[140.21%] max-w-none -rotate-[3.66deg]" />
 	</div>
 
 	{/* Boat bow, drawn above the beaver so it reads as standing inside the boat. */}
-	<div class="pointer-events-none absolute top-[62%] left-[6.5%] z-30 h-[25.2%] w-[42.9%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_450ms_both]">
+	<div data-ctf-boat-part class="pointer-events-none absolute top-[62%] left-[6.5%] z-30 h-[25.2%] w-[42.9%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_450ms_both]">
 		<img src={boatFront.src} alt="Wooden boat floating on the water" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
 	</div>
+
+	<button
+		type="button"
+		data-ctf-boat-target
+		hidden
+		aria-label="Use the paddle to launch the beaver's boat"
+		class="absolute top-[57%] left-[5%] z-50 h-[31%] w-[46%] cursor-pointer rounded-[50%] border-0 bg-transparent outline-none focus-visible:ring-4 focus-visible:ring-[#fff2a8]"
+	>
+		<span class="absolute bottom-[2%] left-1/2 -translate-x-1/2 rounded-full bg-[#fff7d7] px-[clamp(.55rem,1.2vw,1rem)] py-[clamp(.35rem,.8vw,.65rem)] font-sans text-[clamp(.55rem,1vw,.9rem)] font-black whitespace-nowrap text-[#5b3b28] shadow-lg">
+			Use paddle
+		</span>
+	</button>
+
+	<button
+		type="button"
+		data-ctf-shipwrecked
+		hidden
+		class="absolute top-[68%] left-[11%] z-50 rounded-full border-[clamp(2px,.25vw,4px)] border-[#4f3222] bg-[#fff1a6] px-[clamp(.8rem,1.7vw,1.5rem)] py-[clamp(.55rem,1vw,.85rem)] font-sans text-[clamp(.65rem,1.25vw,1rem)] font-black text-[#4f3222] shadow-xl transition hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white"
+	>
+		Open Shipwrecked <span aria-hidden="true">→</span>
+	</button>
 </section>
 
 <style>
