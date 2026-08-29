@@ -1,42 +1,61 @@
 ---
-// ── Scroll-driven bubble wash between sections ────────────────────────────────
-// A dense cluster of illustrated bubbles sweeps DOWNWARD through the viewport as
-// the user scrolls past a point on the canvas, briefly covering most of the screen
-// and then clearing out to reveal the next section. It is scrubbed by scroll
-// position, not played on a timer — scrolling back up reverses it exactly.
-//
-// Timeline (progress t), verified by `node scripts/bubble-wash-check.mjs`:
-//   0.00 clear · 0.15 first bubbles enter · 0.35 cluster entering
-//   0.45-0.55 peak, ~57% of the viewport covered · 0.70 cluster descending
-//   0.85 five trailing bubbles only · 1.00 clear
-//
-// The overlay is `position: fixed` over the viewport rather than a sticky wrapper,
-// so it can sit above whatever sections it is washing between.
-//
-// `anchor` is a selector for the element the transition is centred on: peak
-// coverage lands as that element's top edge crosses the middle of the viewport, so
-// pointing it at the incoming section puts the densest moment exactly on the seam.
-// `span` is the length of the whole transition in viewport heights.
-//
-// Bubble data and motion maths live in src/lib/bubbleWash.js so the same source
-// drives this component and the check script.
 import { BUBBLES, ART_SRC } from "../lib/bubbleWash.js";
 
 interface Props {
   anchor: string;
+  bandAnchor?: string;
   span?: number;
 }
-const { anchor, span = 1.8 } = Astro.props;
+const { anchor, bandAnchor = anchor, span = 1.8 } = Astro.props;
+
+// A staggered pair of bubble rows recreates the dense foam line under the dock
+// in the Figma transition. Positions are fixed so reverse scrolling restores
+// exactly the same frame instead of generating a new arrangement.
+const FOAM_BAND = [
+  { x: -4, y: 28, size: 250, art: 3, rotate: -12 },
+  { x: 4, y: -38, size: 185, art: 1, rotate: 8 },
+  { x: 12, y: 38, size: 230, art: 2, rotate: -5 },
+  { x: 20, y: -28, size: 270, art: 3, rotate: 11 },
+  { x: 29, y: 30, size: 205, art: 1, rotate: -9 },
+  { x: 37, y: -42, size: 245, art: 2, rotate: 6 },
+  { x: 46, y: 34, size: 285, art: 3, rotate: -7 },
+  { x: 55, y: -32, size: 210, art: 1, rotate: 10 },
+  { x: 63, y: 42, size: 260, art: 2, rotate: -4 },
+  { x: 72, y: -40, size: 235, art: 3, rotate: 7 },
+  { x: 80, y: 35, size: 280, art: 2, rotate: -10 },
+  { x: 89, y: -30, size: 200, art: 1, rotate: 5 },
+  { x: 97, y: 38, size: 255, art: 3, rotate: -8 },
+  { x: 104, y: -36, size: 220, art: 2, rotate: 9 },
+];
 ---
 
-<div class="bubble-wash" data-anchor={anchor} data-span={span} aria-hidden="true">
-  <!-- Soft wash that peaks with the cluster. The bubble art has transparent
-       centres, so rims alone cannot obscure the section behind; this carries the
-       midpoint. -->
+<div
+  class="bubble-wash"
+  data-anchor={anchor}
+  data-band-anchor={bandAnchor}
+  data-span={span}
+  aria-hidden="true"
+>
   <div class="bubble-wash__veil"></div>
+  <div class="bubble-wash__foam-band">
+    {FOAM_BAND.map((bubble) => (
+      <div
+        class="bubble-wash__foam-bubble"
+        data-size={bubble.size}
+        style={`left:${bubble.x}%; top:${bubble.y}px;`}
+      >
+        <img
+          src={ART_SRC[bubble.art]}
+          alt=""
+          decoding="async"
+          style={`transform:rotate(${bubble.rotate}deg);`}
+        />
+      </div>
+    ))}
+  </div>
   {BUBBLES.map((b) => (
     <div class="bubble-wash__b" data-depth={b.depth} data-foam={b.foam ? "" : undefined}>
-      <img src={ART_SRC[b.art]} alt="" decoding="async" loading="lazy" />
+      <img src={ART_SRC[b.art]} alt="" decoding="async" />
     </div>
   ))}
 </div>
@@ -49,16 +68,15 @@ const { anchor, span = 1.8 } = Astro.props;
     overflow: hidden;
     pointer-events: none;
     opacity: 0;
-    /* Keeps the overlay out of layout entirely and confines its painting. */
     contain: layout paint style;
+    will-change: opacity;
   }
 
   .bubble-wash__veil {
     position: absolute;
     inset: -10%;
     opacity: 0;
-    /* Flat tint carries the corners — two radials alone left them thin — with the
-       radials layered on for variation so it does not read as a plain fade. */
+    will-change: opacity;
     background:
       radial-gradient(58% 44% at 28% 33%, rgba(240, 251, 255, 0.75), transparent 72%),
       radial-gradient(54% 40% at 74% 58%, rgba(206, 238, 253, 0.7), transparent 74%),
@@ -71,10 +89,30 @@ const { anchor, span = 1.8 } = Astro.props;
     left: 0;
   }
 
-  /* Only transform and opacity are animated, and the sprites are only promoted to
-     their own compositor layers while the wash is on screen — with 150+ of them,
-     a permanent `will-change` would pin that many layers for the page's whole life. */
-  .bubble-wash.is-active .bubble-wash__b {
+  .bubble-wash__foam-band {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .bubble-wash__foam-bubble {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    margin-left: -90px;
+    margin-top: -90px;
+  }
+
+  .bubble-wash__foam-bubble > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .bubble-wash__b.bw-live {
     will-change: transform, opacity;
   }
 
@@ -85,10 +123,6 @@ const { anchor, span = 1.8 } = Astro.props;
     object-fit: contain;
   }
 
-  /* Depth: background bubbles are dimmer and softly out of focus, foreground crisp.
-     Scoped to the hand-placed bubbles only — blur is a per-element filter, and
-     applying it across the whole foam field would mean 150+ filtered layers. The
-     foam reads as depth through size and opacity instead. */
   .bubble-wash__b[data-depth="1"]:not([data-foam]) > img {
     filter: blur(2.5px);
   }
@@ -119,28 +153,36 @@ const { anchor, span = 1.8 } = Astro.props;
 
   for (const root of document.querySelectorAll<HTMLElement>(".bubble-wash")) {
     const anchorEl = document.querySelector<HTMLElement>(root.dataset.anchor || "");
+    const bandAnchorEl = document.querySelector<HTMLElement>(root.dataset.bandAnchor || "") ?? anchorEl;
     const span = Number(root.dataset.span) || 1.8;
     const veil = root.querySelector<HTMLElement>(".bubble-wash__veil")!;
+    const foamBand = root.querySelector<HTMLElement>(".bubble-wash__foam-band")!;
+    const foamBubbles = [...root.querySelectorAll<HTMLElement>(".bubble-wash__foam-bubble")];
     if (!anchorEl) continue;
     const els = [...root.querySelectorAll<HTMLElement>(".bubble-wash__b")];
 
-    let active: { el: HTMLElement; cfg: (typeof BUBBLES)[number] }[] = [];
+    let active: { el: HTMLElement; cfg: (typeof BUBBLES)[number]; wasVisible: boolean }[] = [];
     let sizeScale = 1;
     let measuredW = 0;
     let measuredH = 0;
+    let seamAbs = 0;
+    let bandAbs = 0;
 
-    // Density and bubble size step down on smaller screens: fewer sprites to
-    // composite, but the big foreground bubbles are kept so the wash still lands.
     function measure() {
-      // Don't latch onto a zero-size viewport: an element that gains its size
-      // after first paint (hidden pane, deferred layout) would otherwise be stuck
-      // on the mobile tier at a tiny scale until a resize event happened to fire.
-      // Layout.astro guards the canvas fitting the same way.
       if (innerWidth <= 0 || innerHeight <= 0) return false;
       measuredW = innerWidth;
       measuredH = innerHeight;
+      seamAbs = anchorEl!.getBoundingClientRect().top + scrollY;
+      bandAbs = bandAnchorEl!.getBoundingClientRect().top + scrollY;
       const maxTier = tierFor(innerWidth);
       sizeScale = sizeScaleFrom(innerWidth, innerHeight);
+      foamBubbles.forEach((el) => {
+        const px = Math.round((Number(el.dataset.size) || 200) * sizeScale);
+        el.style.width = px + "px";
+        el.style.height = px + "px";
+        el.style.marginLeft = -px / 2 + "px";
+        el.style.marginTop = -px / 2 + "px";
+      });
       active = [];
       BUBBLES.forEach((cfg, i) => {
         const el = els[i];
@@ -152,11 +194,9 @@ const { anchor, span = 1.8 } = Astro.props;
         el.style.display = "";
         el.style.width = px + "px";
         el.style.height = px + "px";
-        // Static offsets — the horizontal anchor and half-size centring never
-        // animate, so each frame only writes transform and opacity.
         el.style.left = cfg.x + "%";
         el.style.marginLeft = -px / 2 + "px";
-        active.push({ el, cfg });
+        active.push({ el, cfg, wasVisible: false });
       });
       return true;
     }
@@ -166,33 +206,27 @@ const { anchor, span = 1.8 } = Astro.props;
     function frame(now: number) {
       if (innerWidth !== measuredW || innerHeight !== measuredH) measure();
       const vh = innerHeight;
-      // Peak coverage as the anchor's top edge reaches the middle of the viewport.
-      // Read live from the layout rather than a fixed coordinate, so the wash stays
-      // on its seam no matter how tall the sections above it end up being.
-      const seam = anchorEl!.getBoundingClientRect().top + scrollY;
-      const len = vh * span;
-      const t = len > 0 ? clamp01((scrollY + vh * 0.5 - (seam - len / 2)) / len) : 0;
+      const seam = seamAbs;
+      const effectiveSpan = innerWidth < 640 ? span * 0.85 : span;
+      const len = vh * effectiveSpan;
+      // Keep the wash active until the real LastYear/Sponsors boundary is near
+      // the top of the viewport, while the foam itself follows the dock marker.
+      const BLEED = 0.85;
+      const t = len > 0 ? clamp01((scrollY + vh * (1 - BLEED) - (seam - len)) / len) : 0;
       const hidden = t <= 0.001 || t >= 0.999;
 
-      // While the wash is on screen this runs every frame even if the scroll has
-      // not moved, so the idle sway keeps going — otherwise the whole wall freezes
-      // solid the moment you stop scrolling and reads as a pasted-on image. Once
-      // it is off screen there is nothing to update, so bail after hiding it.
       if (!hidden || !wasHidden) {
         wasHidden = hidden;
 
-        root.classList.toggle("is-active", !hidden);
-
         if (hidden) {
           root.style.opacity = "0";
+          foamBand.style.opacity = "0";
         } else if (reduceMotion) {
-          // A short crossfade in place of a travelling wall: nothing moves, the
-          // layer just fades a still field of bubbles in and back out. Parked
-          // heights are derived from each bubble's phase so they scatter over the
-          // viewport instead of lining up in a row.
           const fade = Math.sin(Math.PI * t);
-          root.style.opacity = String(fade * 0.9);
-          veil.style.opacity = String(fade * 0.55);
+          root.style.opacity = String(fade * 0.6);
+          veil.style.opacity = String(fade * 0.14);
+          foamBand.style.opacity = String(fade * 0.8);
+          foamBand.style.transform = `translate3d(0, ${(bandAbs - scrollY).toFixed(0)}px, 0)`;
           for (const { el, cfg } of active) {
             el.style.opacity = String(LAYER_OPACITY[cfg.depth]);
             const y = vh * (0.08 + 0.8 * (cfg.phase / 3));
@@ -201,12 +235,33 @@ const { anchor, span = 1.8 } = Astro.props;
         } else {
           root.style.opacity = "1";
           veil.style.opacity = veilOpacity(t).toFixed(3);
-          for (const { el, cfg } of active) {
+          const bandP = clamp01((t - 0.28) / 0.6);
+          // The dense row follows the dock's front edge while the smaller
+          // bubbles keep travelling across the full section transition.
+          const bandY = bandAbs - scrollY + Math.sin(Math.PI * t) * vh * 0.025;
+          const bandFadeIn = clamp01(bandP / 0.18);
+          const bandFadeOut = clamp01((1 - bandP) / 0.2);
+          foamBand.style.opacity = String(Math.min(bandFadeIn, bandFadeOut) * 0.96);
+          foamBand.style.transform = `translate3d(0, ${bandY.toFixed(1)}px, 0)`;
+          for (const entry of active) {
+            const { el, cfg } = entry;
+            const p = (t - cfg.start) / cfg.dur;
+            const inWindow = p > 0 && p < 1;
+            if (!inWindow) {
+              if (entry.wasVisible) {
+                el.style.opacity = "0";
+                el.classList.remove("bw-live");
+                entry.wasVisible = false;
+              }
+              continue;
+            }
+            if (!entry.wasVisible) {
+              el.classList.add("bw-live");
+              entry.wasVisible = true;
+            }
             const s = bubbleState(cfg, t, vh, sizeScale);
             el.style.opacity = s.opacity.toFixed(3);
             if (!s.visible) continue;
-            // Scroll-driven travel plus a slow independent sway, so a bubble is
-            // never completely still even when the scroll is.
             const idle = idleOffset(cfg, now);
             el.style.transform =
               `translate3d(${(s.dx + idle.dx).toFixed(1)}px, ${(s.y + idle.dy).toFixed(1)}px, 0) ` +
@@ -220,11 +275,8 @@ const { anchor, span = 1.8 } = Astro.props;
 
     measure();
     addEventListener("resize", measure);
-    // frame() also re-measures whenever the viewport changes, which covers the
-    // case where it reported zero at load.
-    // Driven from a rAF loop rather than a scroll listener, matching the rest of
-    // this page: the in-app preview pane suppresses scroll events, which would
-    // otherwise freeze the wash mid-transition.
+    addEventListener("load", measure, { once: true });
+    document.fonts?.ready?.then(measure);
     requestAnimationFrame(frame);
   }
 </script>

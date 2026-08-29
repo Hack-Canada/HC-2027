@@ -11,33 +11,74 @@
 // Sponsors.astro and Judges.astro still position everything in **raw Figma canvas
 // coordinates** (Sponsors from Y 10311, Judges from 12146) — that 1:1
 // correspondence with the artboard is worth keeping, so rather than rewriting
-// their coordinate tables, the whole group is shifted up by BAND_TOP inside a
-// canvas that is only as tall as the band itself.
+// their coordinate tables, the whole group is shifted up by BAND_TOP. The band
+// begins 1500px before the old Sponsors-only crop so the dock can descend through
+// open water before the Sponsors title, as in the Figma sequence.
 import Sponsors from "./sponsors/Sponsors.astro";
 import Judges from "./judges/Judges.astro";
+import underseaBackground from "../assets/undersea-background-1.webp";
 
-const BAND_TOP = 10150; // canvas Y where the band starts (just above the Sponsors heading)
-const BAND_H = 4250; // through the judge labels and the last drifting creature
+const BAND_TOP = 9800;
 ---
 
 <section
   id="sponsors-judges"
-  class="canvas-viewport"
-  style={`--canvas-ar: 1440 / ${BAND_H}; --canvas-h: ${BAND_H}px;`}
+  class="canvas-viewport sponsors-judges-band"
 >
   <div class="canvas">
-    <!-- Open water. The band is flat ocean either side of the sections (the
-         seafloor art only begins well below it), so a gradient covers it with no
-         image cost, easing from surface blue at the top into deeper water. -->
+    <!-- A plain deep-water base sits behind the transition and Judge reef. The
+         cave artwork itself is rendered only once, continuing from LastYear. -->
     <div
-      class="absolute inset-0 pointer-events-none"
-      style="background:linear-gradient(180deg, rgb(86,178,244) 0%, rgb(38,138,240) 6%, rgb(27,128,236) 20%, rgb(31,126,230) 70%, rgb(33,124,226) 100%);"
+      class="pointer-events-none absolute inset-0"
+      aria-hidden="true"
+      style="background:linear-gradient(180deg,rgb(29,130,237) 0%,rgb(25,104,190) 48%,rgb(20,70,132) 100%);"
     >
     </div>
 
+    <!-- Continue the final part of the same cave image used below the dock.
+         Stretching only its remaining rows gives Sponsors the long sun rays
+         from the Figma composition without restarting a lighter copy. -->
+    <div
+      aria-hidden="true"
+      class="sponsor-transition-water pointer-events-none absolute inset-x-0 top-0 z-0 h-[2700px]"
+      style={`background-image:url(${underseaBackground.src});background-position:center -8541px;background-repeat:no-repeat;background-size:100% 11241px;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,rgba(0,0,0,.82) 82%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 70%,rgba(0,0,0,.82) 82%,transparent 100%);`}
+    ></div>
+    <div
+      class="sponsor-transition-mobile-cap pointer-events-none absolute inset-x-0 top-0 z-0 hidden h-[680px]"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Judges begin farther down in the existing reef artwork. Its surface
+         cave is deliberately cropped out so this reads as a deeper location,
+         not a second pass through the transition image. -->
+    <div
+      class="pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden"
+      style="top:2050px;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.74) 13%,#000 25%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.74) 13%,#000 25%);"
+      aria-hidden="true"
+    >
+      <img
+        src="/figma/faq-team/undersea-bg.webp"
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        class="absolute left-0 top-[-143.73%] h-[309.85%] w-full max-w-none"
+      />
+    </div>
+
+    <!-- Match FAQ's natural-size crop for the final part of the section. The
+         mask quietly replaces the stretched Judge backdrop before the seam, so
+         both the source row and texture scale continue into FAQ. -->
+    <img
+      src="/figma/faq-team/undersea-bg.webp"
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+      class="faq-seam-continuation pointer-events-none absolute left-0 z-0 h-[4096px] w-[1440px] max-w-none"
+    />
+
     <!-- Everything below keeps its Figma canvas coordinates; this wrapper slides
          the group up so the band starts at the top of this section. -->
-    <div class="absolute left-0 w-[1440px]" style={`top: -${BAND_TOP}px; height: 16792px;`}>
+    <div class="absolute left-0 z-[1] w-[1440px]" style={`top: -${BAND_TOP}px; height: 17750px;`}>
       <div class="swim-layer" aria-hidden="true">
       <div class="swim swim--float" style="left:70px; top:10420px; width:210px; --bob:16px; --dur:6.5s;">
         <div class="swim-sway" style="--swA:-8deg; --swB:6deg; --bdur:6.5s;">
@@ -66,18 +107,18 @@ const BAND_H = 4250; // through the judge labels and the last drifting creature
       </div>
       </div>
       <Sponsors />
-      <div class="swim-layer" aria-hidden="true">
-      <div class="swim" style="left:460px; top:12770px; width:135px;">
+      <div class="swim-layer judges-swim-layer" aria-hidden="true">
+      <div class="swim" style="left:70px; top:13620px; width:135px;">
         <div class="swim-jelly" style="--bdur:5.2s; --bdelay:-1s;">
           <img class="swim-img" src="/figma/swim-jellyfish.webp" alt="" width="125" height="215" loading="lazy" decoding="async" />
         </div>
       </div>
-      <div class="swim swim--drift-r" style="top:13240px; width:145px; --dur:24s; --delay:-10s; --rest:640px;">
+      <div class="swim swim--drift-r" style="top:13720px; width:145px; --dur:24s; --delay:-10s; --rest:640px;">
         <div class="swim-bob" style="--bob:18px; --bdur:6s;">
           <img class="swim-img" src="/figma/swim-fish.webp" alt="" width="165" height="83" loading="lazy" decoding="async" />
         </div>
       </div>
-      <div class="swim swim--float" style="left:1235px; top:12960px; width:150px; --bob:20px; --dur:5.5s;">
+      <div class="swim swim--float" style="left:1235px; top:13600px; width:150px; --bob:20px; --dur:5.5s;">
         <div class="swim-sway" style="--swA:-6deg; --swB:8deg; --bdur:5.5s;">
           <img class="swim-img" src="/figma/swim-beaver2.webp" alt="" width="161" height="292" loading="lazy" decoding="async" />
         </div>
@@ -97,3 +138,72 @@ const BAND_H = 4250; // through the judge labels and the last drifting creature
     </div>
   </div>
 </section>
+
+<style>
+  .sponsors-judges-band {
+    --canvas-ar: 1440 / 3900;
+    --canvas-h: 3900px;
+    --faq-seam-image-top: 678.08px;
+    position: relative;
+  }
+
+  .faq-seam-continuation {
+    top: var(--faq-seam-image-top);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 62%,
+      rgba(0, 0, 0, 0.74) 69%,
+      #000 74%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 62%,
+      rgba(0, 0, 0, 0.74) 69%,
+      #000 74%
+    );
+  }
+
+  /* These swimmers begin below the shortened desktop composition; rendering
+     only their clipped tips on the FAQ seam makes the background look split. */
+  .judges-swim-layer .swim:nth-child(1),
+  .judges-swim-layer .swim:nth-child(3) {
+    display: none;
+  }
+
+  /* The responsive judge grid adds one tablet row and three mobile rows. Give
+     those layouts enough canvas height instead of compressing their cards. */
+  @media (max-width: 1099px) {
+    .sponsors-judges-band {
+      --canvas-ar: 1440 / 5000;
+      --canvas-h: 5000px;
+      --faq-seam-image-top: 1778.08px;
+    }
+
+    .judges-swim-layer {
+      display: none;
+    }
+  }
+
+  @media (max-width: 699px) {
+    .sponsors-judges-band {
+      --canvas-ar: 1440 / 8100;
+      --canvas-h: 8100px;
+      --faq-seam-image-top: 4878.08px;
+    }
+  }
+
+  @media (max-width: 399px) {
+    .sponsor-transition-mobile-cap {
+      display: block;
+      background: linear-gradient(
+        to bottom,
+        rgb(29, 130, 237) 0%,
+        rgba(29, 130, 237, 0.98) 12%,
+        rgba(29, 130, 237, 0.78) 38%,
+        rgba(29, 130, 237, 0) 100%
+      );
+    }
+  }
+</style>

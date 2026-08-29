@@ -6,13 +6,14 @@
  * Nothing here touches the DOM or reads the clock — `bubbleState` is a pure
  * function of scroll progress, so the transition is fully scrubbable and
  * deterministic.
+ 
  */
 
 /**
  * @typedef {object} Bubble
  * @property {number} x     horizontal position, % of viewport width
  * @property {number} size  diameter in px at desktop scale
- * @property {number} start progress at which it begins entering from above
+ * @property {number} start progress at which it begins entering from below
  * @property {number} dur   how much progress its full travel takes (smaller = faster)
  * @property {number} drift horizontal sway amplitude, px
  * @property {number} rot   total rotation over its travel, degrees
@@ -22,71 +23,6 @@
  * @property {1|2|3} tier   1 shows on mobile, <=2 tablet, <=3 desktop
  */
 
-/**
- * Deterministic bubble set — never regenerated at runtime, so the wash looks
- * identical every visit and while scrubbing backwards.
- *
- * Positions are clustered on purpose: knots around x 4-26, 43-64 and 74-94 with
- * thinner gaps near 30 and 68, so the wall has texture instead of reading as an
- * evenly spaced grid. `start`/`dur` are tuned so most bubbles sit mid-viewport
- * around t=0.5 (peak coverage) and the wall has cleared by t~0.8, leaving five
- * late stragglers that drift out by t=1.
- * @type {Bubble[]}
- */
-export const BUBBLES = [
-  // ── back layer: small, dim, slow, softly out of focus ──
-  { x: 6, size: 90, start: 0.0, dur: 0.78, drift: 18, rot: -14, phase: 0.2, depth: 1, art: 1, tier: 3 },
-  { x: 14, size: 56, start: 0.158, dur: 0.702, drift: -14, rot: 10, phase: 1.1, depth: 1, art: 2, tier: 3 },
-  { x: 22, size: 122, start: 0.0, dur: 0.78, drift: 22, rot: 8, phase: 2.0, depth: 1, art: 3, tier: 1 },
-  { x: 35, size: 73, start: 0.187, dur: 0.683, drift: -20, rot: -9, phase: 0.7, depth: 1, art: 1, tier: 3 },
-  { x: 47, size: 140, start: 0.0, dur: 0.78, drift: 16, rot: 12, phase: 1.6, depth: 1, art: 2, tier: 3 },
-  { x: 56, size: 82, start: 0.216, dur: 0.654, drift: -16, rot: -11, phase: 2.6, depth: 1, art: 3, tier: 3 },
-  { x: 68, size: 109, start: 0.0, dur: 0.78, drift: 20, rot: 7, phase: 0.4, depth: 1, art: 1, tier: 3 },
-  { x: 79, size: 64, start: 0.173, dur: 0.697, drift: -18, rot: -8, phase: 1.9, depth: 1, art: 2, tier: 3 },
-  { x: 88, size: 133, start: 0.0, dur: 0.78, drift: 14, rot: 10, phase: 2.3, depth: 1, art: 3, tier: 1 },
-  { x: 95, size: 49, start: 0.245, dur: 0.625, drift: -12, rot: -6, phase: 1.3, depth: 1, art: 1, tier: 3 },
-  // ── mid layer: the body of the cluster ──
-  { x: 8, size: 281, start: 0.129, dur: 0.691, drift: 26, rot: -10, phase: 0.9, depth: 2, art: 3, tier: 1 },
-  { x: 18, size: 153, start: 0.202, dur: 0.628, drift: -22, rot: 12, phase: 1.7, depth: 2, art: 1, tier: 2 },
-  { x: 26, size: 229, start: 0.086, dur: 0.734, drift: 20, rot: 8, phase: 2.4, depth: 2, art: 2, tier: 2 },
-  { x: 33, size: 82, start: 0.26, dur: 0.58, drift: -16, rot: -13, phase: 0.3, depth: 2, art: 1, tier: 3 },
-  { x: 43, size: 306, start: 0.158, dur: 0.672, drift: 24, rot: 9, phase: 1.2, depth: 2, art: 3, tier: 1 },
-  { x: 51, size: 168, start: 0.231, dur: 0.609, drift: -20, rot: -11, phase: 2.8, depth: 2, art: 2, tier: 2 },
-  { x: 59, size: 255, start: 0.115, dur: 0.705, drift: 18, rot: 11, phase: 0.6, depth: 2, art: 1, tier: 2 },
-  { x: 64, size: 102, start: 0.289, dur: 0.561, drift: -14, rot: -7, phase: 1.5, depth: 2, art: 2, tier: 3 },
-  { x: 74, size: 293, start: 0.173, dur: 0.657, drift: 22, rot: 10, phase: 2.1, depth: 2, art: 3, tier: 1 },
-  { x: 83, size: 161, start: 0.216, dur: 0.624, drift: -24, rot: -9, phase: 0.8, depth: 2, art: 1, tier: 2 },
-  { x: 91, size: 237, start: 0.1, dur: 0.72, drift: 16, rot: 12, phase: 1.8, depth: 2, art: 2, tier: 1 },
-  { x: 39, size: 122, start: 0.303, dur: 0.547, drift: -18, rot: -10, phase: 2.5, depth: 2, art: 1, tier: 2 },
-  // ── front layer: the big ones that do the actual covering ──
-  { x: 4, size: 433, start: 0.245, dur: 0.555, drift: 30, rot: -8, phase: 1.0, depth: 3, art: 3, tier: 1 },
-  { x: 21, size: 497, start: 0.187, dur: 0.603, drift: -28, rot: 9, phase: 2.2, depth: 3, art: 2, tier: 1 },
-  { x: 45, size: 459, start: 0.274, dur: 0.526, drift: 26, rot: 7, phase: 0.5, depth: 3, art: 1, tier: 1 },
-  { x: 62, size: 408, start: 0.216, dur: 0.574, drift: -30, rot: -10, phase: 1.4, depth: 3, art: 3, tier: 1 },
-  { x: 80, size: 523, start: 0.289, dur: 0.511, drift: 28, rot: 8, phase: 2.7, depth: 3, art: 2, tier: 1 },
-  { x: 94, size: 382, start: 0.202, dur: 0.588, drift: -26, rot: -9, phase: 0.1, depth: 3, art: 1, tier: 1 },
-  { x: 31, size: 369, start: 0.318, dur: 0.492, drift: 20, rot: 11, phase: 1.6, depth: 3, art: 3, tier: 1 },
-  // ── trailing stragglers: widely spaced, still drifting after the wall passes ──
-  { x: 16, size: 71, start: 0.54, dur: 0.44, drift: 14, rot: -8, phase: 0.4, depth: 2, art: 1, tier: 1 },
-  { x: 37, size: 43, start: 0.62, dur: 0.37, drift: -10, rot: 6, phase: 1.5, depth: 1, art: 2, tier: 2 },
-  { x: 58, size: 92, start: 0.57, dur: 0.41, drift: 16, rot: 9, phase: 2.3, depth: 2, art: 3, tier: 1 },
-  { x: 76, size: 51, start: 0.66, dur: 0.34, drift: -12, rot: -7, phase: 0.9, depth: 1, art: 1, tier: 2 },
-  { x: 90, size: 79, start: 0.59, dur: 0.39, drift: 12, rot: 8, phase: 1.9, depth: 2, art: 2, tier: 1 },
-];
-
-/**
- * Foam layer.
- *
- * The 34 bubbles above are the hand-placed "feature" ones. On their own they peak
- * at roughly 60% of the viewport, and because the art has transparent centres you
- * still read the page straight through the gaps. The reference animation instead
- * packs the screen edge to edge until the outgoing scene is completely hidden, so
- * this fills in around them with a much finer, denser field.
- *
- * Generated rather than hand-written, but from a fixed seed, so the layout is
- * still fully deterministic — identical on every visit and while scrubbing
- * backwards. Nothing here runs per frame; it is built once at module load.
- */
 function mulberry32(seed) {
   return function () {
     seed |= 0;
@@ -98,47 +34,104 @@ function mulberry32(seed) {
   };
 }
 
-function buildFoam(count, seed) {
+/**
+ * Generates one deterministic layer of bubbles (fixed seed, so the layout is
+ * identical on every visit and while scrubbing backwards).
+ *
+ * Density builds gradually: bubble `i`'s `start` is spread across progress by
+ * its index (early index = starts near t=0, alone; late index = starts later,
+ * once earlier bubbles are already in flight) — so the number of bubbles
+ * concurrently on screen grows from "just one" toward "many" as the user keeps
+ * scrolling, rather than the whole set entering in a single synchronized burst.
+ *
+ * Mobile gets only every `mobileEvery`-th small bubble (tier 1); the rest of
+ * the small ones plus every mid/large bubble only appear from tablet width up
+ * (tier 2/3) — so mobile stays calm while laptop/desktop get a fuller, more
+ * scattered field.
+ */
+// Heading text (e.g. "Sponsors") sits centred in this x-range on every section
+// the wash plays over. Large/bold bubbles are excluded from it, and anything
+// that does land there is forced small and dim, so headings stay legible
+// through the whole transition rather than only at one moment.
+const TEXT_SAFE_MIN = 32;
+const TEXT_SAFE_MAX = 78;
+
+function buildBubbles(count, seed, { sizeMin, sizeMid, sizeMax, mobileEvery = 3 }) {
   const rnd = mulberry32(seed);
   const out = [];
   for (let i = 0; i < count; i++) {
-    // Bias toward small/medium: the reference foam is many modest bubbles, not a
-    // handful of giants.
     const r = rnd();
-    const size = Math.round(r < 0.45 ? 62 + rnd() * 70 : r < 0.85 ? 132 + rnd() * 100 : 232 + rnd() * 110);
-    // Spread entry times widely so at the peak they blanket the full height
-    // rather than clumping into one horizontal ribbon.
-    const start = +(0.06 + rnd() * 0.36).toFixed(3);
-    const exit = 0.7 + rnd() * 0.14;
-    const dur = +Math.max(0.34, exit - start).toFixed(3);
-    // Thirds of the screen, with jitter, so the field stays even but not gridded.
-    const band = i % 3;
-    const x = +(band * 33.3 + rnd() * 36 - 2).toFixed(1);
-    const depth = r < 0.4 ? 1 : r < 0.8 ? 2 : 3;
+    // Seven narrower bands with jitter wide enough to overlap its neighbours,
+    // so the field reads as a continuous spread rather than discrete clumps
+    // (five wider bands still read as columns), pulled in slightly from the
+    // very edges.
+    const band = i % 7;
+    const x = Math.max(2, Math.min(98, +(4 + band * 13.7 + rnd() * 12).toFixed(1)));
+    const inTextSafeColumn = x >= TEXT_SAFE_MIN && x <= TEXT_SAFE_MAX;
+
+    const size = Math.round(
+      inTextSafeColumn
+        ? sizeMin + rnd() * (sizeMid - sizeMin) * 0.6
+        : r < 0.55
+          ? sizeMin + rnd() * (sizeMid - sizeMin)
+          : r < 0.88
+            ? sizeMid + rnd() * (sizeMax - sizeMid) * 0.6
+            : sizeMax * 0.6 + rnd() * sizeMax * 0.4,
+    );
+    // Curved (not linear) so early bubbles stay sparse even as total counts
+    // grow — density should still build from "just one" at the very start
+    // regardless of how many bubbles are in the full set. Exponent < 1 pushes
+    // most indices' start times LATER (sqrt(x) > x for 0<x<1), concentrating
+    // more of the set toward higher t instead of spreading evenly.
+    const frac = Math.pow(i / Math.max(1, count - 1), 0.5);
+    // Capped at 0.62 so every bubble, at its widest possible duration, still
+    // fully completes (fades back to 0) at or before t=0.98 — otherwise a
+    // bubble could still be mid-fade when the overlay's hard t>=0.999 cutoff
+    // hides it, which reads as an abrupt snap rather than a gradual clearing.
+    const start = +Math.max(0.02, Math.min(0.62, 0.02 + frac * 0.55 + (rnd() - 0.5) * 0.1)).toFixed(3);
+    const maxDur = Math.max(0.28, 0.98 - start);
+    const dur = +Math.min(maxDur, 0.4 + rnd() * 0.35).toFixed(3);
+    const small = size <= sizeMid;
+    const depth = inTextSafeColumn ? 1 : small ? 1 + Math.round(rnd()) : rnd() < 0.5 ? 2 : 3;
+    const tier = small ? (i % mobileEvery === 0 ? 1 : 2) : rnd() < 0.5 ? 2 : 3;
     out.push({
-      x: Math.max(-4, Math.min(104, x)),
+      x,
       size,
       start,
       dur,
-      drift: +((rnd() * 22 + 6) * (rnd() < 0.5 ? -1 : 1)).toFixed(1),
-      rot: +((rnd() * 12 + 4) * (rnd() < 0.5 ? -1 : 1)).toFixed(1),
+      drift: +((rnd() * 20 + 6) * (rnd() < 0.5 ? -1 : 1)).toFixed(1),
+      rot: +((rnd() * 10 + 4) * (rnd() < 0.5 ? -1 : 1)).toFixed(1),
       phase: +(rnd() * 3).toFixed(2),
       depth,
-      art: 1 + Math.floor(rnd() * 3),
-      // A quarter on mobile, three quarters on tablet.
-      tier: i % 4 === 0 ? 1 : i % 4 <= 2 ? 2 : 3,
-      foam: true,
+      art: size <= sizeMid ? 1 : size < sizeMax * 0.8 ? 2 : 3,
+      tier,
+      foam: !small,
     });
   }
   return out;
 }
 
-BUBBLES.push(...buildFoam(120, 0x5eed1e));
+/**
+ * Two layers: a smaller set of crisper "feature" bubbles (bigger, but capped
+ * well short of the old giants) and a finer, more numerous "foam" field of
+ * small ones filling in around them. Both are calmer and smaller than before —
+ * no single bubble is large enough to read as a glob.
+ * @type {Bubble[]}
+ */
+export const BUBBLES = [
+  ...buildBubbles(18, 0x0b0b13, { sizeMin: 100, sizeMid: 160, sizeMax: 220, mobileEvery: 2 }),
+  ...buildBubbles(68, 0x5eed1e, { sizeMin: 50, sizeMid: 90, sizeMax: 150, mobileEvery: 2 }),
+];
 
 /** Per-depth base opacity: background bubbles read dimmer than foreground ones. */
 export const LAYER_OPACITY = [0, 0.55, 0.85, 1];
 
-export const ART_SRC = ["", "/figma/bubble-sm.webp", "/figma/bubble-md.webp", "/figma/bubble-lg.webp"];
+export const ART_SRC = [
+  "",
+  "/figma/bubble-sm.webp",
+  "/figma/bubble-md.webp",
+  "/figma/bubble-lg.webp",
+];
 
 export const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -173,31 +166,30 @@ export function bubbleState(b, t, vh, sizeScale = 1) {
   }
   const e = ease(p);
   const px = b.size * sizeScale;
-  // Always travels downward: from above the top edge to below the bottom edge.
-  const yStart = -(px + vh * 0.06);
-  const yEnd = vh + px * 0.5;
+  const yStart = vh + px * 0.5;
+  const yEnd = -(px + vh * 0.06);
+  const y = yStart + (yEnd - yStart) * e;
+  const topFade = clamp01(y / (vh * 0.16));
   return {
     visible: true,
     p,
-    y: yStart + (yEnd - yStart) * e,
+    y,
     dx: Math.sin(p * Math.PI * 1.15 + b.phase) * b.drift,
     rot: b.rot * e,
     scale: 1 + 0.05 * Math.sin(Math.PI * p),
-    opacity: clamp01(Math.min(p / 0.1, 1) * Math.min((1 - p) / 0.14, 1)) * LAYER_OPACITY[b.depth],
+    opacity: clamp01(Math.min(p / 0.1, 1) * Math.min((1 - p) / 0.14, 1)) * LAYER_OPACITY[b.depth] * topFade,
   };
 }
 
 /**
- * Opacity of the wash behind the cluster.
+ * Opacity of the faint backing wash behind the bubbles.
  *
- * This is what actually hides the outgoing section. The bubble art has transparent
- * centres, so even a near-total blanket of sprites still reads through; the
- * reference transition is effectively an opaque pale mass with bubble texture over
- * it. A high exponent keeps the wash concentrated in the 0.4-0.6 window so the
- * approach and the clear-out stay light instead of fogging the whole transition.
+ * Kept deliberately subtle — this used to be an opaque wall that hid the
+ * outgoing section; now the bubbles themselves carry the transition and this
+ * only adds a light underwater tint, never enough to fade the background much.
  */
 export function veilOpacity(t) {
-  return Math.sin(Math.PI * clamp01(t)) ** 3 * 0.92;
+  return Math.sin(Math.PI * clamp01(t)) ** 2 * 0.16;
 }
 
 /**
@@ -230,8 +222,8 @@ export function idleOffset(b, ms) {
 /**
  * Bubble size multiplier. Width sets the base (density and art scale step down on
  * narrow screens) and height trims it further: the sizes are tuned against a
- * 900px-tall viewport, and on a short window a 440px bubble would swallow most of
- * the screen.
+ * 900px-tall viewport, and on a short window a big bubble would swallow more of
+ * the screen than intended.
  */
 export function sizeScaleFrom(viewportWidth, viewportHeight) {
   const byHeight = Math.max(0.6, Math.min(1.1, viewportHeight / 900));

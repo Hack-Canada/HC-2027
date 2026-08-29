@@ -60,12 +60,59 @@ body {
   height: 100vh;
   width: 100%;
   overflow: hidden;
+  background: #55c8ed;
 }
 
 .hpin-track {
   position: relative;
   transform-origin: top left;
   will-change: transform;
+}
+
+@media (max-width: 639px) {
+  .hpin-sticky {
+    background-color: #2389e8;
+    background-image: url("/figma/faq-team/undersea-bg.webp");
+    /* Continue from the same source row (3222 / 4096) that closes the Judge
+       canvas. The 400vh render keeps the mobile water column tall enough to
+       meet the lowered sea floor without restarting the texture at the seam. */
+    background-position: center -314.64vh;
+    background-repeat: no-repeat;
+    background-size: 100% 400vh;
+  }
+
+  .hpin-sticky::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -222.97vw;
+    left: 0;
+    width: 100%;
+    height: 283.46vw;
+    pointer-events: none;
+    background: url("/figma/faq-team/undersea-bg.webp") center / 100% 100% no-repeat;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 85%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 85%, transparent 100%);
+  }
+
+  .hpin-sticky .hpin-track {
+    z-index: 1;
+    background-color: transparent;
+    background-image: none;
+  }
+
+  .hpin-track .faq-water-tile {
+    display: none;
+  }
+
+  .faq-section-title {
+    transform: translateY(160px);
+  }
+
+  .faq-team-title,
+  .mtt-hud {
+    transform: translateY(72px);
+  }
 }
 
 /*
@@ -336,9 +383,23 @@ body {
  * come from a connected-component pass over the leaf art: the leaves are baked
  * into one PNG, so there is no per-leaf node to hang this off.
  */
+.faq-item {
+  position: absolute;
+  container-type: inline-size;
+}
 .faq-leaf {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
+  overflow: hidden;
 }
 .faq-leaf:focus-visible {
   outline: 3px solid #fffdf5;
@@ -346,23 +407,27 @@ body {
   border-radius: 14px;
 }
 /* Lift the active leaf, and its answer, above its neighbours. */
-.faq-leaf.is-active {
+.faq-item.is-active {
   z-index: 40;
 }
 
 .faq-q {
   position: absolute;
-  inset: 0;
+  inset: 16% 18%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 11%;
+  min-width: 0;
+  padding: 0;
   font-family: var(--font-display);
-  font-size: 34px;
-  line-height: 1.05;
+  font-size: clamp(24px, 9.25cqw, 31px);
+  line-height: 1;
   text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   color: #fff;
   text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transform: translate(var(--faq-q-x, 0), var(--faq-q-y, 0));
   pointer-events: none;
 }
 
@@ -387,7 +452,7 @@ body {
     transform 0.3s cubic-bezier(0.4, 0, 0.7, 1);
   will-change: transform, opacity;
 }
-.faq-leaf.is-active .faq-answer {
+.faq-item.is-active .faq-answer {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   /* Slight overshoot on the way in so it settles like it is buoyant. */
@@ -401,7 +466,7 @@ body {
   position: absolute;
   inset: 0;
 }
-.faq-leaf.is-active .faq-answer-inner {
+.faq-item.is-active .faq-answer-inner {
   animation: faq-float 4.4s ease-in-out 0.62s infinite;
 }
 @keyframes faq-float {
@@ -458,11 +523,11 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .faq-answer,
-  .faq-leaf.is-active .faq-answer {
+  .faq-item.is-active .faq-answer {
     transform: none;
     transition: opacity 0.2s ease;
   }
-  .faq-leaf.is-active .faq-answer-inner {
+  .faq-item.is-active .faq-answer-inner {
     animation: none;
   }
 }
@@ -488,7 +553,11 @@ body {
 
 .mtt {
   position: absolute;
-  transform: scale(var(--fit, 1));
+  /* translateY carries the same --floor-rise the treasure chest (.sand-prop)
+     rides, so the coins move down together with it on mobile instead of
+     staying behind while the chest sinks away underneath them — same
+     translate-then-scale order .sand-prop/.sea-floor already use. */
+  transform: translateY(calc(-1 * var(--floor-rise, 0px))) scale(var(--fit, 1));
   transform-origin: 50% 50%;
   /* The wrapper is a big invisible box over the scene; only its children take
      pointer events, so it never steals clicks from the band behind it. */

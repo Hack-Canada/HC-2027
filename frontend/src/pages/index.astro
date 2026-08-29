@@ -1,6 +1,7 @@
 ---
 import Welcome from '../components/Welcome.astro';
 import Hero from '../components/hero/Hero.astro';
+import Nav from '../components/Nav.astro';
 import Layout from '../layouts/Layout.astro';
 import AboutMeAstroComponent from '../components/aboutme/AboutMe.astro';
 import LastYearAstroComponent from '../components/lastyear/LastYear.astro';
@@ -32,5 +33,18 @@ import FaqTeam from '../components/FaqTeam.astro';
 	  Anchored to #sponsors-judges, so the bubble wall peaks exactly on the seam
 	  where the page leaves the beach sections and dives into the water.
 	*/}
-	<BubbleTransition anchor="#sponsors-judges" span={2.2} />
+	<BubbleTransition
+		anchor="#sponsors-judges"
+		bandAnchor="[data-bubble-foam-anchor]"
+		span={1.8}
+	/>
+	{/*
+	  Same reasoning as BubbleTransition above: kept outside every section (all
+	  of which carry `isolate`, forcing their own stacking context) so this
+	  `position: fixed` nav's z-index genuinely compares at the root level
+	  against each section's, instead of being buried inside whichever section
+	  it would otherwise be nested in. See Nav.astro's own top-of-file comment
+	  for the full diagnosis.
+	*/}
+	<Nav />
 </Layout>
