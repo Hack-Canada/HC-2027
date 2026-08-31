@@ -198,9 +198,9 @@ export function setupCtfIntro(): void {
 
 		if (shipwreckedButton) {
 			shipwreckedButton.style.left =
-				String(pageLeft + heroRect.width * 0.11) + "px";
+				String(pageLeft + heroRect.width * 0.1) + "px";
 			shipwreckedButton.style.top =
-				String(pageTop + heroRect.height * 0.68) + "px";
+				String(pageTop + heroRect.height * 0.67) + "px";
 		}
 	}
 
@@ -294,7 +294,7 @@ export function setupCtfIntro(): void {
 		}
 
 		if (state.sailed) {
-			progressLabel.textContent = "Shipwrecked unlocked";
+			progressLabel.textContent = "Message found";
 		} else if (state.crafted) {
 			progressLabel.textContent = "Paddle crafted";
 		} else {
@@ -498,6 +498,7 @@ export function setupCtfIntro(): void {
 			part.classList.add("ctf-sailed-away");
 		}
 		if (shipwreckedButton) shipwreckedButton.hidden = false;
+		showToast("A message in a bottle washed ashore.", 5200);
 	}
 
 	function sailAway(): void {
@@ -512,7 +513,7 @@ export function setupCtfIntro(): void {
 			part.classList.add("ctf-sailing");
 		}
 
-		showToast("Bon voyage! Shipwrecked has been unlocked.", 4200);
+		showToast("The boat disappears beyond the horizon...", 3200);
 		window.clearTimeout(sailTimer);
 		sailTimer = window.setTimeout(
 			finishSailing,

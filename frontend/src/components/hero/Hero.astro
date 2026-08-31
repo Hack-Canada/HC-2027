@@ -99,9 +99,35 @@ import ripples from '../../assets/hero/ripples.webp';
 		type="button"
 		data-ctf-shipwrecked
 		hidden
-		class="absolute top-[68%] left-[11%] z-50 rounded-full border-[clamp(2px,.25vw,4px)] border-[#4f3222] bg-[#fff1a6] px-[clamp(.8rem,1.7vw,1.5rem)] py-[clamp(.55rem,1vw,.85rem)] font-sans text-[clamp(.65rem,1.25vw,1rem)] font-black text-[#4f3222] shadow-xl transition hover:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white"
+		aria-label="Open the message in a bottle"
+		class="ctf-message-bottle absolute top-[68%] left-[11%] z-50 border-0 bg-transparent p-0"
 	>
-		Open Shipwrecked <span aria-hidden="true">→</span>
+		<span class="ctf-bottle-aura" aria-hidden="true"></span>
+		<svg class="ctf-bottle-art" viewBox="0 0 140 170" aria-hidden="true">
+			<defs>
+				<linearGradient id="ctf-bottle-glass" x1="0" y1="0" x2="1" y2="1">
+					<stop offset="0" stop-color="#dffcff" stop-opacity=".9" />
+					<stop offset=".48" stop-color="#74d2dd" stop-opacity=".42" />
+					<stop offset="1" stop-color="#277d8f" stop-opacity=".72" />
+				</linearGradient>
+				<linearGradient id="ctf-map-roll" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stop-color="#f2d694" />
+					<stop offset="1" stop-color="#a97a45" />
+				</linearGradient>
+			</defs>
+			<g transform="rotate(-18 70 88)">
+				<path d="M58 15h27l2 21c2 8 10 12 17 18 16 14 23 39 20 65-3 30-19 43-48 46-31 3-52-9-57-36-5-29 4-56 23-72 8-7 16-12 17-22Z" fill="url(#ctf-bottle-glass)" stroke="#174e5e" stroke-width="5" stroke-linejoin="round" />
+				<path d="M57 15h31v19H57z" fill="#a96835" stroke="#51351f" stroke-width="5" />
+				<path d="M63 43c-17 12-27 25-30 43" fill="none" stroke="#fff" stroke-opacity=".68" stroke-width="5" stroke-linecap="round" />
+				<path d="M37 118c24 10 51 8 77-5-1 30-17 43-39 46-23 2-36-9-38-41Z" fill="#2f9db7" fill-opacity=".35" />
+				<g transform="rotate(7 75 98)">
+					<path d="M50 64h48v66H50z" fill="url(#ctf-map-roll)" stroke="#6f4b2c" stroke-width="4" />
+					<path d="M48 64c0-7 5-10 12-10h30c7 0 11 4 11 10s-5 9-11 9H60c-7 0-12-3-12-9Zm1 66c0-6 5-9 11-9h31c7 0 11 3 11 9 0 7-5 10-11 10H60c-6 0-11-3-11-10Z" fill="#d4aa67" stroke="#6f4b2c" stroke-width="4" />
+					<path d="m66 84 17 16m0-16-17 16" stroke="#7c2c28" stroke-width="5" stroke-linecap="round" />
+				</g>
+			</g>
+		</svg>
+		<span class="ctf-bottle-label">A message...</span>
 	</button>
 </section>
 
