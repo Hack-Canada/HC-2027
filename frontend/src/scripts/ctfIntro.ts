@@ -14,11 +14,13 @@ interface StoredQuestState {
 	inventory?: unknown;
 	grid?: unknown;
 	rockMoved?: unknown;
+	rockSite?: unknown;
 	crafted?: unknown;
 	sailed?: unknown;
 }
 
 const STORAGE_KEY = "hc27-ctf-intro-v1";
+const ROCK_SITE_ID = "faq-entry";
 const MATERIALS: Material[] = ["log", "stick", "glue"];
 const MATERIAL_LABELS: Record<Material, string> = {
 	log: "Log",
@@ -87,7 +89,8 @@ function loadState(validItemIds: Set<string>): QuestState {
 				glue: safeCount(storedInventory.glue),
 			},
 			grid: storedGrid,
-			rockMoved: stored.rockMoved === true,
+			rockMoved:
+				stored.rockMoved === true && stored.rockSite === ROCK_SITE_ID,
 			crafted: stored.crafted === true,
 			sailed: stored.sailed === true,
 		};
@@ -214,6 +217,7 @@ export function setupCtfIntro(): void {
 					inventory: state.inventory,
 					grid: state.grid,
 					rockMoved: state.rockMoved,
+					rockSite: ROCK_SITE_ID,
 					crafted: state.crafted,
 					sailed: state.sailed,
 				}),
@@ -340,6 +344,13 @@ export function setupCtfIntro(): void {
 
 			craftInventory.append(source);
 		}
+
+		for (let index = MATERIALS.length; index < 9; index += 1) {
+			const emptySlot = document.createElement("span");
+			emptySlot.className = "ctf-craft-empty-slot";
+			emptySlot.setAttribute("aria-hidden", "true");
+			craftInventory.append(emptySlot);
+		}
 	}
 
 	function renderCraftGrid(): void {
@@ -370,23 +381,31 @@ export function setupCtfIntro(): void {
 		const filledSlots = state.grid.filter(Boolean).length;
 		const ready = isRecipeComplete();
 		craftButton.disabled = !ready;
+		craftButton.classList.toggle("is-ready", ready);
+		craftButton.replaceChildren();
+		craftButton.setAttribute(
+			"aria-label",
+			ready ? "Craft paddle" : "No craftable item",
+		);
+		craftButton.title = ready ? "Craft paddle" : "";
 
 		if (ready) {
-			craftStatus.textContent =
-				"The pieces lock together. Your paddle is ready to craft!";
+			craftButton.append(makeIcon("paddle"));
+			addCount(craftButton, 1);
+		}
+
+		if (ready) {
+			craftStatus.textContent = "Paddle ready!";
 		} else if (state.collected.size < 6) {
 			const remaining = 6 - state.collected.size;
 			craftStatus.textContent =
-				"Keep exploring — " +
+				"Find " +
 				String(remaining) +
-				(remaining === 1 ? " material is" : " materials are") +
-				" still missing.";
+				(remaining === 1 ? " more item." : " more items.");
 		} else if (filledSlots === 0) {
-			craftStatus.textContent =
-				"All materials found. Arrange them using the weathered note.";
+			craftStatus.textContent = "Place items in the grid.";
 		} else {
-			craftStatus.textContent =
-				"That shape does not hold together yet. Check the note and try again.";
+			craftStatus.textContent = "Try another pattern.";
 		}
 	}
 
@@ -429,7 +448,7 @@ export function setupCtfIntro(): void {
 		craftingTable.setAttribute("aria-hidden", String(!state.rockMoved));
 		siteHint.textContent = state.rockMoved
 			? "The crafting table is uncovered. Open it."
-			: "Drag the rock out of the way.";
+			: "Drag or click the rocks to move them out of the way.";
 
 		if (moveFocus && state.rockMoved) craftingTable.focus();
 	}
@@ -623,16 +642,21 @@ export function setupCtfIntro(): void {
 				startX: number;
 				startY: number;
 				distance: number;
+				scale: number;
 		  }
 		| null = null;
 
 	rock.addEventListener("pointerdown", (event) => {
 		if (state.rockMoved) return;
+		if (event.pointerType === "mouse" && event.button !== 0) return;
+		event.preventDefault();
+		const renderedWidth = rock.getBoundingClientRect().width;
 		rockDrag = {
 			pointerId: event.pointerId,
 			startX: event.clientX,
 			startY: event.clientY,
 			distance: 0,
+			scale: renderedWidth > 0 ? renderedWidth / rock.offsetWidth : 1,
 		};
 		rock.setPointerCapture(event.pointerId);
 		rock.style.transition = "none";
@@ -643,17 +667,19 @@ export function setupCtfIntro(): void {
 		const deltaX = event.clientX - rockDrag.startX;
 		const deltaY = event.clientY - rockDrag.startY;
 		rockDrag.distance = Math.hypot(deltaX, deltaY);
+		const localX = deltaX / Math.max(rockDrag.scale, 0.1);
+		const localY = deltaY / Math.max(rockDrag.scale, 0.1);
 		rock.style.transform =
-			"translate(calc(-50% + " +
-			String(deltaX) +
-			"px), calc(-46% + " +
-			String(deltaY) +
-			"px)) rotate(-5deg)";
+			"translate3d(" +
+			String(localX) +
+			"px, " +
+			String(localY) +
+			"px, 0) rotate(4deg)";
 	});
 
 	const finishRockDrag = (event: PointerEvent): void => {
 		if (!rockDrag || rockDrag.pointerId !== event.pointerId) return;
-		const shouldMove = rockDrag.distance >= 55;
+		const shouldMove = rockDrag.distance >= 10;
 		if (rock.hasPointerCapture(event.pointerId)) {
 			rock.releasePointerCapture(event.pointerId);
 		}
@@ -668,8 +694,8 @@ export function setupCtfIntro(): void {
 
 	rock.addEventListener("pointerup", finishRockDrag);
 	rock.addEventListener("pointercancel", finishRockDrag);
-	rock.addEventListener("click", (event) => {
-		if (event.detail === 0) uncoverCraftingTable(true);
+	rock.addEventListener("click", () => {
+		uncoverCraftingTable();
 	});
 	rock.addEventListener("keydown", (event) => {
 		if (event.key !== "Enter" && event.key !== " ") return;

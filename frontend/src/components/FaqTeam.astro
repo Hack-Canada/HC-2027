@@ -276,23 +276,52 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         <div class={skirtClass(skirts.lead1)} style={skirtStyle(skirts.lead1)}>
         </div>
 
-        {
-          [leadIn.rockSmall, leadIn.rockBig].map((r) => (
-            <div
-              class="absolute sand-prop"
-              style={`left:${r.x}px; top:${r.y}px; width:${r.w}px; height:${r.h}px;`}
-            >
-              <div class="absolute inset-0 overflow-hidden pointer-events-none">
-                <img
-                  alt=""
-                  decoding="async"
-                  class="absolute left-[-457.26%] top-[-336.65%] h-[436.65%] w-[654.25%] max-w-none"
-                  src={`${A}/rock.webp`}
-                />
-              </div>
-            </div>
-          ))
-        }
+        <!-- FAQ entrance rock pair / hidden crafting table -->
+        <div
+          class="ctf-dig-site ctf-entry-dig-site absolute"
+          style={`left:${leadIn.rockBig.x}px; top:${leadIn.rockBig.y}px; width:${leadIn.rockSmall.x + leadIn.rockSmall.w - leadIn.rockBig.x}px; height:${leadIn.rockBig.h}px;`}
+        >
+          <button
+            type="button"
+            class="ctf-crafting-table"
+            data-ctf-crafting-table
+            disabled
+            aria-hidden="true"
+            aria-label="Open the crafting table"
+          >
+            <span class="ctf-table-top" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </span>
+            <span>Open crafting table</span>
+          </button>
+
+          <button
+            type="button"
+            class="ctf-rock"
+            data-ctf-rock
+            aria-label="Drag or click the rocks to uncover the crafting table"
+          >
+            {
+              [leadIn.rockSmall, leadIn.rockBig].map((r) => (
+                <span
+                  class="ctf-entry-rock-piece absolute"
+                  style={`left:${r.x - leadIn.rockBig.x}px; top:${r.y - leadIn.rockBig.y}px; width:${r.w}px; height:${r.h}px;`}
+                  aria-hidden="true"
+                >
+                  <span class="absolute inset-0 overflow-hidden pointer-events-none">
+                    <img
+                      alt=""
+                      decoding="async"
+                      class="absolute left-[-457.26%] top-[-336.65%] h-[436.65%] w-[654.25%] max-w-none"
+                      src={`${A}/rock.webp`}
+                    />
+                  </span>
+                </span>
+              ))
+            }
+            <span class="sr-only" data-ctf-site-hint>Drag or click the rocks to move them out of the way.</span>
+          </button>
+        </div>
 
         <div
           class="absolute flex items-center justify-center sand-prop"
