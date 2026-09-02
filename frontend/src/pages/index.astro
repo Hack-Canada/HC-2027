@@ -33,11 +33,7 @@ import FaqTeam from '../components/FaqTeam.astro';
 	  Anchored to #sponsors-judges, so the bubble wall peaks exactly on the seam
 	  where the page leaves the beach sections and dives into the water.
 	*/}
-	<BubbleTransition
-		anchor="#sponsors-judges"
-		bandAnchor="[data-bubble-foam-anchor]"
-		span={1.8}
-	/>
+	<BubbleTransition anchor="#sponsors-judges" span={1.8} />
 	{/*
 	  Same reasoning as BubbleTransition above: kept outside every section (all
 	  of which carry `isolate`, forcing their own stacking context) so this

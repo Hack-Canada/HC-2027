@@ -3,56 +3,13 @@ import { BUBBLES, ART_SRC } from "../lib/bubbleWash.js";
 
 interface Props {
   anchor: string;
-  bandAnchor?: string;
   span?: number;
 }
-const { anchor, bandAnchor = anchor, span = 1.8 } = Astro.props;
-
-// A staggered pair of bubble rows recreates the dense foam line under the dock
-// in the Figma transition. Positions are fixed so reverse scrolling restores
-// exactly the same frame instead of generating a new arrangement.
-const FOAM_BAND = [
-  { x: -4, y: 28, size: 250, art: 3, rotate: -12 },
-  { x: 4, y: -38, size: 185, art: 1, rotate: 8 },
-  { x: 12, y: 38, size: 230, art: 2, rotate: -5 },
-  { x: 20, y: -28, size: 270, art: 3, rotate: 11 },
-  { x: 29, y: 30, size: 205, art: 1, rotate: -9 },
-  { x: 37, y: -42, size: 245, art: 2, rotate: 6 },
-  { x: 46, y: 34, size: 285, art: 3, rotate: -7 },
-  { x: 55, y: -32, size: 210, art: 1, rotate: 10 },
-  { x: 63, y: 42, size: 260, art: 2, rotate: -4 },
-  { x: 72, y: -40, size: 235, art: 3, rotate: 7 },
-  { x: 80, y: 35, size: 280, art: 2, rotate: -10 },
-  { x: 89, y: -30, size: 200, art: 1, rotate: 5 },
-  { x: 97, y: 38, size: 255, art: 3, rotate: -8 },
-  { x: 104, y: -36, size: 220, art: 2, rotate: 9 },
-];
+const { anchor, span = 1.8 } = Astro.props;
 ---
 
-<div
-  class="bubble-wash"
-  data-anchor={anchor}
-  data-band-anchor={bandAnchor}
-  data-span={span}
-  aria-hidden="true"
->
+<div class="bubble-wash" data-anchor={anchor} data-span={span} aria-hidden="true">
   <div class="bubble-wash__veil"></div>
-  <div class="bubble-wash__foam-band">
-    {FOAM_BAND.map((bubble) => (
-      <div
-        class="bubble-wash__foam-bubble"
-        data-size={bubble.size}
-        style={`left:${bubble.x}%; top:${bubble.y}px;`}
-      >
-        <img
-          src={ART_SRC[bubble.art]}
-          alt=""
-          decoding="async"
-          style={`transform:rotate(${bubble.rotate}deg);`}
-        />
-      </div>
-    ))}
-  </div>
   {BUBBLES.map((b) => (
     <div class="bubble-wash__b" data-depth={b.depth} data-foam={b.foam ? "" : undefined}>
       <img src={ART_SRC[b.art]} alt="" decoding="async" />
@@ -87,29 +44,7 @@ const FOAM_BAND = [
     position: absolute;
     top: 0;
     left: 0;
-  }
-
-  .bubble-wash__foam-band {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
     opacity: 0;
-    will-change: transform, opacity;
-  }
-
-  .bubble-wash__foam-bubble {
-    position: absolute;
-    width: 180px;
-    height: 180px;
-    margin-left: -90px;
-    margin-top: -90px;
-  }
-
-  .bubble-wash__foam-bubble > img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
   }
 
   .bubble-wash__b.bw-live {
@@ -153,11 +88,8 @@ const FOAM_BAND = [
 
   for (const root of document.querySelectorAll<HTMLElement>(".bubble-wash")) {
     const anchorEl = document.querySelector<HTMLElement>(root.dataset.anchor || "");
-    const bandAnchorEl = document.querySelector<HTMLElement>(root.dataset.bandAnchor || "") ?? anchorEl;
     const span = Number(root.dataset.span) || 1.8;
     const veil = root.querySelector<HTMLElement>(".bubble-wash__veil")!;
-    const foamBand = root.querySelector<HTMLElement>(".bubble-wash__foam-band")!;
-    const foamBubbles = [...root.querySelectorAll<HTMLElement>(".bubble-wash__foam-bubble")];
     if (!anchorEl) continue;
     const els = [...root.querySelectorAll<HTMLElement>(".bubble-wash__b")];
 
@@ -166,23 +98,14 @@ const FOAM_BAND = [
     let measuredW = 0;
     let measuredH = 0;
     let seamAbs = 0;
-    let bandAbs = 0;
 
     function measure() {
       if (innerWidth <= 0 || innerHeight <= 0) return false;
       measuredW = innerWidth;
       measuredH = innerHeight;
       seamAbs = anchorEl!.getBoundingClientRect().top + scrollY;
-      bandAbs = bandAnchorEl!.getBoundingClientRect().top + scrollY;
       const maxTier = tierFor(innerWidth);
       sizeScale = sizeScaleFrom(innerWidth, innerHeight);
-      foamBubbles.forEach((el) => {
-        const px = Math.round((Number(el.dataset.size) || 200) * sizeScale);
-        el.style.width = px + "px";
-        el.style.height = px + "px";
-        el.style.marginLeft = -px / 2 + "px";
-        el.style.marginTop = -px / 2 + "px";
-      });
       active = [];
       BUBBLES.forEach((cfg, i) => {
         const el = els[i];
@@ -209,8 +132,6 @@ const FOAM_BAND = [
       const seam = seamAbs;
       const effectiveSpan = innerWidth < 640 ? span * 0.85 : span;
       const len = vh * effectiveSpan;
-      // Keep the wash active until the real LastYear/Sponsors boundary is near
-      // the top of the viewport, while the foam itself follows the dock marker.
       const BLEED = 0.85;
       const t = len > 0 ? clamp01((scrollY + vh * (1 - BLEED) - (seam - len)) / len) : 0;
       const hidden = t <= 0.001 || t >= 0.999;
@@ -220,13 +141,10 @@ const FOAM_BAND = [
 
         if (hidden) {
           root.style.opacity = "0";
-          foamBand.style.opacity = "0";
         } else if (reduceMotion) {
           const fade = Math.sin(Math.PI * t);
           root.style.opacity = String(fade * 0.6);
           veil.style.opacity = String(fade * 0.14);
-          foamBand.style.opacity = String(fade * 0.8);
-          foamBand.style.transform = `translate3d(0, ${(bandAbs - scrollY).toFixed(0)}px, 0)`;
           for (const { el, cfg } of active) {
             el.style.opacity = String(LAYER_OPACITY[cfg.depth]);
             const y = vh * (0.08 + 0.8 * (cfg.phase / 3));
@@ -235,14 +153,6 @@ const FOAM_BAND = [
         } else {
           root.style.opacity = "1";
           veil.style.opacity = veilOpacity(t).toFixed(3);
-          const bandP = clamp01((t - 0.28) / 0.6);
-          // The dense row follows the dock's front edge while the smaller
-          // bubbles keep travelling across the full section transition.
-          const bandY = bandAbs - scrollY + Math.sin(Math.PI * t) * vh * 0.025;
-          const bandFadeIn = clamp01(bandP / 0.18);
-          const bandFadeOut = clamp01((1 - bandP) / 0.2);
-          foamBand.style.opacity = String(Math.min(bandFadeIn, bandFadeOut) * 0.96);
-          foamBand.style.transform = `translate3d(0, ${bandY.toFixed(1)}px, 0)`;
           for (const entry of active) {
             const { el, cfg } = entry;
             const p = (t - cfg.start) / cfg.dur;

@@ -126,12 +126,7 @@ export const BUBBLES = [
 /** Per-depth base opacity: background bubbles read dimmer than foreground ones. */
 export const LAYER_OPACITY = [0, 0.55, 0.85, 1];
 
-export const ART_SRC = [
-  "",
-  "/figma/bubble-sm.webp",
-  "/figma/bubble-md.webp",
-  "/figma/bubble-lg.webp",
-];
+export const ART_SRC = ["", "/figma/bubble1.svg", "/figma/bubble1.svg", "/figma/bubble1.svg"];
 
 export const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -169,7 +164,8 @@ export function bubbleState(b, t, vh, sizeScale = 1) {
   const yStart = vh + px * 0.5;
   const yEnd = -(px + vh * 0.06);
   const y = yStart + (yEnd - yStart) * e;
-  const topFade = clamp01(y / (vh * 0.16));
+  const topFadeLinear = clamp01(y / (vh * 0.32));
+  const topFade = topFadeLinear * topFadeLinear;
   return {
     visible: true,
     p,

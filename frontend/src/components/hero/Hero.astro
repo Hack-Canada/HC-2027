@@ -3,6 +3,8 @@ import skyBackground from '../../assets/hero/sky-background.webp';
 import ocean from '../../assets/hero/ocean.webp';
 import cloudOne from '../../assets/hero/cloud-1.webp';
 import cloudTwo from '../../assets/hero/cloud-2.webp';
+import beaverCloud3 from '../../assets/beaver cloud _3.svg';
+import cloudNew from '../../assets/cloud 1.svg';
 import lighthouse from '../../assets/hero/lighthouse.webp';
 import grass from '../../assets/hero/grass.webp';
 import flowers from '../../assets/hero/flowers.webp';
@@ -19,7 +21,7 @@ import ripples from '../../assets/hero/ripples.webp';
 <section
 	id="hero"
 	data-hero-section
-	class="relative isolate aspect-[1440/1102] w-full overflow-hidden bg-[#82bdf0]"
+	class="relative isolate -mt-[9vh] aspect-[1440/1102] w-full overflow-hidden bg-[#82bdf0]"
 >
 	<img
 		src={skyBackground.src}
@@ -29,12 +31,26 @@ import ripples from '../../assets/hero/ripples.webp';
 		class="absolute inset-0 -z-20 h-full w-full object-cover object-center animate-[fade-in-up_0.8s_ease-out_both]"
 	/>
 
-	{/* Soft cloud layers from the Figma scene — drift continuously and loop back in from the left. */}
-	<div class="cloud-drift cloud-drift-slow pointer-events-none absolute top-[11.9%] -left-[12.4%] -z-10 h-[30.8%] w-[25.1%] overflow-hidden">
-		<img src={cloudTwo.src} alt="" class="absolute top-[-19.43%] left-0 h-[241.15%] w-[242.95%] max-w-none" />
+	{/* Soft cloud layers — each drifts the full width of the section behind the foreground art, wrapping off-screen at both ends. The clipping window spans the whole section so a cloud's own porthole box never cuts it off mid-drift; only its drift div keeps the original small footprint. */}
+	<div class="pointer-events-none absolute top-[11.9%] left-0 z-[5] h-[30.8%] w-full overflow-hidden">
+		<div class="cloud-drift cloud-drift-a">
+			<img src={cloudTwo.src} alt="" class="absolute top-[-19.43%] left-0 h-[241.15%] w-[242.95%] max-w-none" />
+		</div>
 	</div>
-	<div class="cloud-drift cloud-drift-fast pointer-events-none absolute top-[34.6%] right-[-6%] -z-10 h-[32.7%] w-[55.6%] overflow-hidden">
-		<img src={cloudOne.src} alt="" class="absolute top-[-79.28%] left-[-49.73%] h-[310.5%] w-[149.73%] max-w-none" />
+	<div class="pointer-events-none absolute top-[34.6%] left-0 z-[5] h-[32.7%] w-full overflow-hidden">
+		<div class="cloud-drift cloud-drift-b">
+			<img src={cloudOne.src} alt="" class="absolute top-[-79.28%] left-[-49.73%] h-[310.5%] w-[149.73%] max-w-none" />
+		</div>
+	</div>
+	<div class="pointer-events-none absolute top-[14%] left-0 z-[5] h-[18%] w-full overflow-hidden">
+		<div class="cloud-drift cloud-drift-c">
+			<img src={beaverCloud3.src} alt="" class="h-full w-full object-contain" />
+		</div>
+	</div>
+	<div class="pointer-events-none absolute top-[2%] left-0 z-[5] h-[14%] w-full overflow-hidden">
+		<div class="cloud-drift cloud-drift-d">
+			<img src={cloudNew.src} alt="" class="h-full w-full object-contain" />
+		</div>
 	</div>
 
 	{/* Ocean transition — sits just above the sky, behind the island/grass/beaver layers. */}
@@ -44,13 +60,13 @@ import ripples from '../../assets/hero/ripples.webp';
 		aria-hidden="true"
 	></div>
 
-	{/* Light beam shining down from the lighthouse. */}
-	<div class="pointer-events-none absolute top-[17%] right-[6.5%] z-[9] h-[36%] w-[24%] animate-[fade-in-up_0.8s_ease-out_300ms_both]">
-		<img src={lightbeam.src} alt="" aria-hidden="true" class="h-full w-full object-contain object-bottom" />
+	{/* Light beam shining down over the lighthouse, swaying gently. */}
+	<div class="beam-sway pointer-events-none absolute top-[27%] right-[9%] z-[15] h-[45%] w-[26%]">
+		<img src={lightbeam.src} alt="" aria-hidden="true" class="h-full w-full object-contain object-right-top" />
 	</div>
 
 	{/* Headline. */}
-	<div class="pointer-events-none absolute top-[34%] left-[5.35%] z-20 text-white animate-[fade-in-up_0.8s_ease-out_500ms_both]">
+	<div class="pointer-events-none absolute top-[34%] left-[7.5%] z-20 text-white animate-[fade-in-up_0.8s_ease-out_500ms_both]">
 		<h1 class="londrina-solid-regular whitespace-nowrap text-[11.1vw] leading-[0.84]">Hack Canada</h1>
 		<p class="londrina-solid-regular mt-[1.5vw] whitespace-nowrap text-[2.22vw] font-bold">March 6–8 | In Person</p>
 	</div>
@@ -66,31 +82,58 @@ import ripples from '../../assets/hero/ripples.webp';
 	</div>
 
 	{/* Boat hull + ripples, floating beneath the beaver. */}
-	<div class="pointer-events-none absolute top-[62%] left-[6.5%] z-20 h-[25.2%] w-[42.9%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_350ms_both]">
+	<div class="boat-bob pointer-events-none absolute top-[62%] left-[6.5%] z-20 h-[25.2%] w-[42.9%] overflow-hidden">
 		<img src={ripples.src} alt="" class="absolute top-[-321.53%] left-[0.16%] h-[474.4%] w-[213.13%] max-w-none" />
 		<img src={boatBack.src} alt="" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
 	</div>
 
 	{/* Beaver and flag, kept as separate artwork layers for crisp scaling. */}
-	<div class="pointer-events-none absolute top-[45%] left-[19.6%] z-20 h-[32.7%] w-[32.6%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_400ms_both]">
+	<div class="boat-bob pointer-events-none absolute top-[45%] left-[19.6%] z-20 h-[32.7%] w-[32.6%] overflow-hidden">
 		<img src={beaverStance.src} alt="Hack Canada beaver holding a flag" class="absolute top-[-41.29%] left-0 h-[141.36%] w-[139.82%] max-w-none" />
 		<img src={beaverPole.src} alt="" class="absolute top-[-41.98%] -left-[0.07%] h-[141.98%] w-[139.97%] max-w-none" />
 		<img src={beaverFlag.src} alt="" class="absolute top-[-41.55%] -left-[0.59%] h-[142.23%] w-[140.21%] max-w-none -rotate-[3.66deg]" />
 	</div>
 
 	{/* Boat bow, drawn above the beaver so it reads as standing inside the boat. */}
-	<div class="pointer-events-none absolute top-[62%] left-[6.5%] z-30 h-[25.2%] w-[42.9%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_450ms_both]">
+	<div class="boat-bob-front pointer-events-none absolute top-[62%] left-[6.5%] z-30 h-[25.2%] w-[42.9%] overflow-hidden">
 		<img src={boatFront.src} alt="Wooden boat floating on the water" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
 	</div>
 </section>
 
 <style>
-	@keyframes drift-right {
+	@keyframes cloud-loop-a {
 		from {
-			transform: translateX(-80vw);
+			transform: translateX(-30.1vw);
 		}
 		to {
-			transform: translateX(180vw);
+			transform: translateX(105vw);
+		}
+	}
+
+	@keyframes cloud-loop-b {
+		from {
+			transform: translateX(-60.6vw);
+		}
+		to {
+			transform: translateX(105vw);
+		}
+	}
+
+	@keyframes cloud-loop-c {
+		from {
+			transform: translateX(-26vw);
+		}
+		to {
+			transform: translateX(105vw);
+		}
+	}
+
+	@keyframes cloud-loop-d {
+		from {
+			transform: translateX(-26vw);
+		}
+		to {
+			transform: translateX(105vw);
 		}
 	}
 
@@ -114,20 +157,87 @@ import ripples from '../../assets/hero/ripples.webp';
 		}
 	}
 
+	@keyframes beam-sway {
+		0%,
+		100% {
+			transform: translateX(-2%);
+		}
+		50% {
+			transform: translateX(2%);
+		}
+	}
+
+	@keyframes boat-bob {
+		0%,
+		100% {
+			transform: translateY(0) rotate(0deg);
+		}
+		50% {
+			transform: translateY(-2.5%) rotate(-1deg);
+		}
+	}
+
 	.cloud-drift {
-		animation-name: drift-right, fade-in;
+		position: relative;
+		height: 100%;
 		animation-timing-function: linear, ease-out;
 		animation-iteration-count: infinite, 1;
 		animation-fill-mode: none, both;
 	}
 
-	.cloud-drift-slow {
-		animation-duration: 90s, 0.8s;
-		animation-delay: -30s, 50ms;
+	.cloud-drift-a {
+		width: 25.1%;
+		animation-name: cloud-loop-a, fade-in;
+		animation-duration: 52s, 0.8s;
+		animation-delay: -41.22s, 50ms;
 	}
 
-	.cloud-drift-fast {
-		animation-duration: 65s, 0.8s;
-		animation-delay: -21.6s, 100ms;
+	.cloud-drift-b {
+		width: 55.6%;
+		animation-name: cloud-loop-b, fade-in;
+		animation-duration: 46s, 0.8s;
+		animation-delay: -14.2s, 100ms;
 	}
+
+	.cloud-drift-c {
+		width: 21%;
+		animation-name: cloud-loop-c, fade-in;
+		animation-duration: 47s, 0.8s;
+		animation-delay: -35.76s, 150ms;
+	}
+
+	.cloud-drift-d {
+		width: 21%;
+		animation-name: cloud-loop-d, fade-in;
+		animation-duration: 27s, 0.8s;
+		animation-delay: -19.42s, 200ms;
+	}
+
+	.beam-sway {
+		animation-name: beam-sway, fade-in;
+		animation-timing-function: ease-in-out, ease-out;
+		animation-duration: 4.4s, 0.8s;
+		animation-iteration-count: infinite, 1;
+		animation-fill-mode: none, both;
+		animation-delay: 0s, 300ms;
+	}
+
+	.boat-bob {
+		animation-name: boat-bob, fade-in;
+		animation-timing-function: ease-in-out, ease-out;
+		animation-duration: 3.6s, 0.8s;
+		animation-iteration-count: infinite, 1;
+		animation-fill-mode: none, both;
+		animation-delay: 0s, 350ms;
+	}
+
+	.boat-bob-front {
+		animation-name: boat-bob, fade-in;
+		animation-timing-function: ease-in-out, ease-out;
+		animation-duration: 3.6s, 0.8s;
+		animation-iteration-count: infinite, 1;
+		animation-fill-mode: none, both;
+		animation-delay: 0s, 450ms;
+	}
+
 </style>
