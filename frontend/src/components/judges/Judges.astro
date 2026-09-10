@@ -32,7 +32,8 @@ const judges = [
 <!-- ===== Judges: responsive sea-creature portrait grid ===== -->
 <h2
   id="judges"
-  class="-translate-x-1/2 [word-break:break-word] absolute font-display h-[212px] leading-[normal] left-1/2 not-italic text-[#d3f9ff] text-[149px] text-center text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] top-[12146px] w-[454px]"
+  class="-translate-x-1/2 [word-break:break-word] absolute font-display h-[212px] leading-[normal] left-1/2 not-italic text-[#d3f9ff] text-[149px] text-center text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] w-[454px]"
+  style="top:calc(12146px - var(--sponsor-space-reduction, 0px));"
 >
   Judges
 </h2>
@@ -107,7 +108,7 @@ const judges = [
     --role-size: 13px;
 
     position: absolute;
-    top: 12380px;
+    top: calc(12380px - var(--sponsor-space-reduction, 0px));
     left: 0;
     display: grid;
     grid-template-columns: repeat(10, minmax(0, 1fr));
