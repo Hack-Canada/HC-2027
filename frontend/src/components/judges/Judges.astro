@@ -6,7 +6,6 @@
 // grid: 5 + 4 on desktop, 3 × 3 on tablet, and 2 + 2 + 2 + 2 + 1 on mobile.
 const JUDGE_HOLE = 197;
 const R = JUDGE_HOLE / 2;
-const judgingContact = 'mailto:hi@hackcanada.org?subject=Judging%20at%20Hack%20Canada%202027';
 
 // `hole` is the portrait window's position within its creature artwork. The
 // ordering also avoids putting the octopus's long left-reaching arms beside
@@ -23,8 +22,8 @@ const judges = [
   { art: "/figma/judge-pufferfish.webp",  creature: "Pufferfish", w: 329, h: 358, hole: { dx: 83,  dy: 99 } },
 ].map((judge) => ({
   ...judge,
-  name: null as string | null,
-  role: null as string | null,
+  name: "Firstname Lastname",
+  role: "Role · Company",
   photo: null as string | null,
 }));
 ---
@@ -47,7 +46,7 @@ const judges = [
       <article
         id={`judge-${index + 1}`}
         class="judge-card"
-        aria-label={judge.name ? `${judge.name}, ${judge.role ?? ''}` : `Judge ${index + 1}, coming soon`}
+        aria-label={`${judge.name}, ${judge.role}`}
       >
         <div class="judge-visual">
           <div class="judge-bob">
@@ -64,7 +63,7 @@ const judges = [
                 {judge.photo && (
                   <img
                     src={judge.photo}
-                    alt={judge.name ?? 'Hack Canada judge'}
+                    alt={judge.name}
                     loading="lazy"
                     decoding="async"
                     class="h-full w-full object-cover"
@@ -85,12 +84,10 @@ const judges = [
 
         <div class="judge-label text-center">
           <p class="font-switzer font-bold text-white leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">
-            {judge.name ?? (
-              <>Interested in judging? <a class="judge-contact" href={judgingContact}>Email us</a></>
-            )}
+            {judge.name}
           </p>
           <p class="font-switzer text-[#d3f9ff] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">
-            {judge.role ?? 'Coming soon'}
+            {judge.role}
           </p>
         </div>
       </article>
@@ -162,19 +159,6 @@ const judges = [
   .judge-label p:last-child {
     margin-top: 4px;
     font-size: var(--role-size);
-  }
-
-  .judge-contact {
-    display: inline-block;
-    white-space: nowrap;
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-  }
-
-  .judge-contact:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-    border-radius: 2px;
   }
 
   @keyframes judge-bob {
