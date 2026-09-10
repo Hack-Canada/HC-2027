@@ -1,0 +1,61 @@
+---
+import type { ImageMetadata } from 'astro';
+import type { FeaturedProject } from '../../data/featuredProjects';
+
+interface Props {
+  image: ImageMetadata;
+  project: FeaturedProject;
+}
+
+const { image, project } = Astro.props;
+---
+
+<article class="project-card" aria-label={project.name} data-project-source={project.source}>
+  <h4 class="sr-only">{project.name}</h4>
+  <img src={image.src} alt="" aria-hidden="true" draggable="false" class="block h-auto w-full" />
+  <!-- Follow the original SVG's tilted 477 × 453 card without moving its art. -->
+  <div
+    class="project-card-copy"
+    style={`left:${project.card.x / image.width * 100}%;top:${project.card.y / image.height * 100}%;width:${477 / image.width * 100}%;transform:rotate(${project.card.rotation}deg);`}
+  >
+    <p class="project-card-creators">
+      <span>Made by:</span>
+      <span>{project.creators.slice(0, 2).join(' · ')}</span>
+      <span>{project.creators.slice(2).join(' · ')}</span>
+    </p>
+    <p class="project-card-description">{project.description}</p>
+  </div>
+</article>
+
+<style>
+  .project-card { position: relative; width: 100%; }
+  .project-card-copy {
+    position: absolute;
+    aspect-ratio: 477 / 453;
+    transform-origin: 0 0;
+    container-type: inline-size;
+    color: #a16d4b;
+    font-family: "Londrina Solid", sans-serif;
+    font-weight: 400;
+    text-align: center;
+  }
+  .project-card-creators {
+    position: absolute;
+    top: 32%;
+    left: 8%;
+    width: 84%;
+    margin: 0;
+    font-size: 4cqw;
+    line-height: 1.15;
+  }
+  .project-card-creators span { display: block; }
+  .project-card-description {
+    position: absolute;
+    top: 49%;
+    left: 9%;
+    width: 82%;
+    margin: 0;
+    font-size: 4.8cqw;
+    line-height: 1.2;
+  }
+</style>

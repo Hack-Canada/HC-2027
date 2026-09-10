@@ -16,6 +16,8 @@ import walkTrail from '../../assets/about/footsteps-simple.webp';
 import detailedWalkTrail from '../../assets/about/footsteps-detailed.webp';
 import bridge from '../../assets/about/bridge.webp';
 import underseaBackground from '../../assets/undersea-background-1.webp';
+import ProjectCard from './ProjectCard.astro';
+import { featuredProjects } from '../../data/featuredProjects';
 
 // Hacker project 1
 import hackerProject1Card from '../../assets/about/Group 7.svg';
@@ -143,6 +145,7 @@ const hackerProjectOne = [
 	{
 		id: 'project-one-card',
 		image: hackerProject1Card,
+		project: featuredProjects.wallhacks,
 		alt: 'Wallhacks project information card',
 		mobileLeft: '68%',
 		mobileTop: '40%',
@@ -184,6 +187,7 @@ const hackerProjectTwo = [
 	{
 		id: 'project-two-card',
 		image: hackerProject2Card,
+		project: featuredProjects.ember,
 		alt: 'Ember project information card',
 		mobileLeft: '36%',
 		mobileTop: '20%',
@@ -369,12 +373,12 @@ const hackerProjectTwo = [
 									class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
 								>
 									<div data-dock-photo-visual class="pointer-events-none w-full origin-center will-change-transform">
-										<img
+										{'project' in piece && piece.project ? <ProjectCard image={piece.image} project={piece.project} /> : <img
 											src={piece.image.src}
 											alt={piece.alt}
 											draggable="false"
 											class="block h-auto w-full"
-										/>
+										/>}
 									</div>
 								</div>
 							</div>
@@ -482,12 +486,12 @@ const hackerProjectTwo = [
 									class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
 								>
 									<div data-dock-photo-visual class="pointer-events-none w-full origin-center will-change-transform">
-										<img
+										{'project' in piece && piece.project ? <ProjectCard image={piece.image} project={piece.project} /> : <img
 											src={piece.image.src}
 											alt={piece.alt}
 											draggable="false"
 											class="block h-auto w-full"
-										/>
+										/>}
 									</div>
 								</div>
 							</div>
