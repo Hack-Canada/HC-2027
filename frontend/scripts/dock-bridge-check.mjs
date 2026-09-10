@@ -13,7 +13,7 @@ for (const [width, height] of [[1497, 806], [820, 1180], [390, 844], [3440, 1440
   const bridgeHeight = width * (width < 400 ? 1.5 : 0.9785) * 1703 / 1409;
   const geometry = {
     width, height, dockFocus, dockHeight, outgoingHeight, incomingHeight, bridgeHeight,
-    bridgeFocus: { x: width * 0.51, y: bridgeHeight * 0.105 },
+    bridgeFocus: { x: width * 0.51, y: bridgeHeight * 0.34 },
   };
   const motion = createDockBridgeMotion(geometry);
   const first = motion.frameAt(0);

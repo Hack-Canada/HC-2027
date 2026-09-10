@@ -71,9 +71,10 @@ export function initializeDockBridgeJourney(section: HTMLElement) {
       height,
       dockFocus,
       dockHeight: dock.offsetHeight,
+      // Start on the broad central planks so the close-up contains only wood.
       bridgeFocus: {
         x: bridge.offsetLeft + bridge.offsetWidth * 0.5,
-        y: bridge.offsetTop + bridge.offsetHeight * 0.105,
+        y: bridge.offsetTop + bridge.offsetHeight * 0.34,
       },
       outgoingHeight: outgoing.offsetHeight,
       incomingHeight: incoming.offsetHeight,
