@@ -50,8 +50,7 @@ export function initializeDockBridgeJourney(section: HTMLElement) {
     }
 
     root.classList.add('is-enhanced');
-    const width = viewport.clientWidth;
-    const height = viewport.clientHeight;
+    const { width, height } = viewport.getBoundingClientRect();
     if (!width || !height) return;
     const dockFocus = {
       x: dockScene.offsetLeft + dock.offsetLeft + dock.offsetWidth * 0.52,
@@ -76,9 +75,11 @@ export function initializeDockBridgeJourney(section: HTMLElement) {
         x: bridge.offsetLeft + bridge.offsetWidth * 0.5,
         y: bridge.offsetTop + bridge.offsetHeight * 0.34,
       },
-      outgoingHeight: outgoing.offsetHeight,
-      incomingHeight: incoming.offsetHeight,
-      bridgeHeight: bridge.offsetHeight,
+      // Keep fractional pixels: rounded offsetHeight values expose a hairline
+      // beneath the water when the camera returns to normal document flow.
+      outgoingHeight: outgoing.getBoundingClientRect().height,
+      incomingHeight: incoming.getBoundingClientRect().height,
+      bridgeHeight: bridge.getBoundingClientRect().height,
     });
     root.style.setProperty('--dock-journey-height', `${height + motion.travel}px`);
     const progress = { distance: 0 };
