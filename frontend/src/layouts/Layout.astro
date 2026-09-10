@@ -219,6 +219,7 @@ const {
 			if (pins.length) {
 				measurePins();
 				addEventListener("resize", measurePins);
+				addEventListener("dock-bridge:layout", measurePins);
 				// sectionTopAbs can drift if layout above a pin shifts without a
 				// resize (web fonts swapping, lazy images settling) — re-measure
 				// once more after those settle so the cached value doesn't go stale.
