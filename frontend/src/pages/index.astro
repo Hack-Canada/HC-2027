@@ -8,6 +8,7 @@ import LastYearAstroComponent from '../components/lastyear/LastYear.astro';
 import SponsorsJudges from '../components/SponsorsJudges.astro';
 import BubbleTransition from '../components/BubbleTransition.astro';
 import FaqTeam from '../components/FaqTeam.astro';
+import CtfIntro from '../components/CtfIntro.astro';
 ---
 
 <Layout>
@@ -25,6 +26,7 @@ import FaqTeam from '../components/FaqTeam.astro';
 	  the join against SponsorsJudges above needs a look — see the PR notes.
 	*/}
 	<FaqTeam />
+	<CtfIntro />
 	{/*
 	  Sits outside the sections on purpose: the overlay is `position: fixed`, and a
 	  transformed ancestor (.canvas inside SponsorsJudges carries a scale) would
