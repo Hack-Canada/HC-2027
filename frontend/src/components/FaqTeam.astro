@@ -1,5 +1,6 @@
 ---
 
+import craftingTableArt from "../assets/ctf assets/crafttable 1.svg?url";
 import MeetTheTeamGame from "./MeetTheTeamGame.astro";
 
 const A = "/figma/faq-team";
@@ -289,9 +290,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
             aria-hidden="true"
             aria-label="Open the crafting table"
           >
-            <span class="ctf-table-top" aria-hidden="true">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            </span>
+            <img class="ctf-table-top" src={craftingTableArt} alt="" aria-hidden="true" draggable="false" />
             <span>Open crafting table</span>
           </button>
 

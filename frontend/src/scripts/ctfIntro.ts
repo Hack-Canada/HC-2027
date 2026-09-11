@@ -271,7 +271,7 @@ export function setupCtfIntro(): void {
 		inventoryPanel.hidden = !hasStarted;
 		inventorySlots.replaceChildren();
 
-		for (let index = 0; index < 9; index += 1) {
+		for (let index = 0; index < 6; index += 1) {
 			const slot = document.createElement("div");
 			slot.className = "ctf-inventory-slot";
 
@@ -345,7 +345,7 @@ export function setupCtfIntro(): void {
 			craftInventory.append(source);
 		}
 
-		for (let index = MATERIALS.length; index < 9; index += 1) {
+		for (let index = MATERIALS.length; index < 6; index += 1) {
 			const emptySlot = document.createElement("span");
 			emptySlot.className = "ctf-craft-empty-slot";
 			emptySlot.setAttribute("aria-hidden", "true");
