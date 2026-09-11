@@ -254,6 +254,8 @@ export function setupCtfIntro(): void {
 
 	function showToast(message: string, duration = 3000): void {
 		window.clearTimeout(toastTimer);
+		// Native modal dialogs sit above even the highest page z-index.
+		(craftingDialog.open ? craftingDialog : document.body).append(toast);
 		toast.textContent = message;
 		toast.hidden = false;
 		toastTimer = window.setTimeout(() => {
@@ -704,6 +706,58 @@ export function setupCtfIntro(): void {
 		uncoverCraftingTable(true);
 	});
 
+	const dragHandle = craftingDialog.querySelector<HTMLButtonElement>("[data-ctf-crafting-drag]");
+	let panelDrag: { pointerId: number; x: number; y: number; left: number; top: number } | null = null;
+
+	function positionCraftingPanel(left: number, top: number): void {
+		const { width, height } = craftingDialog.getBoundingClientRect();
+		const x = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+		const y = Math.max(8, Math.min(top, window.innerHeight - height - 8));
+		craftingDialog.style.left = `${x + width / 2}px`;
+		craftingDialog.style.top = `${y + height / 2}px`;
+	}
+
+	dragHandle?.addEventListener("pointerdown", (event) => {
+		if (event.button !== 0 || !event.isPrimary) return;
+		const rect = craftingDialog.getBoundingClientRect();
+		panelDrag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
+		dragHandle.setPointerCapture(event.pointerId);
+	});
+	dragHandle?.addEventListener("pointermove", (event) => {
+		if (!panelDrag || panelDrag.pointerId !== event.pointerId) return;
+		positionCraftingPanel(panelDrag.left + event.clientX - panelDrag.x, panelDrag.top + event.clientY - panelDrag.y);
+	});
+	const stopPanelDrag = (event: PointerEvent): void => {
+		if (panelDrag?.pointerId !== event.pointerId) return;
+		panelDrag = null;
+		if (dragHandle?.hasPointerCapture(event.pointerId)) dragHandle.releasePointerCapture(event.pointerId);
+	};
+	dragHandle?.addEventListener("pointerup", stopPanelDrag);
+	dragHandle?.addEventListener("pointercancel", stopPanelDrag);
+	dragHandle?.addEventListener("lostpointercapture", () => { panelDrag = null; });
+	dragHandle?.addEventListener("keydown", (event) => {
+		const offsets: Record<string, [number, number]> = {
+			ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16],
+		};
+		const offset = offsets[event.key];
+		if (!offset) return;
+		event.preventDefault();
+		const rect = craftingDialog.getBoundingClientRect();
+		positionCraftingPanel(rect.left + offset[0], rect.top + offset[1]);
+	});
+	window.addEventListener("resize", () => {
+		if (!craftingDialog.open) return;
+		const rect = craftingDialog.getBoundingClientRect();
+		positionCraftingPanel(rect.left, rect.top);
+	});
+	craftingDialog.addEventListener("close", () => {
+		panelDrag = null;
+		if (toast.parentElement === craftingDialog) {
+			toast.hidden = true;
+			document.body.append(toast);
+		}
+	});
+
 	craftingTable.addEventListener("click", () => {
 		if (!state.rockMoved) return;
 		if (state.crafted) {
@@ -711,6 +765,10 @@ export function setupCtfIntro(): void {
 			return;
 		}
 		renderCrafting();
+		craftingDialog.style.removeProperty("left");
+		craftingDialog.style.removeProperty("top");
+		window.clearTimeout(toastTimer);
+		toast.hidden = true;
 		craftingDialog.showModal();
 	});
 

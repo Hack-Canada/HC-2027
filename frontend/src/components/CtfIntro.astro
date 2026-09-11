@@ -9,10 +9,10 @@ import craftingPanel from "../assets/ctf assets/Group 12.svg?url";
 // Keep natural materials on land, and the glue beside the wooden dock.
 const collectibles = [
 	{ id: "log-1", type: "log", label: "Log", target: "#hero", x: "81%", y: "58%", rotate: "-8deg" },
-	{ id: "stick-1", type: "stick", label: "Stick", target: "#hero", x: "93%", y: "64%", rotate: "18deg" },
+	{ id: "stick-1", type: "stick", label: "Stick", target: "[data-ctf-dock-items]", x: "10%", y: "24%", rotate: "18deg" },
 	{ id: "log-2", type: "log", label: "Log", target: "#about", x: "12%", y: "19%", rotate: "7deg" },
 	{ id: "glue-1", type: "glue", label: "Glue", target: "#last-year", x: "84%", y: "28%", rotate: "-5deg" },
-	{ id: "stick-2", type: "stick", label: "Stick", target: "#about", x: "30%", y: "82%", rotate: "-22deg" },
+	{ id: "stick-2", type: "stick", label: "Stick", target: "[data-ctf-dock-items]", x: "87%", y: "76%", rotate: "-22deg" },
 	{ id: "log-3", type: "log", label: "Log", target: "#about", x: "12%", y: "88%", rotate: "11deg" },
 ];
 ---
@@ -74,6 +74,7 @@ const collectibles = [
 	<div class="ctf-dialog-panel">
 		<header>
 			<h2 id="ctf-crafting-title">Crafting Table</h2>
+			<button type="button" class="ctf-crafting-drag-handle" data-ctf-crafting-drag aria-label="Move crafting panel. Drag or use arrow keys." title="Drag to move"></button>
 			<button type="button" class="ctf-close-button" data-ctf-close-crafting aria-label="Close crafting table">×</button>
 		</header>
 
@@ -351,7 +352,7 @@ const collectibles = [
 		z-index: 500;
 		left: 50%;
 		bottom: max(1rem, env(safe-area-inset-bottom));
-		width: min(34rem, calc(100vw - 1.5rem));
+		width: min(28rem, calc(100vw - 2.5rem));
 		aspect-ratio: 1025 / 214;
 		color: #543628;
 		background: var(--ctf-inventory-art) center / 100% 100% no-repeat;
@@ -985,6 +986,59 @@ const collectibles = [
 		box-shadow: none;
 	}
 
+	.ctf-crafting-drag-handle {
+		position: absolute;
+		z-index: 1;
+		left: 2%;
+		top: 6%;
+		width: 77%;
+		height: 10%;
+		border: 0;
+		border-radius: .5rem;
+		background: transparent;
+		cursor: grab;
+		touch-action: none;
+		user-select: none;
+	}
+	.ctf-crafting-drag-handle:active { cursor: grabbing; }
+	.ctf-crafting-drag-handle:focus-visible {
+		outline: 2px dashed #87562b;
+		outline-offset: -3px;
+	}
+
+	/* A modal is above the page's stacking contexts, so messages live inside it. */
+	.ctf-crafting-dialog > .ctf-toast {
+		position: absolute;
+		left: 54%;
+		top: 54%;
+		width: 32%;
+		padding: .5em;
+		border-width: 1px;
+		border-radius: .5rem;
+		font-size: clamp(.6rem, 1.4vw, .85rem);
+		transform: none;
+		animation: none;
+		pointer-events: none;
+	}
+
+	.ctf-dock-items {
+		position: absolute;
+		inset: 0;
+		z-index: 40;
+		pointer-events: none;
+	}
+	.ctf-dock-items .ctf-collectible { pointer-events: auto; }
+	@media (max-width: 399px) {
+		.ctf-dock-items [data-item-id="stick-1"] { left: 15%; }
+	}
+	@media (min-width: 400px) {
+		.ctf-dock-items {
+			inset: 28.16% auto auto .28%;
+			width: 93.13%;
+			aspect-ratio: 1341 / 1787;
+		}
+	}
+
 	.ctf-crafting-dialog header { margin: 0; padding: 0; border: 0; }
 	.ctf-crafting-dialog h2,
 	.ctf-crafting-dialog .ctf-panel-label,
@@ -1080,9 +1134,9 @@ const collectibles = [
 
 	.ctf-crafting-dialog .ctf-mc-status {
 		position: absolute;
-		left: 10%;
+		left: 10.61%;
 		top: 65%;
-		width: 70%;
+		width: 36.49%;
 		padding: 0;
 		margin: 0;
 		border: 0;
