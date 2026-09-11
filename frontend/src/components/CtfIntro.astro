@@ -217,6 +217,9 @@ const collectibles = [
 	.ctf-collectible:focus-visible {
 		filter: brightness(1.12);
 		transform: translate(-50%, -50%) rotate(0) scale(1.14);
+	}
+
+	.ctf-collectible:focus-visible {
 		outline: 3px solid #fff4a8;
 		outline-offset: 4px;
 	}
@@ -299,21 +302,6 @@ const collectibles = [
 		cursor: default;
 		opacity: 0;
 		visibility: hidden;
-	}
-
-	.ctf-crafting-table > span:last-child {
-		margin-top: .75rem;
-		padding: .5rem .85rem;
-		border-radius: 999px;
-		background: #fff7d7;
-		box-shadow: 0 4px 0 #a76539;
-		font: 900 .78rem/1 Inter, sans-serif;
-		opacity: 0;
-		transition: opacity .2s ease;
-	}
-
-	.ctf-crafting-table:not(:disabled) > span:last-child {
-		opacity: 1;
 	}
 
 	.ctf-crafting-table:not(:disabled):hover .ctf-table-top,
