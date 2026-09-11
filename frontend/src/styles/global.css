@@ -676,9 +676,11 @@ body {
     opacity 0.3s ease;
 }
 .mtt-coin:focus-visible {
-  outline: 3px solid #fffdf5;
-  outline-offset: 6px;
-  border-radius: 50%;
+  outline: none;
+}
+.mtt-coin:focus-visible .mtt-face-front > img,
+.mtt-coin:focus-visible .mtt-ring {
+  filter: brightness(1.15);
 }
 .mtt-coin.is-dim {
   opacity: 0 !important;
@@ -746,6 +748,10 @@ body {
 .mtt-name {
   position: relative;
   z-index: 1;
+  max-width: 76%;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   font-family: var(--font-display);
   font-size: 40px;
   line-height: 1;
@@ -899,6 +905,21 @@ body {
   text-shadow:
     0 2px 5px rgba(0, 25, 50, 0.7),
     0 0 14px rgba(0, 25, 50, 0.45);
+}
+.mtt-replay {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-shadow: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mtt-replay:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

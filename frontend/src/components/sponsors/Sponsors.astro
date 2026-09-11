@@ -1,119 +1,144 @@
 ---
-// ── Sponsors ──────────────────────────────────────────────────────────────────
-// The sponsor wall is built from three painterly "shelf" plaques — Website-Assets
-// IMG_1494 / 1495 / 1496, one per tier (HC-27 Web Design nodes 1039:50-71).
-//
-// Figma's own coordinates are NOT used verbatim here. On the artboard the plaques
-// overlap each other — the gold pair by 77px, the silver row by ~95px — and the
-// right-hand gold column sits at x=1389, off the 1440px canvas. Overlapping reads
-// as clutter once the plaques render as opaque art with painted white borders, so
-// the tiers are laid out on a proper grid instead: centred, with real gutters, and
-// smaller than the artboard boxes so the section breathes.
-//
-// Each box's height is exactly width / art-aspect, so `object-contain` fills it
-// with no dead space and the box *is* the painted band. That makes the gaps between
-// blocks real gaps, which is where the tier labels sit.
-//   art aspects — platinum 1360/144 = 9.444, gold 886/182 = 4.868, silver 466/178 = 2.618
-//
-// To fill a slot, give a bar a `logo` (path under /public) and a `name`.
-const sponsorTiers = [
+// Keep the original painted Gold plaques, with only the current sponsors.
+// Logos are local SVGs from each company's official website.
+const sponsors = [
   {
-    name: "Platinum",
-    art: "/figma/sponsor-bar-platinum.webp",
-    labelColor: "#e7ecf3",
-    labelSize: 46,
-    labelTop: 10600,
-    logoSize: 22,
-    logoHeight: 98,
-    // 1 across, 1200 wide, centred (margin 120)
-    bars: [
-      { left: 120, top: 10660, width: 1200, height: 127 },
-      { left: 120, top: 10823, width: 1200, height: 127 },
-      { left: 120, top: 10986, width: 1200, height: 127 },
-    ],
+    name: "Squarepoint Capital",
+    logo: "/sponsors/squarepoint-capital.svg",
+    url: "https://www.squarepoint-capital.com/",
   },
   {
-    name: "Gold",
-    art: "/figma/sponsor-bar-gold.webp",
-    labelColor: "#ffd76a",
-    labelSize: 44,
-    labelTop: 11180,
-    logoSize: 20,
-    logoHeight: 94,
-    // 2 across, 620 wide, 60 gutter, margin 70
-    bars: [
-      { left: 70, top: 11240, width: 620, height: 127 },
-      { left: 750, top: 11240, width: 620, height: 127 },
-      { left: 70, top: 11403, width: 620, height: 127 },
-      { left: 750, top: 11403, width: 620, height: 127 },
-    ],
+    name: "Cloudinary",
+    logo: "/sponsors/cloudinary.svg",
+    url: "https://cloudinary.com/",
   },
-  {
-    name: "Silver",
-    art: "/figma/sponsor-bar-silver.webp",
-    labelColor: "#cad7e1",
-    labelSize: 40,
-    labelTop: 11597,
-    logoSize: 18,
-    logoHeight: 90,
-    // 3 across, 400 wide, 50 gutters, margin 70
-    bars: [
-      { left: 70, top: 11657, width: 400, height: 153 },
-      { left: 520, top: 11657, width: 400, height: 153 },
-      { left: 970, top: 11657, width: 400, height: 153 },
-    ],
-  },
-].map((tier) => ({
-  ...tier,
-  bars: tier.bars.map((bar) => ({ ...bar, logo: null as string | null, name: null as string | null })),
-}));
+];
 ---
-<!-- ===== Sponsors: painterly shelf plaques, one logo slot per plaque ===== -->
-<p
-  id="sponsors"
-  class="[word-break:break-word] absolute font-display h-[212px] leading-[normal] left-[calc(50%-254px)] not-italic text-[#d3f9ff] text-[140px] text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] top-[10311px] w-[508px]"
-  style="scroll-margin-top: 96px;"
->
-  Sponsors
-</p>
-{sponsorTiers.map((tier) => (
-  <>
-    {/* Tier name, in the gap above the tier's first plaque. */}
-    <p
-      class="absolute left-1/2 -translate-x-1/2 font-display text-center whitespace-nowrap [text-shadow:0px_3px_8px_rgba(0,0,0,0.35)]"
-      style={`top:${tier.labelTop}px; font-size:${tier.labelSize}px; color:${tier.labelColor};`}
-    >{tier.name}</p>
-    {tier.bars.map((bar) => (
-      <div class="absolute" style={`left:${bar.left}px; top:${bar.top}px; width:${bar.width}px; height:${bar.height}px;`}>
+
+<section class="sponsor-wall" aria-labelledby="sponsors">
+  <h2 id="sponsors" class="sponsor-title font-display">Sponsors</h2>
+  <h3 class="sponsor-tier font-display">Gold</h3>
+
+  <div class="sponsor-grid">
+    {sponsors.map((sponsor) => (
+      <a
+        class="sponsor-plaque"
+        href={sponsor.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Visit ${sponsor.name}`}
+      >
         <img
-          src={tier.art}
+          src="/figma/sponsor-bar-gold.webp"
           alt=""
           aria-hidden="true"
+          width="886"
+          height="182"
           loading="lazy"
           decoding="async"
-          class="absolute inset-0 h-full w-full object-contain pointer-events-none"
+          class="sponsor-frame"
         />
-        {/* Tier-sized safe area: taller than the old 52% slot, but clear of the painted border. */}
-        <div
-          class="absolute left-1/2 top-1/2 flex w-[54%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
-          style={`height:${tier.logoHeight}px;`}
-        >
-          {bar.logo ? (
-            <img
-              src={bar.logo}
-              alt={bar.name ?? ""}
-              loading="lazy"
-              decoding="async"
-              class="block h-full w-full object-contain"
-            />
-          ) : (
-            <span
-              class="font-switzer font-semibold text-[#1d5871] text-center leading-tight"
-              style={`font-size:${tier.logoSize}px;`}
-            >Your logo here</span>
-          )}
-        </div>
-      </div>
+        <img
+          src={sponsor.logo}
+          alt={sponsor.name}
+          loading="lazy"
+          decoding="async"
+          class="sponsor-logo"
+        />
+      </a>
     ))}
-  </>
-))}
+  </div>
+
+  <p class="sponsor-coming-soon font-switzer">More coming soon</p>
+</section>
+
+<style>
+  .sponsor-wall {
+    position: absolute;
+    top: 10311px;
+    left: 70px;
+    width: 1300px;
+    text-align: center;
+  }
+
+  .sponsor-title {
+    height: 212px;
+    margin: 0;
+    color: #d3f9ff;
+    font-size: 140px;
+    line-height: normal;
+    scroll-margin-top: 96px;
+    text-shadow: 0 4px 6.4px rgb(0 0 0 / 25%);
+  }
+
+  .sponsor-tier {
+    margin: 77px 0 32px;
+    color: #ffd76a;
+    font-size: 52px;
+    line-height: 1.25;
+    text-shadow: 0 3px 8px rgb(0 0 0 / 35%);
+  }
+
+  .sponsor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 60px;
+    width: 1000px;
+    margin-inline: auto;
+  }
+
+  .sponsor-plaque {
+    position: relative;
+    display: grid;
+    aspect-ratio: 3 / 1;
+    place-items: center;
+    border-radius: 20px;
+  }
+
+  .sponsor-plaque:focus-visible {
+    outline: 4px solid #ffd76a;
+    outline-offset: 8px;
+  }
+
+  .sponsor-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+  }
+
+  .sponsor-logo {
+    position: relative;
+    width: 65%;
+    height: 70%;
+    object-fit: contain;
+  }
+
+  .sponsor-coming-soon {
+    margin: 56px 0 0;
+    color: #d3f9ff;
+    font-size: 40px;
+    line-height: 1.25;
+    text-shadow: 0 3px 8px rgb(0 0 0 / 35%);
+  }
+
+  @media (max-width: 699px) {
+    .sponsor-tier {
+      margin-bottom: 40px;
+      font-size: 80px;
+    }
+
+    .sponsor-grid {
+      width: 900px;
+      grid-template-columns: 1fr;
+      gap: 72px;
+    }
+
+    .sponsor-coming-soon {
+      margin-top: 64px;
+      font-size: 60px;
+    }
+  }
+</style>

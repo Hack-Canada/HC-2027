@@ -185,6 +185,7 @@ const { anchor, span = 1.8 } = Astro.props;
 
     measure();
     addEventListener("resize", measure);
+    addEventListener("dock-bridge:layout", measure);
     addEventListener("load", measure, { once: true });
     document.fonts?.ready?.then(measure);
     requestAnimationFrame(frame);
