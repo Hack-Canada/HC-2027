@@ -6,6 +6,8 @@
 // grid: 5 + 4 on desktop, 3 × 3 on tablet, and 2 + 2 + 2 + 2 + 1 on mobile.
 const JUDGE_HOLE = 197;
 const R = JUDGE_HOLE / 2;
+const judgingPrompt = ["Interested", "in", "judging?", "Email", "us"];
+const judgingEmail = "judge@hackcanada.org";
 
 // `hole` is the portrait window's position within its creature artwork. The
 // ordering also avoids putting the octopus's long left-reaching arms beside
@@ -16,22 +18,35 @@ const judges = [
   { art: "/figma/judge-starfish.webp",    creature: "Starfish",   w: 351, h: 395, hole: { dx: 63,  dy: 143 } },
   { art: "/figma/judge-manatee.webp",     creature: "Manatee",    w: 351, h: 308, hole: { dx: 27,  dy: 111 } },
   { art: "/figma/judge-seal.webp",        creature: "Seal",       w: 312, h: 395, hole: { dx: 57,  dy: 152 } },
+  // Second desktop row (temporarily disabled).
+  /*
   { art: "/figma/judge-octopus.webp",     creature: "Octopus",    w: 372, h: 387, hole: { dx: 176, dy: 18 } },
   { art: "/figma/judge-shark-front.webp", creature: "Shark",      w: 351, h: 333, hole: { dx: 66,  dy: 122 } },
   { art: "/figma/judge-shark-side.webp",  creature: "Shark",      w: 351, h: 300, hole: { dx: 77,  dy: 64 } },
   { art: "/figma/judge-pufferfish.webp",  creature: "Pufferfish", w: 329, h: 358, hole: { dx: 83,  dy: 99 } },
-].map((judge) => ({
+  */
+].map((judge, index) => ({
   ...judge,
-  name: "Firstname Lastname",
-  role: "Role · Company",
+  name: judgingPrompt[index] ?? "Coming soon",
+  isEmailLink: index === 3 || index === 4,
+  role: "Coming · Soon...",
   photo: null as string | null,
 }));
+
+// Align each row's labels beneath its lowest creature artwork.
+const rowArtBottom = (index: number, columns: number) => {
+  const start = Math.floor(index / columns) * columns;
+  return Math.max(...judges.slice(start, start + columns).map(
+    (judge) => Math.max(R, judge.h - judge.hole.dy - R),
+  ));
+};
 ---
 
 <!-- ===== Judges: responsive sea-creature portrait grid ===== -->
 <h2
   id="judges"
-  class="-translate-x-1/2 [word-break:break-word] absolute font-display h-[212px] leading-[normal] left-1/2 not-italic text-[#d3f9ff] text-[149px] text-center text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] top-[12146px] w-[454px]"
+  class="-translate-x-1/2 [word-break:break-word] absolute font-display h-[212px] leading-[normal] left-1/2 not-italic text-[#d3f9ff] text-[149px] text-center text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)] w-[454px]"
+  style="top:calc(12146px - var(--sponsor-space-reduction, 0px));"
 >
   Judges
 </h2>
@@ -46,6 +61,7 @@ const judges = [
         id={`judge-${index + 1}`}
         class="judge-card"
         aria-label={`${judge.name}, ${judge.role}`}
+        style={`--desktop-art-bottom:${rowArtBottom(index, 5)}px; --tablet-art-bottom:${rowArtBottom(index, 3)}px; --mobile-art-bottom:${rowArtBottom(index, 2)}px;`}
       >
         <div class="judge-visual">
           <div class="judge-bob">
@@ -83,7 +99,15 @@ const judges = [
 
         <div class="judge-label text-center">
           <p class="font-switzer font-bold text-white leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">
-            {judge.name}
+            {judge.isEmailLink && judgingEmail ? (
+              <a
+                href={`mailto:${judgingEmail}`}
+                aria-label="Email us about judging"
+                class="judge-contact"
+              >
+                {judge.name}
+              </a>
+            ) : judge.name}
           </p>
           <p class="font-switzer text-[#d3f9ff] leading-tight [text-shadow:0px_2px_5px_rgba(0,0,0,0.45)]">
             {judge.role}
@@ -104,7 +128,7 @@ const judges = [
     --role-size: 13px;
 
     position: absolute;
-    top: 12380px;
+    top: calc(12380px - var(--sponsor-space-reduction, 0px));
     left: 0;
     display: grid;
     grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -113,6 +137,7 @@ const judges = [
   }
 
   .judge-card {
+    --row-art-bottom: var(--desktop-art-bottom);
     position: relative;
     grid-column: span 2;
     min-width: 0;
@@ -125,8 +150,10 @@ const judges = [
   }
 
   .judge-visual {
+    --art-bottom: calc(var(--hole-y) + var(--row-art-bottom) * var(--judge-scale));
     position: relative;
-    height: var(--visual-h);
+    /* Keep 30% of the former empty space below the artwork. */
+    height: calc(var(--art-bottom) + (var(--visual-h) - var(--art-bottom)) * 0.3);
   }
 
   .judge-bob {
@@ -148,11 +175,26 @@ const judges = [
   .judge-label {
     box-sizing: border-box;
     width: 100%;
-    padding: 10px 14px 0;
+    padding: 3px 14px 0;
   }
 
   .judge-label p:first-child {
     font-size: var(--name-size);
+  }
+
+  .judge-contact {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .judge-contact:hover {
+    color: #d3f9ff;
+  }
+
+  .judge-contact:focus-visible {
+    outline: 2px solid #d3f9ff;
+    outline-offset: 4px;
+    border-radius: 2px;
   }
 
   .judge-label p:last-child {
@@ -184,6 +226,7 @@ const judges = [
 
     .judge-card,
     .judge-card:nth-child(6) {
+      --row-art-bottom: var(--tablet-art-bottom);
       grid-column: span 2;
     }
 
@@ -211,6 +254,7 @@ const judges = [
 
     .judge-card,
     .judge-card:nth-child(6) {
+      --row-art-bottom: var(--mobile-art-bottom);
       grid-column: span 2;
     }
 

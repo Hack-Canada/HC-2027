@@ -9,7 +9,7 @@ interface Props {
 
 const {
 	title = "Hack Canada 2027",
-	description = "Hack Canada — March 6-8, In Person. Canada's biggest beach-to-deep-sea hackathon adventure.",
+	description = "Hack Canada — January 8-10, 2027 | In-person event. Canada's biggest beach-to-deep-sea hackathon adventure.",
 } = Astro.props;
 ---
 
@@ -219,6 +219,7 @@ const {
 			if (pins.length) {
 				measurePins();
 				addEventListener("resize", measurePins);
+				addEventListener("dock-bridge:layout", measurePins);
 				// sectionTopAbs can drift if layout above a pin shifts without a
 				// resize (web fonts swapping, lazy images settling) — re-measure
 				// once more after those settle so the cached value doesn't go stale.
