@@ -259,7 +259,7 @@ const hackerProjectTwo = [
 								data-drag-id={`fact-${index}`}
 								class="drag-surface relative cursor-grab touch-none select-none [container-type:inline-size]"
 							>
-								<img
+								<img width={sticker.image.width} height={sticker.image.height} loading="lazy" decoding="async"
 									src={sticker.image.src}
 									alt=""
 									aria-hidden="true"
@@ -292,7 +292,7 @@ const hackerProjectTwo = [
 		<!-- Long Dock. -->
 		<div class="relative left-[-7.5%] -mt-20 aspect-[1341/1787] w-[115%] min-[400px]:static min-[400px]:left-auto min-[400px]:mt-0 min-[400px]:contents">
 			<div class="ctf-dock-items" data-ctf-dock-items></div>
-			<img
+			<img width={originalDock.width} height={originalDock.height} loading="lazy" decoding="async"
 				src={originalDock.src}
 				alt=""
 				aria-hidden="true"
@@ -316,7 +316,7 @@ const hackerProjectTwo = [
 					data-drag-id="dock-beaver"
 					class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
 				>
-					<img
+					<img width={dockBeaver.width} height={dockBeaver.height} loading="lazy" decoding="async"
 						data-alpha-mask
 						src={dockBeaver.src}
 						alt="HackCanada beaver in a net"
@@ -329,7 +329,7 @@ const hackerProjectTwo = [
 			<div class="pointer-events-none absolute inset-0 z-20 min-[400px]:contents" aria-hidden="true">
 				{
 					trailOne.map((step, index) => (
-						<img
+						<img width={walkTrail.width} height={walkTrail.height} loading="lazy" decoding="async"
 							data-trail-one
 							src={walkTrail.src}
 							alt=""
@@ -374,7 +374,7 @@ const hackerProjectTwo = [
 									class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
 								>
 									<div data-dock-photo-visual class="pointer-events-none w-full origin-center will-change-transform">
-										{'project' in piece && piece.project ? <ProjectCard image={piece.image} project={piece.project} /> : <img
+										{'project' in piece && piece.project ? <ProjectCard image={piece.image} project={piece.project} /> : <img width={piece.image.width} height={piece.image.height} loading="lazy" decoding="async"
 											src={piece.image.src}
 											alt={piece.alt}
 											draggable="false"
@@ -391,7 +391,7 @@ const hackerProjectTwo = [
 			<div class="pointer-events-none absolute inset-0 z-20 min-[400px]:contents" aria-hidden="true">
 				{
 					trailTwo.map((step, index) => (
-						<img
+						<img width={detailedWalkTrail.width} height={detailedWalkTrail.height} loading="lazy" decoding="async"
 							data-trail-two
 							data-beaver-path-point="dock-trail"
 							src={detailedWalkTrail.src}
@@ -433,7 +433,7 @@ const hackerProjectTwo = [
 					data-drag-id="bridge-beaver"
 					class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
 				>
-					<img
+					<img width={bridgeBeaver.width} height={bridgeBeaver.height} loading="lazy" decoding="async"
 						data-alpha-mask
 						data-beaver-original
 						src={bridgeBeaver.src}
@@ -452,7 +452,7 @@ const hackerProjectTwo = [
 	    <div data-dock-outgoing class="dock-outgoing" style={`background-image: url("${sandBackground.src}");`}>
 		<!-- Final dock: its own coordinate space keeps the sand extension from moving the photos. -->
 		<div data-ending-dock-scene class="relative left-[-7.5%] aspect-[1362/1114] w-[115%] min-[400px]:left-auto min-[400px]:aspect-[1440/1114] min-[400px]:w-full">
-			<img
+			<img width={endingDock.width} height={endingDock.height} loading="lazy" decoding="async"
 				data-ending-dock
 				src={endingDock.src}
 				alt=""
@@ -487,7 +487,7 @@ const hackerProjectTwo = [
 									class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
 								>
 									<div data-dock-photo-visual class="pointer-events-none w-full origin-center will-change-transform">
-										{'project' in piece && piece.project ? <ProjectCard image={piece.image} project={piece.project} /> : <img
+										{'project' in piece && piece.project ? <ProjectCard image={piece.image} project={piece.project} /> : <img width={piece.image.width} height={piece.image.height} loading="lazy" decoding="async"
 											src={piece.image.src}
 											alt={piece.alt}
 											draggable="false"
@@ -507,7 +507,7 @@ const hackerProjectTwo = [
 
 	<!-- Water -->
 	<div data-bridge-stage data-dock-incoming class="relative h-[calc(181.3vw-4.5rem)] overflow-hidden bg-[#2389e8] min-[400px]:h-auto min-[400px]:min-h-[105vw]">
-		<img
+		<img width={underseaBackground.width} height={underseaBackground.height} loading="lazy" decoding="async"
 			src={underseaBackground.src}
 			alt=""
 			aria-hidden="true"
@@ -520,7 +520,7 @@ const hackerProjectTwo = [
 			aria-hidden="true"
 		></div>
 
-		<img
+		<img width={waterSurface.width} height={waterSurface.height} loading="lazy" decoding="async"
 			src={waterSurface.src}
 			alt=""
 			aria-hidden="true"
@@ -535,7 +535,7 @@ const hackerProjectTwo = [
 		></span>
 
 		<div data-bridge-art class="pointer-events-none absolute top-0 left-[-25%] z-20 aspect-[1409/1703] w-[150%] min-[400px]:left-[2.15%] min-[400px]:w-[97.85%]">
-			<img
+			<img width={bridge.width} height={bridge.height} loading="lazy" decoding="async"
 				src={bridge.src}
 				alt="Wooden HackCanada bridge crossing from the beach into the water"
 				class="absolute inset-0 h-full w-full"
@@ -544,7 +544,7 @@ const hackerProjectTwo = [
 			<div class="absolute inset-0 z-10" aria-hidden="true">
 				{
 					bridgeTrail.map((step) => (
-						<img
+						<img width={walkTrail.width} height={walkTrail.height} loading="lazy" decoding="async"
 							src={walkTrail.src}
 							alt=""
 							class="absolute h-auto left-[var(--mobile-left)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:w-[var(--desktop-width)]"

@@ -12,7 +12,7 @@ const { image, project } = Astro.props;
 
 <article class="project-card" aria-label={project.name} data-project-source={project.source}>
   <h4 class="sr-only">{project.name}</h4>
-  <img src={image.src} alt="" aria-hidden="true" draggable="false" class="block h-auto w-full" />
+  <img width={image.width} height={image.height} loading="lazy" decoding="async" src={image.src} alt="" aria-hidden="true" draggable="false" class="block h-auto w-full" />
   <!-- Follow the original SVG's tilted 477 × 453 card without moving its art. -->
   <div
     class="project-card-copy"
