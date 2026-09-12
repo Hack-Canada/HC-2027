@@ -35,6 +35,14 @@ const {
 	<body>
 		<slot />
 		<script is:inline>
+			// Block browser image/link dragging while keeping intentional game drags.
+			document.addEventListener("dragstart", (event) => {
+				const target = event.target;
+				if (target instanceof Element && target.closest("img, svg, a") && !target.closest('[draggable="true"]')) {
+					event.preventDefault();
+				}
+			});
+
 			// Scale each fixed 1440px canvas down to fit the viewport and reserve
 			// the correct (scaled) height. A ResizeObserver keeps it correct even
 			// when the element gains its size after first paint (e.g. hidden pane).

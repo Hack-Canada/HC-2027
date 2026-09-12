@@ -66,7 +66,7 @@ import ripples from '../../assets/hero/ripples.webp';
 	</div>
 
 	{/* Headline. */}
-	<div class="pointer-events-none absolute top-[34%] left-[7.5%] z-20 text-white animate-[fade-in-up_0.8s_ease-out_500ms_both]">
+	<div class="pointer-events-none absolute top-[34%] left-[7.5%] z-40 text-white animate-[fade-in-up_0.8s_ease-out_500ms_both]">
 		<h1 class="londrina-solid-regular whitespace-nowrap text-[11.1vw] leading-[0.84]">Hack Canada</h1>
 		<p class="londrina-solid-regular mt-[1.5vw] whitespace-nowrap text-[2.22vw] font-bold">January 8-10, 2027 | In-person event</p>
 	</div>
@@ -82,20 +82,20 @@ import ripples from '../../assets/hero/ripples.webp';
 	</div>
 
 	{/* Boat hull + ripples, floating beneath the beaver. */}
-	<div class="boat-bob pointer-events-none absolute top-[62%] left-[6.5%] z-20 h-[25.2%] w-[42.9%] overflow-hidden">
+	<div data-ctf-boat-part class="boat-bob pointer-events-none absolute top-[62%] left-[6.5%] z-20 h-[25.2%] w-[42.9%] overflow-hidden">
 		<img src={ripples.src} alt="" class="absolute top-[-321.53%] left-[0.16%] h-[474.4%] w-[213.13%] max-w-none" />
 		<img src={boatBack.src} alt="" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
 	</div>
 
 	{/* Beaver and flag, kept as separate artwork layers for crisp scaling. */}
-	<div class="boat-bob pointer-events-none absolute top-[45%] left-[19.6%] z-20 h-[32.7%] w-[32.6%] overflow-hidden">
+	<div data-ctf-boat-part class="boat-bob pointer-events-none absolute top-[45%] left-[19.6%] z-20 h-[32.7%] w-[32.6%] overflow-hidden">
 		<img src={beaverStance.src} alt="Hack Canada beaver holding a flag" class="absolute top-[-41.29%] left-0 h-[141.36%] w-[139.82%] max-w-none" />
 		<img src={beaverPole.src} alt="" class="absolute top-[-41.98%] -left-[0.07%] h-[141.98%] w-[139.97%] max-w-none" />
 		<img src={beaverFlag.src} alt="" class="absolute top-[-41.55%] -left-[0.59%] h-[142.23%] w-[140.21%] max-w-none -rotate-[3.66deg]" />
 	</div>
 
 	{/* Boat bow, drawn above the beaver so it reads as standing inside the boat. */}
-	<div class="boat-bob-front pointer-events-none absolute top-[62%] left-[6.5%] z-30 h-[25.2%] w-[42.9%] overflow-hidden">
+	<div data-ctf-boat-part class="boat-bob-front pointer-events-none absolute top-[62%] left-[6.5%] z-30 h-[25.2%] w-[42.9%] overflow-hidden">
 		<img src={boatFront.src} alt="Wooden boat floating on the water" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
 	</div>
 
@@ -106,9 +106,6 @@ import ripples from '../../assets/hero/ripples.webp';
 		aria-label="Use the paddle to launch the beaver's boat"
 		class="absolute top-[57%] left-[5%] z-50 h-[31%] w-[46%] cursor-pointer rounded-[50%] border-0 bg-transparent outline-none focus-visible:ring-4 focus-visible:ring-[#fff2a8]"
 	>
-		<span class="absolute bottom-[2%] left-1/2 -translate-x-1/2 rounded-full bg-[#fff7d7] px-[clamp(.55rem,1.2vw,1rem)] py-[clamp(.35rem,.8vw,.65rem)] font-sans text-[clamp(.55rem,1vw,.9rem)] font-black whitespace-nowrap text-[#5b3b28] shadow-lg">
-			Use paddle
-		</span>
 	</button>
 
 	<button
@@ -143,7 +140,6 @@ import ripples from '../../assets/hero/ripples.webp';
 				</g>
 			</g>
 		</svg>
-		<span class="ctf-bottle-label">A message...</span>
 	</button>
 </section>
 

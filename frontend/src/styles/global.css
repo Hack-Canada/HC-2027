@@ -1,5 +1,25 @@
 @import "tailwindcss";
 
+/* Keep dragging around the illustrated scene from selecting page content. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 
 /* Fonts loaded via <link> in Layout.astro (Google Fonts + Fontshare) */
 @theme {
