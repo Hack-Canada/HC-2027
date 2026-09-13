@@ -453,7 +453,6 @@ export function setupCtfIntro(): void {
 			}, reducedMotion ? 20 : 340);
 			renderInventory();
 			renderCraftStatus();
-			showToast(MATERIAL_LABELS[material] + " collected.");
 		});
 	}
 

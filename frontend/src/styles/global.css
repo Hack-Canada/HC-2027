@@ -453,6 +453,13 @@ body {
  * come from a connected-component pass over the leaf art: the leaves are baked
  * into one PNG, so there is no per-leaf node to hang this off.
  */
+/* Scale the full plant around its base, including its question hit areas.
+   Short laptop viewports need extra room above the raised sea floor. */
+.faq-kelp.sea-floor {
+  transform-origin: var(--kelp-origin-x) var(--kelp-origin-y);
+  transform: translateY(calc(-1 * var(--floor-rise, 0px))) scale(calc(.9 * var(--fit, 1)));
+}
+
 .faq-item {
   position: absolute;
   container-type: inline-size;
