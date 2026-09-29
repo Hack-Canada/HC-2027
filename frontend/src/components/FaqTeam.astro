@@ -129,6 +129,12 @@ const kelp3 = [
   { id: "3034:27", src: "bg-leaves-1", x: 417, y: -24, w: 863.991, h: 929.531 },
   { id: "3034:26", src: "q-leaves-1", x: 439, y: 24, w: 820, h: 882 },
 ];
+// Keep artwork and question hit areas on the same ground-anchored scale.
+const kelpOrigin = (x: number, y: number, plantX: number) =>
+  `--kelp-origin-x:${plantX + 878.369 / 2 - x}px; --kelp-origin-y:${900 - y}px;`;
+const kelpLayerStyle = (layer: { x: number; y: number; w: number; h: number }, plantX: number) =>
+  `left:${layer.x}px; top:${layer.y}px; width:${layer.w}px; height:${layer.h}px; ${kelpOrigin(layer.x, layer.y, plantX)}`;
+
 const KELP1_CROP = "absolute left-[-0.03%] top-0 h-full w-[134.48%] max-w-none";
 // Same artwork as kelp 1 now, so it takes the same crop. Kept as its own name
 // so a future divergence has somewhere to go.
@@ -425,8 +431,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         {
           kelp3.map((l) => (
             <div
-              class="absolute sea-floor"
-              style={`left:${l.x}px; top:${l.y}px; width:${l.w}px; height:${l.h}px;`}
+              class="absolute sea-floor faq-kelp"
+              style={kelpLayerStyle(l, kelp3[0].x)}
               data-node-id={l.id}
             >
               <div class="absolute inset-0 overflow-hidden pointer-events-none">
@@ -453,8 +459,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
             const questionId = `faq-question-${index + 1}`;
             return (
               <div
-                class="faq-item sea-floor"
-                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; --faq-q-x:${f.textOffset?.x ?? 0}px; --faq-q-y:${f.textOffset?.y ?? 0}px;`}
+                class="faq-item sea-floor faq-kelp"
+                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; --faq-q-x:${f.textOffset?.x ?? 0}px; --faq-q-y:${f.textOffset?.y ?? 0}px; ${kelpOrigin(f.leaf.x0, f.leaf.y0, f.block === "lead" ? kelp3[0].x : f.leaf.x0 < kelp2[0].x ? kelp1[0].x : kelp2[0].x)}`}
               >
                 <button
                   class="faq-leaf"
@@ -688,8 +694,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
 
         <!-- 3002:21 · kelp 1 stem -->
         <div
-          class="absolute sea-floor"
-          style={`left:${kelp1[0].x}px; top:${kelp1[0].y}px; width:${kelp1[0].w}px; height:${kelp1[0].h}px;`}
+          class="absolute sea-floor faq-kelp"
+          style={kelpLayerStyle(kelp1[0], kelp1[0].x)}
           data-node-id={kelp1[0].id}
         >
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
@@ -746,8 +752,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
 
         <!-- 3002:43 · kelp 2 stem -->
         <div
-          class="absolute sea-floor"
-          style={`left:${kelp2[0].x}px; top:${kelp2[0].y}px; width:${kelp2[0].w}px; height:${kelp2[0].h}px;`}
+          class="absolute sea-floor faq-kelp"
+          style={kelpLayerStyle(kelp2[0], kelp2[0].x)}
           data-node-id={kelp2[0].id}
         >
           <div class="absolute inset-0 overflow-hidden pointer-events-none">
@@ -778,8 +784,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         {
           kelp1.slice(1).map((l) => (
             <div
-              class="absolute sea-floor"
-              style={`left:${l.x}px; top:${l.y}px; width:${l.w}px; height:${l.h}px;`}
+              class="absolute sea-floor faq-kelp"
+              style={kelpLayerStyle(l, kelp1[0].x)}
               data-node-id={l.id}
             >
               <div class="absolute inset-0 overflow-hidden pointer-events-none">
@@ -798,8 +804,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         {
           kelp2.slice(1).map((l) => (
             <div
-              class="absolute sea-floor"
-              style={`left:${l.x}px; top:${l.y}px; width:${l.w}px; height:${l.h}px;`}
+              class="absolute sea-floor faq-kelp"
+              style={kelpLayerStyle(l, kelp2[0].x)}
               data-node-id={l.id}
             >
               <div class="absolute inset-0 overflow-hidden pointer-events-none">
@@ -827,8 +833,8 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
             const questionId = `faq-question-${index + 1}`;
             return (
               <div
-                class="faq-item sea-floor"
-                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; --faq-q-x:${f.textOffset?.x ?? 0}px; --faq-q-y:${f.textOffset?.y ?? 0}px;`}
+                class="faq-item sea-floor faq-kelp"
+                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; --faq-q-x:${f.textOffset?.x ?? 0}px; --faq-q-y:${f.textOffset?.y ?? 0}px; ${kelpOrigin(f.leaf.x0, f.leaf.y0, f.block === "lead" ? kelp3[0].x : f.leaf.x0 < kelp2[0].x ? kelp1[0].x : kelp2[0].x)}`}
               >
                 <button
                   class="faq-leaf"

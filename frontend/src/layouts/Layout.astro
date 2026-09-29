@@ -1,13 +1,17 @@
 ---
 import "../styles/global.css";
+import PageLoader from "../components/PageLoader.astro";
+import favicon from "../assets/hc2027_insta_logo.png?url";
 
 
 interface Props {
 	title?: string;
 	description?: string;
+	showLoader?: boolean;
 }
 
 const {
+	showLoader = false,
 	title = "Hack Canada 2027",
 	description = "Hack Canada — January 8-10, 2027 | In-person event. Canada's biggest beach-to-deep-sea hackathon adventure.",
 } = Astro.props;
@@ -17,9 +21,19 @@ const {
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
+		{showLoader && <script is:inline>
+			// Run before first paint. No JavaScript means the site stays accessible.
+			document.documentElement.setAttribute('data-page-loading', '');
+			// Fail open even if a module, font, or image never finishes loading.
+			window.setTimeout(() => {
+				document.documentElement.removeAttribute('data-page-loading');
+				const content = document.querySelector('[data-page-content]');
+				if (content) content.inert = false;
+				document.querySelector('[data-page-loader]')?.remove();
+			}, 15000);
+		</script>}
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" type="image/png" href={favicon} />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
@@ -33,8 +47,17 @@ const {
 		/>
 	</head>
 	<body>
-		<slot />
+		{showLoader && <PageLoader />}
+		<div data-page-content style="display: contents"><slot /></div>
 		<script is:inline>
+			// Block browser image/link dragging while keeping intentional game drags.
+			document.addEventListener("dragstart", (event) => {
+				const target = event.target;
+				if (target instanceof Element && target.closest("img, svg, a") && !target.closest('[draggable="true"]')) {
+					event.preventDefault();
+				}
+			});
+
 			// Scale each fixed 1440px canvas down to fit the viewport and reserve
 			// the correct (scaled) height. A ResizeObserver keeps it correct even
 			// when the element gains its size after first paint (e.g. hidden pane).
