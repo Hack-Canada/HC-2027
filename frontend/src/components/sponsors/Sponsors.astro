@@ -1,51 +1,59 @@
 ---
-// Keep the original painted Gold plaques, with only the current sponsors.
 // Logos are local SVGs from each company's official website.
 const sponsors = [
   {
-    name: "Squarepoint Capital",
-    logo: "/sponsors/squarepoint-capital.svg",
-    url: "https://www.squarepoint-capital.com/",
-  },
-  {
+    tier: "Gold",
+    frame: "/figma/sponsor-bar-gold.webp",
     name: "Cloudinary",
     logo: "/sponsors/cloudinary.svg",
     url: "https://cloudinary.com/",
+  },
+  {
+    tier: "Silver",
+    frame: "/figma/sponsor-bar-silver.webp",
+    name: "Squarepoint Capital",
+    logo: "/sponsors/squarepoint-capital.svg",
+    url: "https://www.squarepoint-capital.com/",
   },
 ];
 ---
 
 <section class="sponsor-wall" aria-labelledby="sponsors">
   <h2 id="sponsors" class="sponsor-title font-display">Sponsors</h2>
-  <h3 class="sponsor-tier font-display">Gold</h3>
 
   <div class="sponsor-grid">
     {sponsors.map((sponsor) => (
-      <a
-        class="sponsor-plaque"
-        href={sponsor.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Visit ${sponsor.name}`}
-      >
-        <img
-          src="/figma/sponsor-bar-gold.webp"
-          alt=""
-          aria-hidden="true"
-          width="886"
-          height="182"
-          loading="lazy"
-          decoding="async"
-          class="sponsor-frame"
-        />
-        <img
-          src={sponsor.logo}
-          alt={sponsor.name}
-          loading="lazy"
-          decoding="async"
-          class="sponsor-logo"
-        />
-      </a>
+      <section aria-labelledby={`sponsor-tier-${sponsor.tier.toLowerCase()}`}>
+        <h3
+          id={`sponsor-tier-${sponsor.tier.toLowerCase()}`}
+          class:list={["sponsor-tier", "font-display", { "sponsor-tier-silver": sponsor.tier === "Silver" }]}
+        >{sponsor.tier}</h3>
+        <a
+          class="sponsor-plaque"
+          href={sponsor.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Visit ${sponsor.name}`}
+        >
+          <img
+            src={sponsor.frame}
+            alt=""
+            aria-hidden="true"
+            width="886"
+            height="182"
+            loading="lazy"
+            decoding="async"
+            class="sponsor-frame"
+          />
+          <img
+            src={sponsor.logo}
+            alt={sponsor.name}
+            loading="lazy"
+            decoding="async"
+            class="sponsor-logo"
+          />
+        </a>
+      </section>
     ))}
   </div>
 
@@ -87,6 +95,10 @@ const sponsors = [
     margin-inline: auto;
   }
 
+  .sponsor-tier-silver {
+    color: #e5edf4;
+  }
+
   .sponsor-plaque {
     position: relative;
     display: grid;
@@ -126,11 +138,12 @@ const sponsors = [
 
   @media (max-width: 699px) {
     .sponsor-tier {
-      margin-bottom: 40px;
+      margin: 0 0 40px;
       font-size: 80px;
     }
 
     .sponsor-grid {
+      margin-top: 77px;
       width: 900px;
       grid-template-columns: 1fr;
       gap: 72px;
