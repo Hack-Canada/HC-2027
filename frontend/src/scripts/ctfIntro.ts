@@ -468,8 +468,8 @@ export function setupCtfIntro(): void {
 		});
 
 		slot.addEventListener("dragover", (event) => {
-			// The browser protects payload data until drop. Inspect its type here.
-			if (!event.dataTransfer?.types.includes("text/ctf-item")) return;
+			// The payload is protected until drop; only its types are readable here.
+			if (state.crafted || !event.dataTransfer?.types.includes("text/ctf-item")) return;
 			event.preventDefault();
 			if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
 			slot.classList.add("is-drop-target");

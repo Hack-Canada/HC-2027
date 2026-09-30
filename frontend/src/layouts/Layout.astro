@@ -41,7 +41,7 @@ const {
 		<!-- Fonts: Londrina Solid (display) + Inter (body) from Google Fonts, Switzer from Fontshare -->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Libre+Baskerville:ital,wght@0,400..700;1,400..700&family=Londrina+Solid:wght@100;300;400;900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+		<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=Londrina+Solid:wght@100;300;400;900&display=swap" rel="stylesheet">
 		<link
 			href="https://api.fontshare.com/v2/css?f[]=switzer@700&display=swap"
 			rel="stylesheet"
@@ -236,7 +236,11 @@ const {
 					const top = p.sectionTopAbs - window.scrollY;
 					const scrolled = Math.min(Math.max(-top, 0), p.travel);
 					const progress = p.travel > 0 ? scrolled / p.travel : 0;
-					p.track.style.transform = `translateX(${-progress * p.panTravel}px) scale(${p.scale})`;
+					const transform = `translateX(${-progress * p.panTravel}px) scale(${p.scale})`;
+					if (transform !== p.lastTransform) {
+						p.track.style.transform = transform;
+						p.lastTransform = transform;
+					}
 				}
 			}
 

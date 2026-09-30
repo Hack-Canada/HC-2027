@@ -41,26 +41,26 @@ const trailThree = [
 	class="relative isolate z-10 -mt-[clamp(5rem,24vw,31rem)] h-auto w-full overflow-x-clip"
 >
     <!--background -->
-	<img
+	<img width={sandBackground.width} height={sandBackground.height} loading="lazy" decoding="async"
 		src={sandBackground.src}
 		alt="sand background"
-		class="static block h-auto w-full"
+		class="about-background static block h-auto w-full"
 	/>
 	<!-- The source artwork fades to transparent at its final pixels; this keeps the next sand canvas seamless. -->
 	<div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 h-8 bg-[#f8dfc7]"></div>
 
-	<div class="absolute inset-x-0 top-[clamp(5rem,24vw,31rem)] h-[calc(100%-clamp(5rem,24vw,31rem))]">
+	<div class="about-content absolute inset-x-0 top-[clamp(5rem,24vw,31rem)] h-[calc(100%-clamp(5rem,24vw,31rem))]">
     <!-- water -->
-    <img 
+    <img width={watergif.width} height={watergif.height} loading="lazy" decoding="async"
         src={watergif.src}
         alt="water moving"
-		class="absolute -right-[5%] top-[11.5%] z-10 h-[92%] w-auto"
+		class="about-wave absolute -right-[5%] top-[11.5%] z-10 h-[92%] w-auto"
     />
     <!-- footprint trail 1-->
-	<div class="pointer-events-none absolute inset-0 z-10">
+	<div class="about-trail-one pointer-events-none absolute inset-0 z-10">
 		{
 			trail.map((step) => (
-				<img
+				<img width={footprints.width} height={footprints.height} loading="lazy" decoding="async"
 					data-beaver-path-point="trail-one"
 					src={footprints.src}
 					alt="foot steps"
@@ -103,7 +103,7 @@ const trailThree = [
 					data-alpha-drag
 					class="pointer-events-auto relative aspect-square w-full cursor-grab touch-none select-none"
 				>
-					<img
+					<img width={beaverReactOne.width} height={beaverReactOne.height} loading="lazy" decoding="async"
 						data-alpha-mask
 						data-beaver-original
 						draggable="false"
@@ -117,7 +117,7 @@ const trailThree = [
     </div>
 	<!-- paragraph 1 -->
 	<article
-		class="londrina-solid-regular absolute top-[17.9%] left-[7.5%] z-10 w-[42%] text-[#B18C56]"
+		class="about-copy londrina-solid-regular absolute top-[17.9%] left-[7.5%] z-10 w-[42%] text-[#B18C56]"
 	>
 		<h2 class="text-[4.86vw] leading-none font-normal">
 			About Hack Canada
@@ -140,9 +140,9 @@ const trailThree = [
 		</div>
 	</article>
 	<!-- trail 2 -->
-	<div class="pointer-events-none absolute inset-0 z-10">
+	<div class="about-trail-two pointer-events-none absolute inset-0 z-10">
 		{trailTwo.map( (step) => {
-			return (<img 
+			return (<img width={footprints.width} height={footprints.height} loading="lazy" decoding="async"
 				data-beaver-path-point="trail-two"
 				src={footprints.src}
 				alt="foot steps"
@@ -183,7 +183,7 @@ const trailThree = [
 					data-alpha-drag
 					class="pointer-events-auto relative aspect-square w-full cursor-grab touch-none select-none"
 				>
-					<img
+					<img width={beaverIdleOne.width} height={beaverIdleOne.height} loading="lazy" decoding="async"
 						data-alpha-mask
 						data-beaver-original
 						draggable="false"
@@ -195,7 +195,7 @@ const trailThree = [
 			</div>
 		</div>
 		<!-- hacker images -->
-		 
+
 		<div
 			data-drag-layer
 			data-about-photo-layer
@@ -207,7 +207,7 @@ const trailThree = [
 					data-alpha-drag
 					class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
 				>
-					<img
+					<img width={hackerPicture2.width} height={hackerPicture2.height} loading="lazy" decoding="async"
 						data-alpha-mask
 						draggable="false"
 						src={hackerPicture2.src}
@@ -228,7 +228,7 @@ const trailThree = [
 					data-alpha-drag
 					class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
 				>
-					<img
+					<img width={hackerPicture1.width} height={hackerPicture1.height} loading="lazy" decoding="async"
 						data-alpha-mask
 						draggable="false"
 						src={hackerPicture1.src}
@@ -249,7 +249,7 @@ const trailThree = [
 					data-alpha-drag
 					class="pointer-events-auto cursor-default touch-pan-y select-none md:cursor-grab md:touch-none"
 				>
-					<img
+					<img width={hackerPicture3.width} height={hackerPicture3.height} loading="lazy" decoding="async"
 						data-alpha-mask
 						draggable="false"
 						src={hackerPicture3.src}
@@ -260,10 +260,10 @@ const trailThree = [
 			</div>
 		</div>
 	</div>
-	<div class="pointer-events-none absolute inset-0 z-20">
+	<div class="about-trail-three pointer-events-none absolute inset-0 z-20">
 		{trailThree.map( (step) => {
 			return (
-				<img
+				<img width={footprints.width} height={footprints.height} loading="lazy" decoding="async"
 					data-beaver-path-point="trail-three"
 					src={footprints.src}
 					alt="footprints"
@@ -303,7 +303,7 @@ const trailThree = [
 					data-alpha-drag
 					class="pointer-events-auto relative aspect-square w-full cursor-grab touch-none select-none"
 				>
-					<img
+					<img width={beaverReactTwo.width} height={beaverReactTwo.height} loading="lazy" decoding="async"
 						data-alpha-mask
 						data-beaver-original
 						draggable="false"
@@ -323,6 +323,44 @@ const trailThree = [
 	@media (min-width: 701px) {
 		[data-beaver-trail-root]:not([data-beaver-trail-ready]) [data-beaver-walker] {
 			visibility: hidden;
+		}
+	}
+	/* Let copy and photos reserve their own space on phones. The desktop
+	   artwork keeps its original coordinate system above this breakpoint. */
+	@media (max-width: 699px) {
+		#about { margin-top: -2rem; padding-top: 2rem; background: #f8dfc7; }
+		#about .about-background {
+			position: absolute;
+			inset: 0;
+			height: 100%;
+			object-fit: cover;
+		}
+		#about .about-content { position: relative; inset: auto; height: auto; }
+		#about .about-wave,
+		#about [data-beaver-path-point],
+		#about [data-beaver-walk-start],
+		#about [data-beaver-walk-end] { display: none; }
+		#about .about-trail-one,
+		#about .about-trail-three { position: relative; inset: auto; height: 5rem; }
+		#about .about-trail-one [data-beaver-walker] { top: 50%; left: 82%; }
+		#about .about-trail-three [data-beaver-walker] { top: 40%; left: 45%; }
+		#about .about-copy {
+			position: relative;
+			inset: auto;
+			width: auto;
+			margin: 0 1.5rem;
+			color: #725037;
+		}
+		#about .about-copy h2 { font-size: clamp(2rem, 6vw, 2.75rem); }
+		#about .about-copy > div { margin-top: 1.25rem; font-size: 1rem; line-height: 1.5; }
+		#about .about-copy p + p { margin-top: 1rem; }
+		#about .about-trail-two { position: relative; inset: auto; margin-top: 2rem; }
+		#about .about-trail-two > [data-beaver-walker] { top: 44%; left: 90%; }
+		#about [data-about-photo-layer] {
+			position: relative;
+			inset: auto;
+			width: 78%;
+			margin: 0 auto 1.5rem;
 		}
 	}
 </style>
