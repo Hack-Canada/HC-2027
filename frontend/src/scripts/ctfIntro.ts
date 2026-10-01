@@ -1,4 +1,4 @@
-type Material = "log" | "stick";
+type Material = "log" | "stick" | "glue";
 
 interface QuestState {
 	collected: Set<string>;
@@ -9,14 +9,15 @@ interface QuestState {
 	sailed: boolean;
 }
 
-const MATERIALS: Material[] = ["log", "stick"];
+const MATERIALS: Material[] = ["log", "stick", "glue"];
 const MATERIAL_LABELS: Record<Material, string> = {
 	log: "Log",
 	stick: "Stick",
+	glue: "Glue",
 };
 const RECIPE: Array<Material | null> = [
 	null, "stick", null,
-	null, "stick", null,
+	null, "stick", "glue",
 	"log", "log", "log",
 ];
 const TOTAL_MATERIALS = RECIPE.filter(Boolean).length;
@@ -24,7 +25,7 @@ const TOTAL_MATERIALS = RECIPE.filter(Boolean).length;
 function freshState(): QuestState {
 	return {
 		collected: new Set<string>(),
-		inventory: { log: 0, stick: 0 },
+		inventory: { log: 0, stick: 0, glue: 0 },
 		grid: Array<Material | null>(9).fill(null),
 		rockMoved: false,
 		crafted: false,
@@ -418,7 +419,7 @@ export function setupCtfIntro(): void {
 
 		state.crafted = true;
 		state.grid = Array<Material | null>(9).fill(null);
-		state.inventory = { log: 0, stick: 0 };
+		state.inventory = { log: 0, stick: 0, glue: 0 };
 		selectedMaterial = null;
 		craftingDialog.close();
 		renderInventory();
