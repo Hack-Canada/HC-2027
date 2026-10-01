@@ -15,12 +15,32 @@ const MATERIAL_LABELS: Record<Material, string> = {
 	stick: "Stick",
 	glue: "Glue",
 };
-const RECIPE: Array<Material | null> = [
+const PADDLE_SHAPE: Array<Material | null> = [
 	null, "stick", null,
-	null, "stick", "glue",
+	null, "stick", null,
 	"log", "log", "log",
 ];
-const TOTAL_MATERIALS = RECIPE.filter(Boolean).length;
+// Glue is not part of the shape: it can sit in any cell the paddle leaves empty.
+const TOTAL_MATERIALS = PADDLE_SHAPE.filter(Boolean).length + 1;
+
+function rotateGrid<T>(grid: T[]): T[] {
+	return grid.map((_, index) => grid[6 + Math.floor(index / 3) - (index % 3) * 3]);
+}
+
+function mirrorGrid<T>(grid: T[]): T[] {
+	return grid.map((_, index) => grid[index - (index % 3) + 2 - (index % 3)]);
+}
+
+// The paddle can be crafted in any rotation or mirrored.
+const PADDLE_ORIENTATIONS: Array<Array<Material | null>> = (() => {
+	const orientations: Array<Array<Material | null>> = [];
+	let shape = PADDLE_SHAPE;
+	for (let turn = 0; turn < 4; turn += 1) {
+		orientations.push(shape, mirrorGrid(shape));
+		shape = rotateGrid(shape);
+	}
+	return orientations;
+})();
 
 function freshState(): QuestState {
 	return {
@@ -184,7 +204,16 @@ export function setupCtfIntro(): void {
 	}
 
 	function isRecipeComplete(): boolean {
-		return RECIPE.every((material, index) => state.grid[index] === material);
+		if (state.grid.filter((material) => material === "glue").length !== 1) {
+			return false;
+		}
+		return PADDLE_ORIENTATIONS.some((shape) =>
+			shape.every((material, index) =>
+				material
+					? state.grid[index] === material
+					: state.grid[index] === null || state.grid[index] === "glue",
+			),
+		);
 	}
 
 	function renderInventory(): void {
@@ -317,7 +346,7 @@ export function setupCtfIntro(): void {
 				String(remaining) +
 				(remaining === 1 ? " more item." : " more items.");
 		} else if (filledSlots === 0) {
-			craftStatus.textContent = "Place items in the grid.";
+			craftStatus.textContent = "";
 		} else {
 			craftStatus.textContent = "Try another pattern.";
 		}
