@@ -1,19 +1,22 @@
 ---
 import wood from "../assets/ctf assets/log.webp?url";
 import sticks from "../assets/ctf assets/woodchips.webp?url";
+import glue from "../assets/ctf assets/glue.webp?url";
 import paddle from "../assets/ctf assets/paddle.webp?url";
 import inventory from "../assets/ctf assets/Group 13.svg?url";
 import craftingPanel from "../assets/ctf assets/Group 12.svg?url";
+import { GLUE_ENABLED } from "../scripts/ctfIntro";
 
-// Rest logs on land and scatter sticks along the wooden dock.
-const collectibles = [
+// Rest logs on land, scatter sticks along the wooden dock, and tuck the glue into Last Year.
+const allCollectibles = [
 	{ id: "log-1", type: "log", label: "Log", target: "#hero", x: "81%", y: "58%", rotate: "-28deg" },
 	{ id: "stick-1", type: "stick", label: "Stick", target: "[data-ctf-dock-items]", x: "10%", y: "24%", rotate: "12deg" },
 	{ id: "log-2", type: "log", label: "Log", target: "#about", x: "12%", y: "19%", rotate: "24deg" },
-
+	{ id: "glue-1", type: "glue", label: "Glue", target: "#last-year", x: "84%", y: "28%", rotate: "-5deg" },
 	{ id: "stick-2", type: "stick", label: "Stick", target: "[data-ctf-dock-items]", x: "87%", y: "76%", rotate: "-14deg" },
 	{ id: "log-3", type: "log", label: "Log", target: "#about", x: "12%", y: "88%", rotate: "-16deg" },
 ];
+const collectibles = allCollectibles.filter((item) => GLUE_ENABLED || item.type !== "glue");
 ---
 
 <div data-ctf-intro>
@@ -24,6 +27,9 @@ const collectibles = [
 			</symbol>
 			<symbol id="ctf-stick-icon" viewBox="0 0 64 64">
 				<image href={sticks} width="64" height="64" preserveAspectRatio="xMidYMid meet" />
+			</symbol>
+			<symbol id="ctf-glue-icon" viewBox="0 0 64 64">
+				<image href={glue} width="64" height="64" preserveAspectRatio="xMidYMid meet" />
 			</symbol>
 			<symbol id="ctf-paddle-icon" viewBox="0 0 80 80">
 				<image href={paddle} width="80" height="80" preserveAspectRatio="xMidYMid meet" />
@@ -106,7 +112,7 @@ const collectibles = [
 			</div>
 
 			<footer class="ctf-mc-status">
-				<p data-ctf-craft-status aria-live="polite">Place items in the grid.</p>
+				<p data-ctf-craft-status aria-live="polite"></p>
 			</footer>
 		</div>
 	</div>
