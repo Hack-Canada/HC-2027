@@ -1,0 +1,21 @@
+---
+const LINKTREE_URL = "https://linktr.ee/hackcanada2027";
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<meta http-equiv="refresh" content={`0; url=${LINKTREE_URL}`} />
+		<link rel="canonical" href={LINKTREE_URL} />
+		<title>Hack Canada Linktree</title>
+		<script is:inline define:vars={{ LINKTREE_URL }}>
+			window.location.replace(LINKTREE_URL);
+		</script>
+	</head>
+	<body>
+		<a href={LINKTREE_URL}>Continue to the Hack Canada Linktree</a>
+	</body>
+</html>
