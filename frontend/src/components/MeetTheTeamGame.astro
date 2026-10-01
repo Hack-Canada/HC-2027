@@ -125,16 +125,16 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
             <span class="mtt-coin-inner">
               {/* front — blank coin face, name written in per round */}
               <span class="mtt-face mtt-face-front">
-                <img alt="" decoding="async" src={`${A}/coin.webp`} />
+                <img loading="lazy" alt="" decoding="async" src={`${A}/coin.webp`} />
                 <span class="mtt-name" />
               </span>
               {/* back — cutout ring with the portrait showing through it */}
               <span class="mtt-face mtt-face-back">
                 <span class="mtt-portrait">
-                  <img class="mtt-photo" alt="" decoding="async" hidden />
+                  <img loading="lazy" class="mtt-photo" alt="" decoding="async" hidden />
                   <span class="mtt-avatar-fallback" />
                 </span>
-                <img class="mtt-ring" alt="" decoding="async" src={`${A}/coin-cutout.webp`} />
+                <img loading="lazy" class="mtt-ring" alt="" decoding="async" src={`${A}/coin-cutout.webp`} />
               </span>
             </span>
           </span>

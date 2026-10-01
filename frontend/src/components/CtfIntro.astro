@@ -1,7 +1,7 @@
 ---
-import wood from "../assets/ctf assets/log.svg?url";
-import sticks from "../assets/ctf assets/woodchips.svg?url";
-import paddle from "../assets/ctf assets/paddle.svg?url";
+import wood from "../assets/ctf assets/log.webp?url";
+import sticks from "../assets/ctf assets/woodchips.webp?url";
+import paddle from "../assets/ctf assets/paddle.webp?url";
 import inventory from "../assets/ctf assets/Group 13.svg?url";
 import craftingPanel from "../assets/ctf assets/Group 12.svg?url";
 
@@ -862,15 +862,12 @@ const collectibles = [
 		transform: rotate(-11deg);
 	}
 
-	[data-ctf-boat-part] {
-		will-change: transform, opacity;
-	}
-
 	.ctf-hero-action-overlay {
 		z-index: 620 !important;
 	}
 
 	[data-ctf-boat-part].ctf-sailing {
+		will-change: transform, opacity;
 		animation: ctf-sail-away 2.35s cubic-bezier(.35,.04,.25,1) forwards !important;
 	}
 
