@@ -1,5 +1,6 @@
 # HackCanada
 
+
 HackCanada is the official website for the HackCanada hackathon, hosted by HackathonsCanada. Built with Astro, TypeScript, and more to come!
 
 ## Getting Started

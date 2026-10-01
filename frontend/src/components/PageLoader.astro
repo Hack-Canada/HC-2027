@@ -1,0 +1,87 @@
+---
+import frame1 from '../assets/loader/loader_img1.svg?url';
+import frame2 from '../assets/loader/loader_img2.svg?url';
+import frame3 from '../assets/loader/loader_img3.svg?url';
+import frame4 from '../assets/loader/loader_img4.svg?url';
+const frames = [frame1, frame2, frame3, frame4];
+---
+
+<div class="page-loader" data-page-loader role="status" aria-live="polite" aria-label="Loading Hack Canada">
+  <div class="page-loader-content">
+    <div class="page-loader-frames" aria-hidden="true">
+      {frames.map((src, index) => (
+        <img src={src} alt="" width="106" height="105" loading="eager" fetchpriority="high" style={`--frame-delay: ${index * 0.3}s`} />
+      ))}
+    </div>
+    <p class="page-loader-title">Getting the coast ready…</p>
+    <progress data-page-progress max="100" value="0" aria-label="Page loading progress">0%</progress>
+    <span class="page-loader-percent" data-page-percent aria-hidden="true">0%</span>
+  </div>
+</div>
+
+<script is:inline>
+  // Lock interaction without changing the page's measurable layout underneath.
+  document.addEventListener('DOMContentLoaded', () => {
+    const content = document.querySelector('[data-page-content]');
+    if (content && document.documentElement.hasAttribute('data-page-loading')) content.inert = true;
+  }, { once: true });
+</script>
+
+<script>
+  import { setupPageLoader } from '../scripts/pageLoader';
+  setupPageLoader();
+</script>
+
+<style is:global>
+  html[data-page-loading] { overflow: hidden; }
+  .page-loader { display: none; }
+  html[data-page-loading] .page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    color: #553d29;
+    background: #fff2d6;
+    opacity: 1;
+    transition: opacity .2s ease;
+    overscroll-behavior: none;
+    touch-action: none;
+  }
+  html[data-page-loading] .page-loader.is-ready { opacity: 0; }
+  .page-loader-content { width: min(18rem, 100%); text-align: center; }
+  .page-loader-frames { position: relative; width: 132px; height: 132px; margin: 0 auto 1.25rem; }
+  .page-loader-frames img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    animation: loader-expression 1.2s steps(1, end) infinite;
+    animation-delay: var(--frame-delay);
+  }
+  .page-loader-title { margin: 0 0 1.25rem; font: 400 clamp(1.6rem, 4vw, 2rem)/1.2 'Londrina Solid', system-ui, sans-serif; }
+  .page-loader progress {
+    display: block;
+    appearance: none;
+    width: 100%;
+    height: 12px;
+    overflow: hidden;
+    border: 2px solid #6e5039;
+    border-radius: 999px;
+    background: #e8d8b6;
+    color: #83a956;
+  }
+  .page-loader progress::-webkit-progress-bar { background: #e8d8b6; }
+  .page-loader progress::-webkit-progress-value { background: #83a956; border-radius: 999px; transition: width .15s ease; }
+  .page-loader progress::-moz-progress-bar { background: #83a956; border-radius: 999px; }
+  .page-loader-percent { display: block; margin-top: .65rem; font: 700 .75rem/1.4 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  @keyframes loader-expression { 0%, 24.99% { opacity: 1; } 25%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .page-loader-frames img { animation: none; }
+    .page-loader-frames img:first-child { opacity: 1; }
+    html[data-page-loading] .page-loader, .page-loader progress::-webkit-progress-value { transition: none; }
+  }
+</style>

@@ -1,19 +1,6 @@
 ---
-// ── Global nav ──────────────────────────────────────────────────────────────
-// Rendered as a sibling to every page section in index.astro — deliberately
-// NOT nested inside Hero (or any other section), because Hero and every
-// section after it carries `isolate`, which forces its own stacking context.
-// `position: fixed` escapes normal-flow POSITIONING, but not stacking-context
-// MEMBERSHIP — a fixed element nested inside an `isolate`d ancestor still
-// paints within that ancestor's stacking context. Hero has no explicit
-// z-index (auto), while `#about` (and other later sections) carry an explicit
-// z-index — so any later `isolate`d section's stacking context paints entirely
-// above Hero's, burying anything fixed inside Hero (including this nav, when
-// it lived there) once scrolled past it. Living outside every section fixes
-// this the same way BubbleTransition.astro is deliberately kept outside them
-// for the identical reason (see its own top-of-file comment).
-import beaverIcon from '../assets/hero/beaver-icon.svg';
-import discordIcon from '../assets/hero/discord_regular.svg';
+import hackCanadaLogo from '../assets/hc2027_insta_logo.png';
+import xIcon from '../assets/hero/x.svg';
 import instagramIcon from '../assets/hero/instagram_regular.svg';
 import linkedinIcon from '../assets/hero/linkedin_regular.svg';
 import mailIcon from '../assets/hero/mail_open_regular.svg';
@@ -23,7 +10,7 @@ import mailIcon from '../assets/hero/mail_open_regular.svg';
 <nav
 	data-glass-nav
 	aria-label="Main navigation"
-	class="group fixed top-[clamp(0.625rem,2.1vw,2rem)] left-1/2 z-50 flex w-[77.8%] -translate-x-1/2 items-center gap-[clamp(0.25rem,1.1vw,1rem)] overflow-hidden rounded-full border border-white/30 bg-white/25 px-[clamp(0.5rem,1.67vw,1.5rem)] py-[clamp(0.125rem,0.55vw,0.5rem)] text-white shadow-sm backdrop-blur-md transition-[background-color,backdrop-filter,border-color,transform] duration-300 animate-[fade-in-up_0.8s_ease-out_600ms_both] max-[639px]:top-2 max-[639px]:w-[calc(100%_-_1rem)] max-[639px]:gap-1 max-[639px]:px-1.5 max-[639px]:py-1 [@media(hover:hover)]:hover:border-white/50 [@media(hover:hover)]:hover:bg-white/35 [@media(hover:hover)]:hover:backdrop-blur-lg"
+	class="group fixed top-[clamp(0.625rem,2.1vw,2rem)] left-1/2 z-50 flex w-[77.8%] translate-x-[-50%] translate-y-[var(--nav-y,0px)] items-center gap-[clamp(0.25rem,1.1vw,1rem)] overflow-hidden rounded-full border border-white/30 bg-white/25 px-[clamp(0.5rem,1.67vw,1.5rem)] py-[clamp(0.125rem,0.55vw,0.5rem)] text-white shadow-sm backdrop-blur-md transition-[background-color,backdrop-filter,border-color,translate] duration-700 ease-in-out animate-[fade-in_0.8s_ease-out_600ms_both] max-[639px]:top-2 max-[639px]:w-[calc(100%_-_1rem)] max-[639px]:gap-1 max-[639px]:px-1.5 max-[639px]:py-1 [@media(hover:hover)]:hover:border-white/50 [@media(hover:hover)]:hover:bg-white/35 [@media(hover:hover)]:hover:backdrop-blur-lg"
 >
 	{/* Cursor-follow shine — positioned via --mx/--my custom properties set by the script below. */}
 	<div
@@ -32,8 +19,8 @@ import mailIcon from '../assets/hero/mail_open_regular.svg';
 		style="background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.55), transparent 70%);"
 	></div>
 
-	<a data-nav-home href="#hero" class="relative flex shrink-0 items-center gap-2 no-underline max-[639px]:size-11 max-[639px]:justify-center">
-		<img src={beaverIcon.src} alt="" class="h-[clamp(0.65rem,2.78vw,2.5rem)] w-auto shrink-0 max-[639px]:h-8" />
+	<a data-nav-home href="#hero" aria-label="Hack Canada home" class="relative flex shrink-0 items-center gap-2 no-underline max-[639px]:size-11 max-[639px]:justify-center">
+		<img src={hackCanadaLogo.src} alt="Hack Canada" width="150" height="150" class="h-[clamp(0.65rem,2.78vw,2.5rem)] w-auto shrink-0 rounded-full max-[639px]:h-8" />
 	</a>
 	<div data-nav-links class="relative flex items-center gap-[clamp(0.375rem,1.67vw,1.5rem)] text-[clamp(0.35rem,1.25vw,1.125rem)] font-bold whitespace-nowrap max-[639px]:flex-1 max-[639px]:justify-around max-[639px]:gap-0 max-[639px]:text-xs">
 		<a href="#about" class="text-white no-underline max-[639px]:flex max-[639px]:min-h-11 max-[639px]:items-center max-[639px]:justify-center max-[639px]:px-1">About</a>
@@ -42,16 +29,16 @@ import mailIcon from '../assets/hero/mail_open_regular.svg';
 		<a href="#faq-team" data-team-link class="text-white no-underline max-[639px]:flex max-[639px]:min-h-11 max-[639px]:items-center max-[639px]:justify-center max-[639px]:px-1">Team</a>
 	</div>
 	<div data-nav-socials class="relative ml-auto flex shrink-0 items-center gap-[clamp(0rem,0.28vw,0.25rem)] max-[639px]:hidden">
-		<a href="#" aria-label="Discord" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
-			<img src={discordIcon.src} alt="" class="size-[clamp(0.4rem,1.39vw,1.25rem)]" />
+		<a href="https://x.com/hack_canada_" aria-label="X" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
+			<img src={xIcon.src} alt="" class="size-[clamp(0.4rem,1.39vw,1.25rem)]" />
 		</a>
-		<a href="#" aria-label="Instagram" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
+		<a href="https://www.instagram.com/hackcanada/" aria-label="Instagram" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
 			<img src={instagramIcon.src} alt="" class="size-[clamp(0.4rem,1.39vw,1.25rem)]" />
 		</a>
-		<a href="#" aria-label="LinkedIn" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
-			<img src={linkedinIcon.src} alt="" class="size-[clamp(0.4rem,1.39vw,1.25rem)]" />
+		<a href="https://www.linkedin.com/company/hack-canada" aria-label="LinkedIn" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
+			<img src={linkedinIcon.src} alt="" class="size-[clamp(0.3rem,1.04vw,0.94rem)]" />
 		</a>
-		<a href="#" aria-label="Email" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
+		<a href="mailto:hi@hackcanada.org" aria-label="Email" class="flex shrink-0 items-center justify-center rounded-full p-[clamp(0.0625rem,0.56vw,0.5rem)] opacity-90 transition-[opacity,background-color] hover:bg-white/15 hover:opacity-100">
 			<img src={mailIcon.src} alt="" class="size-[clamp(0.4rem,1.39vw,1.25rem)]" />
 		</a>
 	</div>
@@ -69,53 +56,20 @@ import mailIcon from '../assets/hero/mail_open_regular.svg';
 		});
 	}
 	if (glassNav) {
-		const showHideMq = window.matchMedia('(min-width: 640px)');
-		const heroEl = document.querySelector<HTMLElement>('#hero');
-		let alwaysShowBelow = 80;
-
-		function measureHero() {
-			alwaysShowBelow = heroEl ? heroEl.getBoundingClientRect().height : 80;
-		}
-
-		// Sampled periodically rather than reacting to every raw scroll event.
-		// Real trackpad/mouse-wheel scrolling delivers many small, sometimes
-		// noisy events (momentum, brief direction reversals) — an accumulator
-		// that resets on any single opposite-direction event can get stuck
-		// mid-gesture and never reach its hide threshold. Comparing net
-		// movement over a fixed short window is immune to that per-event
-		// noise and is the standard robust pattern for hide-on-scroll headers.
-		let sampledY = window.scrollY;
-		// Tracks whether the previous sample was still within Hero's "always show"
-		// range, so crossing out of it hides the nav immediately on that exact
-		// sample rather than waiting for a subsequent net-downward-scroll sample
-		// to happen to register (which could otherwise lag noticeably behind the
-		// Hero boundary, or on a slow scroll never even cross the 6px threshold).
-		let wasBelowHero = true;
-		function sample() {
-			if (!glassNav) return;
-			if (!showHideMq.matches) {
-				glassNav.style.transform = '';
-				sampledY = window.scrollY;
-				return;
-			}
-			const y = window.scrollY;
-			const belowHero = y < alwaysShowBelow;
-			if (belowHero) {
-				glassNav.style.transform = '';
-			} else if (wasBelowHero) {
-				glassNav.style.transform = 'translate(-50%, -150%)';
-			} else if (y - sampledY > 6) {
-				glassNav.style.transform = 'translate(-50%, -150%)';
-			} else if (y - sampledY < -6) {
-				glassNav.style.transform = '';
-			}
-			wasBelowHero = belowHero;
-			sampledY = y;
-		}
-		measureHero();
-		wasBelowHero = window.scrollY < alwaysShowBelow;
-		addEventListener('resize', measureHero);
-		setInterval(sample, 150);
+		let lastY = window.scrollY;
+		addEventListener(
+			'scroll',
+			() => {
+				const y = window.scrollY;
+				if (y < 40 || y < lastY) {
+					glassNav!.style.setProperty('--nav-y', '0px');
+				} else if (y > lastY) {
+					glassNav!.style.setProperty('--nav-y', 'calc(-100% - 60px)');
+				}
+				lastY = y;
+			},
+			{ passive: true },
+		);
 	}
 
 	// "Team" deep-links into the FAQ/Team pinned horizontal-scroll section,
@@ -153,14 +107,12 @@ import mailIcon from '../assets/hero/mail_open_regular.svg';
 </script>
 
 <style>
-	@keyframes fade-in-up {
+	@keyframes fade-in {
 		from {
 			opacity: 0;
-			transform: translateY(12px);
 		}
 		to {
 			opacity: 1;
-			transform: translateY(0);
 		}
 	}
 </style>

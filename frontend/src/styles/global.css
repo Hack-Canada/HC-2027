@@ -1,5 +1,25 @@
 @import "tailwindcss";
 
+/* Keep dragging around the illustrated scene from selecting page content. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 
 /* Fonts loaded via <link> in Layout.astro (Google Fonts + Fontshare) */
 @theme {
@@ -69,7 +89,21 @@ body {
   will-change: transform;
 }
 
-@media (max-width: 639px) {
+/*
+ * The pinned FAQ band is a 1440x893 frame, so on any viewport TALLER than that
+ * scales to, it cannot fill the screen on its own. Below this aspect the sticky
+ * paints the water column itself and the band's own .faq-water-tile layers are
+ * hidden — those tiles take their height from --mobile-sand-push against a
+ * fixed width, so stretching them far enough to cover a portrait tablet would
+ * distort the texture ~2x.
+ *
+ * 5/4 rather than the frame's own 1440/893 (1.61): that threshold sits right on
+ * top of 16:10 laptops, which would flip every MacBook to this treatment to
+ * close a 7px gap. Between 5/4 and 1.61 the band simply extends to the full
+ * viewport height instead — see WATER_BACKDROP_AR in Layout.astro, which must
+ * stay in step with this number.
+ */
+@media (max-aspect-ratio: 5 / 4) {
   .hpin-sticky {
     background-color: #2389e8;
     background-image: url("/figma/faq-team/undersea-bg.webp");
@@ -95,6 +129,38 @@ body {
     mask-image: linear-gradient(to bottom, #000 0%, #000 85%, transparent 100%);
   }
 
+  /*
+   * The water column above is one 400vh render anchored at -314.64vh, so its
+   * bottom row lands at 85.36vh. sandshore.webp is fully transparent above its
+   * shoreline and, once --mobile-sand-push drops the sea floor, the opaque sand
+   * does not begin until ~89vh — leaving ~34px (at 414x896) where neither layer
+   * paints and the flat background-color showed through as a hard blue band
+   * between the ocean and the beach.
+   *
+   * Closed the way .sand-skirt closes the matching gap under the sea floor: the
+   * SAME image mirrored, so the skirt's top row IS the column's bottom row and
+   * the join cannot be seen. Sized 100% 400vh to match the column's
+   * magnification exactly, and anchored to the box's bottom BEFORE the flip so
+   * that bottom row is what lands at the top. Both layers are measured in vh,
+   * so the join stays exact whatever vh resolves to. Height is 20vh rather
+   * than the 14.64vh that reaches the bottom exactly — the sticky is sized in
+   * px from innerHeight, which drifts from vh while a mobile toolbar shows, and
+   * the surplus is clipped by .hpin-sticky's overflow.
+   */
+  .hpin-sticky::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 85.36vh;
+    left: 0;
+    width: 100%;
+    height: 20vh;
+    pointer-events: none;
+    background: url("/figma/faq-team/undersea-bg.webp") center bottom / 100% 400vh
+      no-repeat;
+    transform: scaleY(-1);
+  }
+
   .hpin-sticky .hpin-track {
     z-index: 1;
     background-color: transparent;
@@ -104,7 +170,11 @@ body {
   .hpin-track .faq-water-tile {
     display: none;
   }
+}
 
+/* Phone-only typography: nudges tuned against a phone's text size, not against
+   the band geometry above, so these stay gated on width. */
+@media (max-width: 639px) {
   .faq-section-title {
     transform: translateY(160px);
   }
@@ -383,6 +453,13 @@ body {
  * come from a connected-component pass over the leaf art: the leaves are baked
  * into one PNG, so there is no per-leaf node to hang this off.
  */
+/* Scale the full plant around its base, including its question hit areas.
+   Short laptop viewports need extra room above the raised sea floor. */
+.faq-kelp.sea-floor {
+  transform-origin: var(--kelp-origin-x) var(--kelp-origin-y);
+  transform: translateY(calc(-1 * var(--floor-rise, 0px))) scale(calc(.9 * var(--fit, 1)));
+}
+
 .faq-item {
   position: absolute;
   container-type: inline-size;
@@ -626,9 +703,11 @@ body {
     opacity 0.3s ease;
 }
 .mtt-coin:focus-visible {
-  outline: 3px solid #fffdf5;
-  outline-offset: 6px;
-  border-radius: 50%;
+  outline: none;
+}
+.mtt-coin:focus-visible .mtt-face-front > img,
+.mtt-coin:focus-visible .mtt-ring {
+  filter: brightness(1.15);
 }
 .mtt-coin.is-dim {
   opacity: 0 !important;
@@ -696,6 +775,10 @@ body {
 .mtt-name {
   position: relative;
   z-index: 1;
+  max-width: 76%;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   font-family: var(--font-display);
   font-size: 40px;
   line-height: 1;
@@ -849,6 +932,21 @@ body {
   text-shadow:
     0 2px 5px rgba(0, 25, 50, 0.7),
     0 0 14px rgba(0, 25, 50, 0.45);
+}
+.mtt-replay {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-shadow: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mtt-replay:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

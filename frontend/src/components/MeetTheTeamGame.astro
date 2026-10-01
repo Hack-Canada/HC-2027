@@ -1,4 +1,6 @@
 ---
+import roster from "../data/team.json";
+
 // "Meet the Team" mini-game, rendered inside Desktop-2's frame in D2-LOCAL
 // coordinates so it pans and scales with the rest of the band.
 //
@@ -27,30 +29,7 @@
 // deliberately NOT in the stage — see the note on HUD below.
 const A = "/figma/faq-team";
 
-// ---------------------------------------------------------------------------
-// PLACEHOLDER CONTENT.
-//
-// The six real names are the ones given; the rest are invented purely so the
-// roster is bigger than the board and the round-to-round rotation is visible.
-// Every invented entry is flagged `placeholder: true` — delete those and drop in
-// the real roster, and nothing else has to change. Chip's portrait is the real
-// asset from the Website-Assets file; everyone else falls back to an initial on
-// a coloured disc. All fun facts are invented except Chip's.
-// ---------------------------------------------------------------------------
-const roster = [
-  { name: "Faiz", photo: null, tint: "#6ea8d8", fact: "Can solve a Rubik's cube one-handed in under a minute." },
-  { name: "Amy", photo: null, tint: "#e2879b", fact: "Has visited every province and territory in Canada." },
-  { name: "Aly", photo: null, tint: "#7fbf9a", fact: "Once ate fourteen pancakes in a single sitting." },
-  { name: "Linus", photo: null, tint: "#b493d6", fact: "Plays jazz piano and writes Rust for fun." },
-  { name: "Tenzin", photo: null, tint: "#e0a45e", fact: "Builds mechanical keyboards between marathons." },
-  { name: "Chip", photo: `${A}/chip.webp`, tint: "#d9a06a", fact: "Hack Canada's official mascot, and a very good beaver." },
-  { name: "Sam", photo: null, tint: "#79c2c7", fact: "Placeholder — swap in a real teammate.", placeholder: true },
-  { name: "Priya", photo: null, tint: "#d98fb4", fact: "Placeholder — swap in a real teammate.", placeholder: true },
-  { name: "Noah", photo: null, tint: "#8fa5db", fact: "Placeholder — swap in a real teammate.", placeholder: true },
-  { name: "Mei", photo: null, tint: "#8fc98a", fact: "Placeholder — swap in a real teammate.", placeholder: true },
-  { name: "Omar", photo: null, tint: "#dba36b", fact: "Placeholder — swap in a real teammate.", placeholder: true },
-  { name: "Ines", photo: null, tint: "#c095d9", fact: "Placeholder — swap in a real teammate.", placeholder: true },
-];
+// Submitted display names, quotes, links, and optimized local portraits.
 
 const BOARD = 6; // coins on screen at once
 
@@ -146,16 +125,16 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
             <span class="mtt-coin-inner">
               {/* front — blank coin face, name written in per round */}
               <span class="mtt-face mtt-face-front">
-                <img alt="" decoding="async" src={`${A}/coin.webp`} />
+                <img loading="lazy" alt="" decoding="async" src={`${A}/coin.webp`} />
                 <span class="mtt-name" />
               </span>
               {/* back — cutout ring with the portrait showing through it */}
               <span class="mtt-face mtt-face-back">
                 <span class="mtt-portrait">
-                  <img class="mtt-photo" alt="" decoding="async" hidden />
+                  <img loading="lazy" class="mtt-photo" alt="" decoding="async" hidden />
                   <span class="mtt-avatar-fallback" />
                 </span>
-                <img class="mtt-ring" alt="" decoding="async" src={`${A}/coin-cutout.webp`} />
+                <img loading="lazy" class="mtt-ring" alt="" decoding="async" src={`${A}/coin-cutout.webp`} />
               </span>
             </span>
           </span>
@@ -172,7 +151,9 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
       <div class="mtt-card-body">
         <h3 class="mtt-card-name"></h3>
         <p class="mtt-card-fact"></p>
-        <p class="mtt-card-hint">Click the coin to play again</p>
+        <p class="mtt-card-hint">
+          Click the coin to open their link · <button class="mtt-replay" type="button">Play again</button>
+        </p>
       </div>
     </div>
   </div>
@@ -252,8 +233,13 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
 
     // Write a roster entry onto one of the six permanent coin nodes.
     function dress(coin, member) {
-      coin.querySelector(".mtt-name").textContent = member.name;
+      const name = coin.querySelector(".mtt-name");
+      name.textContent = member.name;
+      // Keep full submitted names inside the coin without abbreviating them.
+      const longestWord = Math.max(...member.name.split(/\s+/).map((word) => word.length));
+      name.style.fontSize = longestWord > 10 ? "24px" : member.name.length > 9 ? "32px" : "40px";
       coin.setAttribute("aria-label", `Coin: ${member.name}`);
+      coin.removeAttribute("title");
       const portrait = coin.querySelector(".mtt-portrait");
       const photo = coin.querySelector(".mtt-photo");
       const fallback = coin.querySelector(".mtt-avatar-fallback");
@@ -392,6 +378,9 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
       coin.style.setProperty("--flip", "180deg");
 
       const member = roster[cast[i]];
+      const linkLabel = `Open ${member.name}'s link in a new tab`;
+      coin.setAttribute("aria-label", linkLabel);
+      coin.setAttribute("title", linkLabel);
       cardName.textContent = member.name;
       cardFact.textContent = member.fact;
       card.hidden = false;
@@ -412,7 +401,9 @@ const HUD = { w: HUD_W, x: TITLE.x + TITLE.w / 2 - HUD_W / 2, y: TITLE.y + TITLE
       const coin = e.currentTarget;
       const i = Number(coin.dataset.i);
       if (state === "reveal") {
-        if (coin.classList.contains("is-won")) replay();
+        if (coin.classList.contains("is-won")) {
+          window.open(roster[cast[i]].link, "_blank", "noopener,noreferrer");
+        }
         return;
       }
       if (state !== "round") return;

@@ -1,19 +1,18 @@
 ---
-import wood from "../assets/ctf assets/log.svg?url";
-import sticks from "../assets/ctf assets/woodchips.svg?url";
-import glue from "../assets/ctf assets/glue.svg?url";
-import paddle from "../assets/ctf assets/paddle.svg?url";
+import wood from "../assets/ctf assets/log.webp?url";
+import sticks from "../assets/ctf assets/woodchips.webp?url";
+import paddle from "../assets/ctf assets/paddle.webp?url";
 import inventory from "../assets/ctf assets/Group 13.svg?url";
 import craftingPanel from "../assets/ctf assets/Group 12.svg?url";
 
-// Keep natural materials on land, and the glue beside the wooden dock.
+// Rest logs on land and scatter sticks along the wooden dock.
 const collectibles = [
-	{ id: "log-1", type: "log", label: "Log", target: "#hero", x: "81%", y: "58%", rotate: "-8deg" },
-	{ id: "stick-1", type: "stick", label: "Stick", target: "#hero", x: "93%", y: "64%", rotate: "18deg" },
-	{ id: "log-2", type: "log", label: "Log", target: "#about", x: "12%", y: "19%", rotate: "7deg" },
-	{ id: "glue-1", type: "glue", label: "Glue", target: "#last-year", x: "84%", y: "28%", rotate: "-5deg" },
-	{ id: "stick-2", type: "stick", label: "Stick", target: "#about", x: "30%", y: "82%", rotate: "-22deg" },
-	{ id: "log-3", type: "log", label: "Log", target: "#about", x: "12%", y: "88%", rotate: "11deg" },
+	{ id: "log-1", type: "log", label: "Log", target: "#hero", x: "81%", y: "58%", rotate: "-28deg" },
+	{ id: "stick-1", type: "stick", label: "Stick", target: "[data-ctf-dock-items]", x: "10%", y: "24%", rotate: "12deg" },
+	{ id: "log-2", type: "log", label: "Log", target: "#about", x: "12%", y: "19%", rotate: "24deg" },
+
+	{ id: "stick-2", type: "stick", label: "Stick", target: "[data-ctf-dock-items]", x: "87%", y: "76%", rotate: "-14deg" },
+	{ id: "log-3", type: "log", label: "Log", target: "#about", x: "12%", y: "88%", rotate: "-16deg" },
 ];
 ---
 
@@ -25,9 +24,6 @@ const collectibles = [
 			</symbol>
 			<symbol id="ctf-stick-icon" viewBox="0 0 64 64">
 				<image href={sticks} width="64" height="64" preserveAspectRatio="xMidYMid meet" />
-			</symbol>
-			<symbol id="ctf-glue-icon" viewBox="0 0 64 64">
-				<image href={glue} width="64" height="64" preserveAspectRatio="xMidYMid meet" />
 			</symbol>
 			<symbol id="ctf-paddle-icon" viewBox="0 0 80 80">
 				<image href={paddle} width="80" height="80" preserveAspectRatio="xMidYMid meet" />
@@ -57,10 +53,6 @@ const collectibles = [
 </div>
 
 <aside style={`--ctf-inventory-art: url("${inventory}")`} class="ctf-inventory" data-ctf-inventory hidden aria-label="CTF inventory">
-	<div class="ctf-inventory-heading">
-		<span data-ctf-progress>0/6 materials</span>
-		<button type="button" data-ctf-reset aria-label="Reset the CTF quest">Reset</button>
-	</div>
 	<div class="ctf-inventory-slots" data-ctf-inventory-slots></div>
 </aside>
 
@@ -74,6 +66,7 @@ const collectibles = [
 	<div class="ctf-dialog-panel">
 		<header>
 			<h2 id="ctf-crafting-title">Crafting Table</h2>
+			<button type="button" class="ctf-crafting-drag-handle" data-ctf-crafting-drag aria-label="Move crafting panel. Drag or use arrow keys." title="Drag to move"></button>
 			<button type="button" class="ctf-close-button" data-ctf-close-crafting aria-label="Close crafting table">×</button>
 		</header>
 
@@ -138,7 +131,6 @@ const collectibles = [
 			<div class="ctf-map-copy">
 				<p class="ctf-map-kicker">Recovered from the northern tide</p>
 				<h2 id="ctf-unlock-title">Shipwrecked</h2>
-				<p class="ctf-map-whisper">The tide remembers every name.</p>
 				<a
 					href="https://ctf.hackcanada.org/"
 					target="_blank"
@@ -216,7 +208,7 @@ const collectibles = [
 	.ctf-collectible:hover,
 	.ctf-collectible:focus-visible {
 		filter: brightness(1.12);
-		transform: translate(-50%, -50%) rotate(0) scale(1.14);
+		transform: translate(-50%, -50%) rotate(var(--ctf-rotate)) scale(1.08);
 	}
 
 	.ctf-collectible:focus-visible {
@@ -351,35 +343,11 @@ const collectibles = [
 		z-index: 500;
 		left: 50%;
 		bottom: max(1rem, env(safe-area-inset-bottom));
-		width: min(34rem, calc(100vw - 1.5rem));
+		width: min(28rem, calc(100vw - 2.5rem));
 		aspect-ratio: 1025 / 214;
 		color: #543628;
 		background: var(--ctf-inventory-art) center / 100% 100% no-repeat;
 		transform: translateX(-50%);
-	}
-
-	.ctf-inventory-heading {
-		position: absolute;
-		top: 0;
-		right: 0;
-		display: flex;
-		align-items: center;
-		gap: .65rem;
-		padding: .2rem .35rem .2rem .6rem;
-		border-radius: .55rem;
-		background: rgba(251,246,236,.94);
-		box-shadow: 0 2px 8px rgba(79,50,50,.12);
-		font: 800 clamp(.6rem, 1.7vw, .75rem)/1.2 Inter, sans-serif;
-	}
-
-	.ctf-inventory-heading button {
-		padding: .15rem .25rem;
-		border: 0;
-		color: inherit;
-		background: transparent;
-		font: inherit;
-		text-decoration: underline;
-		cursor: pointer;
 	}
 
 	.ctf-inventory-slots {
@@ -413,6 +381,17 @@ const collectibles = [
 		aspect-ratio: 154.497 / 152.817;
 	}
 
+	.ctf-item-count {
+		position: absolute;
+		z-index: 1;
+		right: 8%;
+		bottom: 5%;
+		color: #fff7d7;
+		font: 900 clamp(.75rem, 1.2vw, 1.05rem)/1 ui-monospace, monospace;
+		text-shadow: -1px -1px 0 #5b3b28, 1px -1px 0 #5b3b28, -1px 1px 0 #5b3b28, 1px 1px 0 #5b3b28;
+		pointer-events: none;
+	}
+
 	.ctf-generated-icon {
 		display: grid;
 		place-items: center;
@@ -428,14 +407,6 @@ const collectibles = [
 		filter: drop-shadow(0 3px 2px rgba(0,0,0,.25));
 	}
 
-	.ctf-item-count {
-		position: absolute;
-		right: .14rem;
-		bottom: .08rem;
-		color: white;
-		font: 900 clamp(.62rem, 1.7vw, .85rem)/1 Inter, sans-serif;
-		text-shadow: -1px -1px #241a15, 1px -1px #241a15, -1px 1px #241a15, 1px 1px #241a15;
-	}
 
 	.ctf-toast {
 		position: fixed;
@@ -689,22 +660,6 @@ const collectibles = [
 		animation: ctf-bottle-bob 2.8s ease-in-out infinite;
 	}
 
-	.ctf-bottle-label {
-		position: absolute;
-		left: 50%;
-		bottom: -.1rem;
-		padding: .45rem .7rem;
-		border: 2px solid #274750;
-		border-radius: 999px;
-		color: #e9ffff;
-		background: rgba(18, 51, 59, .9);
-		box-shadow: 0 7px 18px rgba(9, 37, 44, .3);
-		font: 800 clamp(.55rem, 1vw, .76rem)/1 ui-monospace, monospace;
-		letter-spacing: .06em;
-		white-space: nowrap;
-		transform: translateX(-50%);
-	}
-
 	.ctf-message-bottle:hover .ctf-bottle-art,
 	.ctf-message-bottle:focus-visible .ctf-bottle-art {
 		filter: brightness(1.12) drop-shadow(0 15px 10px rgba(16, 56, 65, .42));
@@ -806,8 +761,7 @@ const collectibles = [
 		gap: .75rem;
 	}
 
-	.ctf-map-kicker,
-	.ctf-map-whisper {
+	.ctf-map-kicker {
 		margin: 0;
 		font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
 	}
@@ -831,12 +785,6 @@ const collectibles = [
 		text-transform: uppercase;
 		white-space: nowrap;
 		text-shadow: 3px 4px 0 rgba(104, 71, 43, .28);
-	}
-
-	.ctf-map-whisper {
-		color: #4e3c2b;
-		font-size: clamp(.8rem, 2vw, 1rem);
-		font-style: italic;
 	}
 
 	.ctf-map-link {
@@ -914,15 +862,12 @@ const collectibles = [
 		transform: rotate(-11deg);
 	}
 
-	[data-ctf-boat-part] {
-		will-change: transform, opacity;
-	}
-
 	.ctf-hero-action-overlay {
 		z-index: 620 !important;
 	}
 
 	[data-ctf-boat-part].ctf-sailing {
+		will-change: transform, opacity;
 		animation: ctf-sail-away 2.35s cubic-bezier(.35,.04,.25,1) forwards !important;
 	}
 
@@ -937,6 +882,19 @@ const collectibles = [
 		100% { opacity: 0; transform: translateX(115vw) translateY(-2vw) rotate(3deg); }
 	}
 
+	@media (width <= 700px) {
+		[data-ctf-collectible],
+		[data-ctf-inventory],
+		[data-ctf-toast],
+		[data-ctf-paddle],
+		[data-ctf-boat-target],
+		[data-ctf-shipwrecked],
+		.ctf-dig-site,
+		.ctf-dialog {
+			display: none !important;
+		}
+	}
+
 	@media (max-width: 640px) {
 		.ctf-collectible {
 			width: 3.45rem;
@@ -946,10 +904,6 @@ const collectibles = [
 			bottom: max(.45rem, env(safe-area-inset-bottom));
 		}
 
-		.ctf-inventory-heading {
-			gap: .4rem;
-			font-size: .6rem;
-		}
 
 		.ctf-crafting-layout {
 			grid-template-columns: 1fr;
@@ -987,6 +941,59 @@ const collectibles = [
 		border-radius: 0;
 		background: var(--ctf-crafting-art) center / 100% 100% no-repeat;
 		box-shadow: none;
+	}
+
+	.ctf-crafting-drag-handle {
+		position: absolute;
+		z-index: 1;
+		left: 2%;
+		top: 6%;
+		width: 77%;
+		height: 10%;
+		border: 0;
+		border-radius: .5rem;
+		background: transparent;
+		cursor: grab;
+		touch-action: none;
+		user-select: none;
+	}
+	.ctf-crafting-drag-handle:active { cursor: grabbing; }
+	.ctf-crafting-drag-handle:focus-visible {
+		outline: 2px dashed #87562b;
+		outline-offset: -3px;
+	}
+
+	/* A modal is above the page's stacking contexts, so messages live inside it. */
+	.ctf-crafting-dialog > .ctf-toast {
+		position: absolute;
+		left: 54%;
+		top: 54%;
+		width: 32%;
+		padding: .5em;
+		border-width: 1px;
+		border-radius: .5rem;
+		font-size: clamp(.6rem, 1.4vw, .85rem);
+		transform: none;
+		animation: none;
+		pointer-events: none;
+	}
+
+	.ctf-dock-items {
+		position: absolute;
+		inset: 0;
+		z-index: 40;
+		pointer-events: none;
+	}
+	.ctf-dock-items .ctf-collectible { pointer-events: auto; }
+	@media (max-width: 399px) {
+		.ctf-dock-items [data-item-id="stick-1"] { left: 15%; }
+	}
+	@media (min-width: 400px) {
+		.ctf-dock-items {
+			inset: 28.16% auto auto .28%;
+			width: 93.13%;
+			aspect-ratio: 1341 / 1787;
+		}
 	}
 
 	.ctf-crafting-dialog header { margin: 0; padding: 0; border: 0; }
@@ -1084,9 +1091,9 @@ const collectibles = [
 
 	.ctf-crafting-dialog .ctf-mc-status {
 		position: absolute;
-		left: 10%;
+		left: 10.61%;
 		top: 65%;
-		width: 70%;
+		width: 36.49%;
 		padding: 0;
 		margin: 0;
 		border: 0;

@@ -16,6 +16,8 @@ import walkTrail from '../../assets/about/footsteps-simple.webp';
 import detailedWalkTrail from '../../assets/about/footsteps-detailed.webp';
 import bridge from '../../assets/about/bridge.webp';
 import underseaBackground from '../../assets/undersea-background-1.webp';
+import ProjectCard from './ProjectCard.astro';
+import { featuredProjects } from '../../data/featuredProjects';
 
 // Hacker project 1
 import hackerProject1Card from '../../assets/about/Group 7.svg';
@@ -143,6 +145,7 @@ const hackerProjectOne = [
 	{
 		id: 'project-one-card',
 		image: hackerProject1Card,
+		project: featuredProjects.wallhacks,
 		alt: 'Wallhacks project information card',
 		mobileLeft: '68%',
 		mobileTop: '40%',
@@ -184,12 +187,13 @@ const hackerProjectTwo = [
 	{
 		id: 'project-two-card',
 		image: hackerProject2Card,
+		project: featuredProjects.ember,
 		alt: 'Ember project information card',
 		mobileLeft: '36%',
 		mobileTop: '20%',
 		mobileWidth: '40%',
 		desktopLeft: '35.54%',
-		desktopTop: '81.75%',
+		desktopTop: '19.99%',
 		desktopWidth: '34.97%',
 		rotate: '-3.48deg',
 	},
@@ -202,7 +206,7 @@ const hackerProjectTwo = [
 		mobileWidth: '37%',
 		tabletWidth: '37%',
 		desktopLeft: '66.98%',
-		desktopTop: '80.34%',
+		desktopTop: '15.46%',
 		desktopWidth: '31.31%',
 		rotate: '2.35deg',
 	},
@@ -215,7 +219,7 @@ const hackerProjectTwo = [
 		mobileWidth: '47%',
 		tabletWidth: '46%',
 		desktopLeft: '55.46%',
-		desktopTop: '89.97%',
+		desktopTop: '46.41%',
 		desktopWidth: '40.78%',
 		rotate: '-5.38deg',
 	},
@@ -231,7 +235,7 @@ const hackerProjectTwo = [
 	<!-- Sand -->
 	<div
 		class="relative bg-[#f8dfc7] bg-cover bg-center min-[400px]:aspect-[1440/3580] min-[400px]:bg-[length:100%_100%]"
-		style={`background-image: url(${sandBackground.src});`}
+		style={`background-image: url("${sandBackground.src}");`}
 	>
 		<div class="relative z-10 px-4 pt-10 pb-14 min-[400px]:contents">
 			<h2
@@ -255,7 +259,7 @@ const hackerProjectTwo = [
 								data-drag-id={`fact-${index}`}
 								class="drag-surface relative cursor-grab touch-none select-none [container-type:inline-size]"
 							>
-								<img
+								<img width={sticker.image.width} height={sticker.image.height} loading="lazy" decoding="async"
 									src={sticker.image.src}
 									alt=""
 									aria-hidden="true"
@@ -287,7 +291,8 @@ const hackerProjectTwo = [
 
 		<!-- Long Dock. -->
 		<div class="relative left-[-7.5%] -mt-20 aspect-[1341/1787] w-[115%] min-[400px]:static min-[400px]:left-auto min-[400px]:mt-0 min-[400px]:contents">
-			<img
+			<div class="ctf-dock-items" data-ctf-dock-items></div>
+			<img width={originalDock.width} height={originalDock.height} loading="lazy" decoding="async"
 				src={originalDock.src}
 				alt=""
 				aria-hidden="true"
@@ -311,7 +316,7 @@ const hackerProjectTwo = [
 					data-drag-id="dock-beaver"
 					class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
 				>
-					<img
+					<img width={dockBeaver.width} height={dockBeaver.height} loading="lazy" decoding="async"
 						data-alpha-mask
 						src={dockBeaver.src}
 						alt="HackCanada beaver in a net"
@@ -324,7 +329,7 @@ const hackerProjectTwo = [
 			<div class="pointer-events-none absolute inset-0 z-20 min-[400px]:contents" aria-hidden="true">
 				{
 					trailOne.map((step, index) => (
-						<img
+						<img width={walkTrail.width} height={walkTrail.height} loading="lazy" decoding="async"
 							data-trail-one
 							src={walkTrail.src}
 							alt=""
@@ -369,12 +374,12 @@ const hackerProjectTwo = [
 									class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
 								>
 									<div data-dock-photo-visual class="pointer-events-none w-full origin-center will-change-transform">
-										<img
+										{'project' in piece && piece.project ? <ProjectCard image={piece.image} project={piece.project} /> : <img width={piece.image.width} height={piece.image.height} loading="lazy" decoding="async"
 											src={piece.image.src}
 											alt={piece.alt}
 											draggable="false"
 											class="block h-auto w-full"
-										/>
+										/>}
 									</div>
 								</div>
 							</div>
@@ -386,7 +391,7 @@ const hackerProjectTwo = [
 			<div class="pointer-events-none absolute inset-0 z-20 min-[400px]:contents" aria-hidden="true">
 				{
 					trailTwo.map((step, index) => (
-						<img
+						<img width={detailedWalkTrail.width} height={detailedWalkTrail.height} loading="lazy" decoding="async"
 							data-trail-two
 							data-beaver-path-point="dock-trail"
 							src={detailedWalkTrail.src}
@@ -428,7 +433,7 @@ const hackerProjectTwo = [
 					data-drag-id="bridge-beaver"
 					class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
 				>
-					<img
+					<img width={bridgeBeaver.width} height={bridgeBeaver.height} loading="lazy" decoding="async"
 						data-alpha-mask
 						data-beaver-original
 						src={bridgeBeaver.src}
@@ -440,13 +445,19 @@ const hackerProjectTwo = [
 			</div>
 		</div>
 
-		<!-- Second Dock -->
-		<div class="relative left-[-7.5%] -mt-4 aspect-[1362/1114] w-[115%] min-[400px]:static min-[400px]:left-auto min-[400px]:mt-0 min-[400px]:contents">
-			<img
+	</div>
+
+	<div id="dock-to-bridge" data-dock-journey class="dock-journey">
+	  <div data-dock-viewport class="dock-journey-viewport">
+	    <div data-dock-outgoing class="dock-outgoing" style={`background-image: url("${sandBackground.src}");`}>
+		<!-- Final dock: its own coordinate space keeps the sand extension from moving the photos. -->
+		<div data-ending-dock-scene class="relative left-[-7.5%] aspect-[1362/1114] w-[115%] min-[400px]:left-auto min-[400px]:aspect-[1440/1114] min-[400px]:w-full">
+			<img width={endingDock.width} height={endingDock.height} loading="lazy" decoding="async"
+				data-ending-dock
 				src={endingDock.src}
 				alt=""
 				aria-hidden="true"
-				class="pointer-events-none absolute inset-0 z-10 h-full w-full min-[400px]:inset-auto min-[400px]:top-[75.53%] min-[400px]:left-[0.83%] min-[400px]:h-auto min-[400px]:w-[94.58%]"
+				class="pointer-events-none absolute inset-0 z-10 h-full w-full min-[400px]:inset-auto min-[400px]:top-0 min-[400px]:left-[0.83%] min-[400px]:h-auto min-[400px]:w-[94.58%]"
 			/>
 
 			<div data-dock-photo-group class="pointer-events-none absolute inset-0 z-30 min-[400px]:contents">
@@ -476,12 +487,12 @@ const hackerProjectTwo = [
 									class="drag-surface pointer-events-auto w-full cursor-grab touch-none select-none"
 								>
 									<div data-dock-photo-visual class="pointer-events-none w-full origin-center will-change-transform">
-										<img
+										{'project' in piece && piece.project ? <ProjectCard image={piece.image} project={piece.project} /> : <img width={piece.image.width} height={piece.image.height} loading="lazy" decoding="async"
 											src={piece.image.src}
 											alt={piece.alt}
 											draggable="false"
 											class="block h-auto w-full"
-										/>
+										/>}
 									</div>
 								</div>
 							</div>
@@ -491,11 +502,12 @@ const hackerProjectTwo = [
 			</div>
 		</div>
 
-	</div>
+		<div data-dock-sand-gap class="dock-sand-gap" aria-hidden="true"></div>
+	    </div>
 
 	<!-- Water -->
-	<div data-bridge-stage class="relative h-[calc(181.3vw-4.5rem)] overflow-hidden bg-[#2389e8] min-[400px]:h-auto min-[400px]:min-h-[105vw]">
-		<img
+	<div data-bridge-stage data-dock-incoming class="relative h-[calc(181.3vw-4.5rem)] overflow-hidden bg-[#2389e8] min-[400px]:h-auto min-[400px]:min-h-[105vw]">
+		<img width={underseaBackground.width} height={underseaBackground.height} loading="lazy" decoding="async"
 			src={underseaBackground.src}
 			alt=""
 			aria-hidden="true"
@@ -504,11 +516,11 @@ const hackerProjectTwo = [
 
 		<div
 			class="pointer-events-none absolute inset-x-0 top-0 z-[1] h-40 bg-cover bg-center min-[400px]:h-[28vw]"
-			style={`background-image: url(${sandBackground.src});`}
+			style={`background-image: url("${sandBackground.src}");`}
 			aria-hidden="true"
 		></div>
 
-		<img
+		<img width={waterSurface.width} height={waterSurface.height} loading="lazy" decoding="async"
 			src={waterSurface.src}
 			alt=""
 			aria-hidden="true"
@@ -522,8 +534,8 @@ const hackerProjectTwo = [
 			class="pointer-events-none absolute left-0 top-[61%] h-px w-px"
 		></span>
 
-		<div class="pointer-events-none absolute top-[-4.5rem] left-1/2 z-20 aspect-[1409/1703] w-[150%] -translate-x-1/2 min-[400px]:top-[-18.26vw] min-[400px]:left-[2.15%] min-[400px]:w-[97.85%] min-[400px]:translate-x-0">
-			<img
+		<div data-bridge-art class="pointer-events-none absolute top-0 left-[-25%] z-20 aspect-[1409/1703] w-[150%] min-[400px]:left-[2.15%] min-[400px]:w-[97.85%]">
+			<img width={bridge.width} height={bridge.height} loading="lazy" decoding="async"
 				src={bridge.src}
 				alt="Wooden HackCanada bridge crossing from the beach into the water"
 				class="absolute inset-0 h-full w-full"
@@ -532,7 +544,7 @@ const hackerProjectTwo = [
 			<div class="absolute inset-0 z-10" aria-hidden="true">
 				{
 					bridgeTrail.map((step) => (
-						<img
+						<img width={walkTrail.width} height={walkTrail.height} loading="lazy" decoding="async"
 							src={walkTrail.src}
 							alt=""
 							class="absolute h-auto left-[var(--mobile-left)] w-[var(--mobile-width)] min-[400px]:left-[var(--desktop-left)] min-[400px]:w-[var(--desktop-width)]"
@@ -550,9 +562,50 @@ const hackerProjectTwo = [
 			</div>
 		</div>
 	</div>
+	  </div>
+	</div>
 </section>
 
 <style is:global>
+	.dock-journey {
+		position: relative;
+		z-index: 20;
+		margin-top: -1rem;
+	}
+	/* The previous canvas stays at its original height so its percentage-based
+	   project layout is unchanged. The final dock starts at its original Y. */
+	@media (min-width: 400px) {
+		.dock-journey { margin-top: -60.834%; }
+	}
+	.dock-journey-viewport {
+		position: relative;
+		width: 100%;
+	}
+	.dock-outgoing {
+		position: relative;
+		z-index: 2;
+		background-color: #f8dfc7;
+		background-size: 100% auto;
+		background-position: center bottom;
+	}
+	.dock-sand-gap { height: clamp(15rem, 20vw, 28rem); }
+	.dock-journey.is-enhanced { height: var(--dock-journey-height); }
+	.dock-journey.is-enhanced .dock-journey-viewport {
+		position: sticky;
+		top: 0;
+		height: 100svh;
+		overflow: clip;
+		background: #2389e8;
+		isolation: isolate;
+	}
+	/* No will-change here: large GPU layers can retain cropped textures on reversal. */
+	.dock-journey.is-enhanced [data-dock-outgoing],
+	.dock-journey.is-enhanced [data-dock-incoming] {
+		transform-origin: 0 0;
+	}
+	/* Clip at the stationary viewport, not inside the moving camera layer. */
+	.dock-journey.is-enhanced [data-dock-incoming] { overflow: visible; }
+
 	@media (min-width: 701px) {
 		[data-beaver-trail-root]:not([data-beaver-trail-ready]) [data-beaver-walker] {
 			visibility: hidden;
@@ -565,6 +618,7 @@ const hackerProjectTwo = [
 	import { initializeDockPhotoExperience } from '../../scripts/dockPhotoExperience';
 	import { initializeSnapBackDragging } from '../../scripts/snapBackDrag';
 	import { initializeStickerScatter } from '../../scripts/stickerScatter';
+	import { initializeDockBridgeJourney } from '../../scripts/dockBridgeJourney';
 
 	const lastYearSection = document.querySelector<HTMLElement>('[data-last-year-section]');
 
@@ -579,5 +633,8 @@ const hackerProjectTwo = [
 			sourceSelector: '[data-sticker-source]',
 			minWidth: 700,
 		});
+		const disposeJourney = initializeDockBridgeJourney(lastYearSection);
+		document.addEventListener('astro:before-swap', disposeJourney, { once: true });
+		import.meta.hot?.dispose(disposeJourney);
 	}
 </script>

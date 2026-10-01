@@ -1,4 +1,4 @@
-type Material = "log" | "stick" | "glue";
+type Material = "log" | "stick";
 
 interface QuestState {
 	collected: Set<string>;
@@ -9,39 +9,22 @@ interface QuestState {
 	sailed: boolean;
 }
 
-interface StoredQuestState {
-	collected?: unknown;
-	inventory?: unknown;
-	grid?: unknown;
-	rockMoved?: unknown;
-	rockSite?: unknown;
-	crafted?: unknown;
-	sailed?: unknown;
-}
-
-const STORAGE_KEY = "hc27-ctf-intro-v1";
-const ROCK_SITE_ID = "faq-entry";
-const MATERIALS: Material[] = ["log", "stick", "glue"];
+const MATERIALS: Material[] = ["log", "stick"];
 const MATERIAL_LABELS: Record<Material, string> = {
 	log: "Log",
 	stick: "Stick",
-	glue: "Glue",
-};
-const REQUIRED_MATERIALS: Record<Material, number> = {
-	log: 3,
-	stick: 2,
-	glue: 1,
 };
 const RECIPE: Array<Material | null> = [
-	"log", "log", "log",
-	null, "stick", "glue",
 	null, "stick", null,
+	null, "stick", null,
+	"log", "log", "log",
 ];
+const TOTAL_MATERIALS = RECIPE.filter(Boolean).length;
 
 function freshState(): QuestState {
 	return {
 		collected: new Set<string>(),
-		inventory: { log: 0, stick: 0, glue: 0 },
+		inventory: { log: 0, stick: 0 },
 		grid: Array<Material | null>(9).fill(null),
 		rockMoved: false,
 		crafted: false,
@@ -53,52 +36,6 @@ function isMaterial(value: unknown): value is Material {
 	return typeof value === "string" && MATERIALS.includes(value as Material);
 }
 
-function safeCount(value: unknown): number {
-	return typeof value === "number" && Number.isFinite(value)
-		? Math.max(0, Math.floor(value))
-		: 0;
-}
-
-function loadState(validItemIds: Set<string>): QuestState {
-	const fallback = freshState();
-
-	try {
-		const raw = window.localStorage.getItem(STORAGE_KEY);
-		if (!raw) return fallback;
-
-		const stored = JSON.parse(raw) as StoredQuestState;
-		const collectedValues = Array.isArray(stored.collected)
-			? stored.collected.filter(
-				(value): value is string =>
-					typeof value === "string" && validItemIds.has(value),
-			)
-			: [];
-		const storedInventory =
-			stored.inventory && typeof stored.inventory === "object"
-				? (stored.inventory as Partial<Record<Material, unknown>>)
-				: {};
-		const storedGrid = Array.isArray(stored.grid) && stored.grid.length === 9
-			? stored.grid.map((value) => (isMaterial(value) ? value : null))
-			: fallback.grid;
-
-		return {
-			collected: new Set(collectedValues),
-			inventory: {
-				log: safeCount(storedInventory.log),
-				stick: safeCount(storedInventory.stick),
-				glue: safeCount(storedInventory.glue),
-			},
-			grid: storedGrid,
-			rockMoved:
-				stored.rockMoved === true && stored.rockSite === ROCK_SITE_ID,
-			crafted: stored.crafted === true,
-			sailed: stored.sailed === true,
-		};
-	} catch {
-		return fallback;
-	}
-}
-
 export function setupCtfIntro(): void {
 	const root = document.querySelector<HTMLElement>("[data-ctf-intro]");
 	if (!root || root.dataset.ctfReady === "true") return;
@@ -107,16 +44,9 @@ export function setupCtfIntro(): void {
 	const collectibleButtons = Array.from(
 		root.querySelectorAll<HTMLButtonElement>("[data-ctf-collectible]"),
 	);
-	const validItemIds = new Set(
-		collectibleButtons
-			.map((button) => button.dataset.itemId)
-			.filter((value): value is string => Boolean(value)),
-	);
 
 	const inventoryPanel = document.querySelector<HTMLElement>("[data-ctf-inventory]");
 	const inventorySlots = document.querySelector<HTMLElement>("[data-ctf-inventory-slots]");
-	const progressLabel = document.querySelector<HTMLElement>("[data-ctf-progress]");
-	const resetButton = document.querySelector<HTMLButtonElement>("[data-ctf-reset]");
 	const toast = document.querySelector<HTMLElement>("[data-ctf-toast]");
 	const paddle = document.querySelector<HTMLElement>("[data-ctf-paddle]");
 	const siteHint = document.querySelector<HTMLElement>("[data-ctf-site-hint]");
@@ -142,8 +72,6 @@ export function setupCtfIntro(): void {
 	if (
 		!inventoryPanel ||
 		!inventorySlots ||
-		!progressLabel ||
-		!resetButton ||
 		!toast ||
 		!paddle ||
 		!siteHint ||
@@ -159,10 +87,19 @@ export function setupCtfIntro(): void {
 		return;
 	}
 
-	let state = loadState(validItemIds);
+	const mobileViewport = window.matchMedia("(width <= 700px)");
+	mobileViewport.addEventListener("change", () => {
+		if (!mobileViewport.matches) return;
+		craftingDialog.close();
+		unlockDialog?.close();
+		window.clearTimeout(toastTimer);
+		toast.hidden = true;
+	});
+
+	// Quest progress lasts only until the page is refreshed.
+	const state = freshState();
 	let selectedMaterial: Material | null = null;
 	let toastTimer = 0;
-	let paddleHintTimer = 0;
 	let sailTimer = 0;
 	let paddleX = window.innerWidth * 0.5;
 	let paddleY = window.innerHeight * 0.45;
@@ -208,25 +145,6 @@ export function setupCtfIntro(): void {
 	window.addEventListener("resize", positionHeroActions);
 	window.addEventListener("load", positionHeroActions, { once: true });
 
-	function persist(): void {
-		try {
-			window.localStorage.setItem(
-				STORAGE_KEY,
-				JSON.stringify({
-					collected: Array.from(state.collected),
-					inventory: state.inventory,
-					grid: state.grid,
-					rockMoved: state.rockMoved,
-					rockSite: ROCK_SITE_ID,
-					crafted: state.crafted,
-					sailed: state.sailed,
-				}),
-			);
-		} catch {
-			// The quest remains fully usable if storage is unavailable.
-		}
-	}
-
 	function makeIcon(type: Material | "paddle"): HTMLSpanElement {
 		const wrapper = document.createElement("span");
 		wrapper.className = "ctf-generated-icon";
@@ -245,15 +163,18 @@ export function setupCtfIntro(): void {
 		return wrapper;
 	}
 
-	function addCount(target: HTMLElement, count: number): void {
-		const countLabel = document.createElement("span");
-		countLabel.className = "ctf-item-count";
-		countLabel.textContent = String(count);
-		target.append(countLabel);
+	function addCount(container: HTMLElement, count: number): void {
+		const badge = document.createElement("span");
+		badge.className = "ctf-item-count";
+		badge.textContent = String(count);
+		badge.setAttribute("aria-hidden", "true");
+		container.append(badge);
 	}
 
 	function showToast(message: string, duration = 3000): void {
 		window.clearTimeout(toastTimer);
+		// Native modal dialogs sit above even the highest page z-index.
+		(craftingDialog.open ? craftingDialog : document.body).append(toast);
 		toast.textContent = message;
 		toast.hidden = false;
 		toastTimer = window.setTimeout(() => {
@@ -277,7 +198,7 @@ export function setupCtfIntro(): void {
 
 			if (state.crafted && !state.sailed && index === 0) {
 				slot.append(makeIcon("paddle"));
-				addCount(slot, 1);
+
 				slot.title = "Paddle";
 			} else if (!state.crafted && index < MATERIALS.length) {
 				const material = MATERIALS[index];
@@ -286,21 +207,13 @@ export function setupCtfIntro(): void {
 					slot.append(makeIcon(material));
 					addCount(slot, count);
 				}
-				slot.title =
-					MATERIAL_LABELS[material] + ": " + String(count);
+				slot.title = MATERIAL_LABELS[material] + ": " + String(count);
+				slot.setAttribute("aria-label", slot.title);
 			}
 
 			inventorySlots.append(slot);
 		}
 
-		if (state.sailed) {
-			progressLabel.textContent = "Message found";
-		} else if (state.crafted) {
-			progressLabel.textContent = "Paddle crafted";
-		} else {
-			progressLabel.textContent =
-				String(state.collected.size) + "/6 materials";
-		}
 	}
 
 	function renderCraftInventory(): void {
@@ -391,13 +304,13 @@ export function setupCtfIntro(): void {
 
 		if (ready) {
 			craftButton.append(makeIcon("paddle"));
-			addCount(craftButton, 1);
+
 		}
 
 		if (ready) {
 			craftStatus.textContent = "Paddle ready!";
-		} else if (state.collected.size < 6) {
-			const remaining = 6 - state.collected.size;
+		} else if (state.collected.size < TOTAL_MATERIALS) {
+			const remaining = TOTAL_MATERIALS - state.collected.size;
 			craftStatus.textContent =
 				"Find " +
 				String(remaining) +
@@ -426,7 +339,6 @@ export function setupCtfIntro(): void {
 		state.grid[index] = material;
 		if (state.inventory[material] === 0) selectedMaterial = null;
 
-		persist();
 		renderInventory();
 		renderCrafting();
 	}
@@ -437,7 +349,6 @@ export function setupCtfIntro(): void {
 
 		state.grid[index] = null;
 		state.inventory[material] += 1;
-		persist();
 		renderInventory();
 		renderCrafting();
 	}
@@ -458,9 +369,7 @@ export function setupCtfIntro(): void {
 		state.rockMoved = true;
 		rock.style.removeProperty("transform");
 		rock.style.removeProperty("transition");
-		persist();
 		setRockState(moveFocus);
-		showToast("You uncovered an old crafting table.");
 	}
 
 	function setPaddlePosition(): void {
@@ -469,26 +378,12 @@ export function setupCtfIntro(): void {
 		paddleFrame = 0;
 	}
 
-	function schedulePaddleHint(): void {
-		window.clearTimeout(paddleHintTimer);
-		if (!state.crafted || state.sailed) return;
-
-		paddleHintTimer = window.setTimeout(() => {
-			if (state.crafted && !state.sailed) {
-				showToast("Hmmm... what do you do with a paddle?", 6500);
-			}
-		}, 20000);
-	}
-
 	function setPaddleState(): void {
 		const active = state.crafted && !state.sailed;
 		paddle.hidden = !active;
 		if (boatTarget) boatTarget.hidden = !active;
 		if (active) {
 			setPaddlePosition();
-			schedulePaddleHint();
-		} else {
-			window.clearTimeout(paddleHintTimer);
 		}
 	}
 
@@ -498,13 +393,11 @@ export function setupCtfIntro(): void {
 			part.classList.add("ctf-sailed-away");
 		}
 		if (shipwreckedButton) shipwreckedButton.hidden = false;
-		showToast("A message in a bottle washed ashore.", 5200);
 	}
 
 	function sailAway(): void {
 		if (!state.crafted || state.sailed) return;
 		state.sailed = true;
-		persist();
 		setPaddleState();
 		renderInventory();
 
@@ -513,11 +406,10 @@ export function setupCtfIntro(): void {
 			part.classList.add("ctf-sailing");
 		}
 
-		showToast("The boat disappears beyond the horizon...", 3200);
 		window.clearTimeout(sailTimer);
 		sailTimer = window.setTimeout(
 			finishSailing,
-			reducedMotion ? 30 : 2250,
+			reducedMotion ? 30 : 2350,
 		);
 	}
 
@@ -526,47 +418,12 @@ export function setupCtfIntro(): void {
 
 		state.crafted = true;
 		state.grid = Array<Material | null>(9).fill(null);
-		state.inventory = { log: 0, stick: 0, glue: 0 };
+		state.inventory = { log: 0, stick: 0 };
 		selectedMaterial = null;
-		persist();
 		craftingDialog.close();
 		renderInventory();
 		renderCrafting();
 		setPaddleState();
-		showToast(
-			"Paddle crafted! Take it back to the beaver's boat at the top of the page.",
-			6000,
-		);
-	}
-
-	function resetQuest(): void {
-		state = freshState();
-		selectedMaterial = null;
-		window.clearTimeout(paddleHintTimer);
-		window.clearTimeout(sailTimer);
-
-		try {
-			window.localStorage.removeItem(STORAGE_KEY);
-		} catch {
-			// Nothing else is required when storage is blocked.
-		}
-
-		for (const button of collectibleButtons) {
-			button.hidden = false;
-			button.classList.remove("is-collected");
-		}
-		for (const part of boatParts) {
-			part.classList.remove("ctf-sailing", "ctf-sailed-away");
-		}
-		if (shipwreckedButton) shipwreckedButton.hidden = true;
-		if (craftingDialog.open) craftingDialog.close();
-		if (unlockDialog?.open) unlockDialog.close();
-
-		setRockState();
-		setPaddleState();
-		renderInventory();
-		renderCrafting();
-		showToast("Quest reset. The materials are hidden around the site again.");
 	}
 
 	for (const button of collectibleButtons) {
@@ -590,19 +447,12 @@ export function setupCtfIntro(): void {
 			if (state.collected.has(itemId)) return;
 			state.collected.add(itemId);
 			state.inventory[material] += 1;
-			persist();
 			button.classList.add("is-collected");
 			window.setTimeout(() => {
 				button.hidden = true;
 			}, reducedMotion ? 20 : 340);
 			renderInventory();
 			renderCraftStatus();
-			showToast(
-				MATERIAL_LABELS[material] +
-					" collected — " +
-					String(state.collected.size) +
-					"/6 materials found.",
-			);
 		});
 	}
 
@@ -618,8 +468,8 @@ export function setupCtfIntro(): void {
 		});
 
 		slot.addEventListener("dragover", (event) => {
-			const material = event.dataTransfer?.getData("text/ctf-item");
-			if (!isMaterial(material) || state.inventory[material] <= 0) return;
+			// The payload is protected until drop; only its types are readable here.
+			if (state.crafted || !event.dataTransfer?.types.includes("text/ctf-item")) return;
 			event.preventDefault();
 			if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
 			slot.classList.add("is-drop-target");
@@ -704,13 +554,68 @@ export function setupCtfIntro(): void {
 		uncoverCraftingTable(true);
 	});
 
+	const dragHandle = craftingDialog.querySelector<HTMLButtonElement>("[data-ctf-crafting-drag]");
+	let panelDrag: { pointerId: number; x: number; y: number; left: number; top: number } | null = null;
+
+	function positionCraftingPanel(left: number, top: number): void {
+		const { width, height } = craftingDialog.getBoundingClientRect();
+		const x = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+		const y = Math.max(8, Math.min(top, window.innerHeight - height - 8));
+		craftingDialog.style.left = `${x + width / 2}px`;
+		craftingDialog.style.top = `${y + height / 2}px`;
+	}
+
+	dragHandle?.addEventListener("pointerdown", (event) => {
+		if (event.button !== 0 || !event.isPrimary) return;
+		const rect = craftingDialog.getBoundingClientRect();
+		panelDrag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
+		dragHandle.setPointerCapture(event.pointerId);
+	});
+	dragHandle?.addEventListener("pointermove", (event) => {
+		if (!panelDrag || panelDrag.pointerId !== event.pointerId) return;
+		positionCraftingPanel(panelDrag.left + event.clientX - panelDrag.x, panelDrag.top + event.clientY - panelDrag.y);
+	});
+	const stopPanelDrag = (event: PointerEvent): void => {
+		if (panelDrag?.pointerId !== event.pointerId) return;
+		panelDrag = null;
+		if (dragHandle?.hasPointerCapture(event.pointerId)) dragHandle.releasePointerCapture(event.pointerId);
+	};
+	dragHandle?.addEventListener("pointerup", stopPanelDrag);
+	dragHandle?.addEventListener("pointercancel", stopPanelDrag);
+	dragHandle?.addEventListener("lostpointercapture", () => { panelDrag = null; });
+	dragHandle?.addEventListener("keydown", (event) => {
+		const offsets: Record<string, [number, number]> = {
+			ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16],
+		};
+		const offset = offsets[event.key];
+		if (!offset) return;
+		event.preventDefault();
+		const rect = craftingDialog.getBoundingClientRect();
+		positionCraftingPanel(rect.left + offset[0], rect.top + offset[1]);
+	});
+	window.addEventListener("resize", () => {
+		if (!craftingDialog.open) return;
+		const rect = craftingDialog.getBoundingClientRect();
+		positionCraftingPanel(rect.left, rect.top);
+	});
+	craftingDialog.addEventListener("close", () => {
+		panelDrag = null;
+		if (toast.parentElement === craftingDialog) {
+			toast.hidden = true;
+			document.body.append(toast);
+		}
+	});
+
 	craftingTable.addEventListener("click", () => {
 		if (!state.rockMoved) return;
 		if (state.crafted) {
-			showToast("You already crafted the paddle. Bring it to the boat.");
 			return;
 		}
 		renderCrafting();
+		craftingDialog.style.removeProperty("left");
+		craftingDialog.style.removeProperty("top");
+		window.clearTimeout(toastTimer);
+		toast.hidden = true;
 		craftingDialog.showModal();
 	});
 
@@ -719,7 +624,6 @@ export function setupCtfIntro(): void {
 		if (event.target === craftingDialog) craftingDialog.close();
 	});
 	craftButton.addEventListener("click", craftPaddle);
-	resetButton.addEventListener("click", resetQuest);
 
 	document.addEventListener(
 		"pointermove",
