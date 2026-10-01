@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import PageLoader from "../components/PageLoader.astro";
-import favicon from "../assets/hc2027_insta_logo.png?url";
+import SiteMetadata from "../components/SiteMetadata.astro";
 
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 const {
 	showLoader = false,
 	title = "Hack Canada 2027",
-	description = "Hack Canada — January 8-10, 2027 | In-person event. Canada's biggest beach-to-deep-sea hackathon adventure.",
+	description = "Join Hack Canada on January 8–10, 2027 for an in-person hackathon. Build, learn, and connect with student hackers from across Canada.",
 } = Astro.props;
 ---
 
@@ -33,11 +33,8 @@ const {
 			}, 15000);
 		</script>}
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="icon" type="image/png" href={favicon} />
-		<link rel="apple-touch-icon" href={favicon} />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="description" content={description} />
-		<title>{title}</title>
+		<SiteMetadata title={title} description={description} />
 		<!-- Fonts: Londrina Solid (display) + Inter (body) from Google Fonts, Switzer from Fontshare -->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
