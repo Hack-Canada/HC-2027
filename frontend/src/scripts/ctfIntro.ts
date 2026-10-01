@@ -9,7 +9,10 @@ interface QuestState {
 	sailed: boolean;
 }
 
-const MATERIALS: Material[] = ["log", "stick", "glue"];
+// Glue is still a work in progress; flip this on to add it back to the quest.
+export const GLUE_ENABLED = false;
+
+const MATERIALS: Material[] = GLUE_ENABLED ? ["log", "stick", "glue"] : ["log", "stick"];
 const MATERIAL_LABELS: Record<Material, string> = {
 	log: "Log",
 	stick: "Stick",
@@ -21,7 +24,7 @@ const PADDLE_SHAPE: Array<Material | null> = [
 	"log", "log", "log",
 ];
 // Glue is not part of the shape: it can sit in any cell the paddle leaves empty.
-const TOTAL_MATERIALS = PADDLE_SHAPE.filter(Boolean).length + 1;
+const TOTAL_MATERIALS = PADDLE_SHAPE.filter(Boolean).length + (GLUE_ENABLED ? 1 : 0);
 
 function rotateGrid<T>(grid: T[]): T[] {
 	return grid.map((_, index) => grid[6 + Math.floor(index / 3) - (index % 3) * 3]);
@@ -204,7 +207,7 @@ export function setupCtfIntro(): void {
 	}
 
 	function isRecipeComplete(): boolean {
-		if (state.grid.filter((material) => material === "glue").length !== 1) {
+		if (state.grid.filter((material) => material === "glue").length !== (GLUE_ENABLED ? 1 : 0)) {
 			return false;
 		}
 		return PADDLE_ORIENTATIONS.some((shape) =>
