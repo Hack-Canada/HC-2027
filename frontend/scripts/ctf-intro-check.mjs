@@ -73,10 +73,10 @@ test('ignore unrelated drags and invalid material payloads', (t) => {
   assert.equal(app.query('[data-ctf-craft-inventory]').textContent, before);
 });
 
-test('the five-item recipe crafts a paddle and sails every boat layer', async (t) => {
+test('the six-item recipe with glue crafts a paddle and sails every boat layer', async (t) => {
   const app = mount(t);
   collectAll(app);
-  for (const [material, slots] of [['stick', [1, 4]], ['log', [6, 7, 8]]]) {
+  for (const [material, slots] of [['stick', [1, 4]], ['log', [6, 7, 8]], ['glue', [0]]]) {
     app.click(`[data-ctf-craft-inventory] [data-item-type="${material}"]`);
     for (const index of slots) app.click(`[data-ctf-craft-slot][data-index="${index}"]`);
   }
