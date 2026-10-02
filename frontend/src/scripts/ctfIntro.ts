@@ -10,7 +10,7 @@ interface QuestState {
 }
 
 // Glue is still a work in progress; flip this on to add it back to the quest.
-export const GLUE_ENABLED = false;
+export const GLUE_ENABLED = true;
 
 const MATERIALS: Material[] = GLUE_ENABLED ? ["log", "stick", "glue"] : ["log", "stick"];
 const MATERIAL_LABELS: Record<Material, string> = {
