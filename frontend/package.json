@@ -7,10 +7,13 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "npm run check:audit-gate && npm run check:drag",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "check:audit": "node scripts/audit-check.mjs",
+    "check:audit-gate": "node --test scripts/audit-check-check.mjs",
+    "check:drag": "node --experimental-strip-types --test scripts/alpha-drag-check.mjs",
     "check:bubbles": "node scripts/bubble-wash-check.mjs",
     "check:dock-bridge": "node --experimental-strip-types scripts/dock-bridge-check.mjs",
     "check:ctf": "node --experimental-strip-types --test scripts/ctf-intro-check.mjs"

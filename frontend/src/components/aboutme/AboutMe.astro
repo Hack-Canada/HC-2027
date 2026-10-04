@@ -1,7 +1,10 @@
 ---
 //background stuff
 import sandBackground from '../../assets/about/sand background.webp';
-import watergif from "../../assets/about/woosh-wave.gif"
+import waveStill from '../../assets/about/wave-still.webp';
+// This existing export has the same visible pixels, 19 frames, and 250ms delays
+// as woosh-wave.gif, with a smaller download and no duplicate build asset.
+const waterWave = { src: '/figma/a59fec365073452500ec60f4d557c55b9319d909.webp', width: 364, height: 1800 };
 import footprints from '../../assets/about/footsteps-detailed.webp';
 
 // Original beaver artwork. Each trail keeps one character throughout its walk.
@@ -51,11 +54,14 @@ const trailThree = [
 
 	<div class="about-content absolute inset-x-0 top-[clamp(5rem,24vw,31rem)] h-[calc(100%-clamp(5rem,24vw,31rem))]">
     <!-- water -->
-    <img width={watergif.width} height={watergif.height} loading="lazy" decoding="async"
-        src={watergif.src}
+    <picture>
+      <source media="(prefers-reduced-motion: reduce), (max-width: 699px)" srcset={waveStill.src} />
+      <img width={waterWave.width} height={waterWave.height} loading="lazy" decoding="async"
+        src={waterWave.src}
         alt="water moving"
 		class="about-wave absolute -right-[5%] top-[11.5%] z-10 h-[92%] w-auto"
-    />
+      />
+    </picture>
     <!-- footprint trail 1-->
 	<div class="about-trail-one pointer-events-none absolute inset-0 z-10">
 		{
