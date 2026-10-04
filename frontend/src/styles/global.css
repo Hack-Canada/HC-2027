@@ -20,6 +20,20 @@ textarea,
   user-select: text;
 }
 
+/* Readable copy that should still be selectable despite the body rule above. */
+.selectable-text {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Treasure-gold highlight with dark ink, so a selection reads on the white hero
+   type over the sky, the tan About copy, and the white type underwater. */
+::selection {
+  background: #ffd36b;
+  color: #3d2806;
+  text-shadow: none;
+}
+
 
 /* Fonts loaded via <link> in Layout.astro (Google Fonts + Fontshare) */
 @theme {
@@ -173,15 +187,29 @@ body {
 }
 
 /* Phone-only typography: nudges tuned against a phone's text size, not against
-   the band geometry above, so these stay gated on width. */
+   the band geometry above, so these stay gated on width.
+ *
+ * On a phone the band is capped short of the screen and pinned to the bottom,
+ * so --band-headroom px of plain water sit above it. The titles rise into most
+ * of that (--title-rise) so the sections do not start a third of the way down
+ * the screen, and the track lets them paint above its top edge: clip stays on
+ * the x axis, where the track is far wider than the screen. */
 @media (max-width: 639px) {
-  .faq-section-title {
-    transform: translateY(160px);
+  .hpin-track {
+    --title-rise: calc(var(--band-headroom, 0px) * 0.7);
+  }
+  .hpin-track,
+  .lead-frame,
+  .d2-frame {
+    overflow: clip visible;
   }
 
-  .faq-team-title,
-  .mtt-hud {
-    transform: translateY(72px);
+  .faq-section-title {
+    transform: translateY(calc(160px - var(--title-rise, 0px)));
+  }
+
+  .faq-team-title {
+    transform: translateY(calc(72px - var(--title-rise, 0px)));
   }
 }
 
@@ -507,6 +535,20 @@ body {
   transform: translate(var(--faq-q-x, 0), var(--faq-q-y, 0));
   pointer-events: none;
 }
+/* Phones draw the band at ~0.42x, which left the questions at ~10px. Larger
+   type there, with the text box widened to the leaf's blade to fit it. */
+@media (max-width: 639px) {
+  .faq-q {
+    inset: 12% 10%;
+    font-size: clamp(32px, 12.5cqw, 40px);
+  }
+  /* The answer's text already fills its blade, so grow the whole panel (art and
+     text together) instead of the font. `scale` composes with the entrance
+     transform rather than replacing it. */
+  .faq-answer {
+    scale: 1.4;
+  }
+}
 
 /*
  * Closed state parks the answer below-left, shrunk and tilted, so opening reads
@@ -610,356 +652,206 @@ body {
 }
 
 /*
- * ===================== Meet the Team mini-game =====================
+ * ===================== Meet the Team coins =====================
  * Lives inside Desktop-2's frame in D2-local coordinates, so it pans and scales
- * with the band. The wrapper scales by --fit (the share of the band the viewport
- * shows) about its own centre, so on a short viewport the whole game shrinks
- * with the treasure chest instead of spilling past the bottom of the frame.
+ * with the band. The stage scales by --fit (the share of the band the viewport
+ * shows) about its own centre, so on a short viewport the coins shrink with the
+ * treasure chest instead of spilling past the bottom of the frame.
  */
-/* Unscaled layer in Desktop-2's own coordinates. inset:0 makes its children
-   share the frame's coordinate space, so the HUD can be positioned against the
-   title while the stage inside it scales independently. */
 .mtt-root {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.mtt-root > * {
-  pointer-events: auto;
-}
 
 .mtt {
   position: absolute;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   /* translateY carries the same --floor-rise the treasure chest (.sand-prop)
      rides, so the coins move down together with it on mobile instead of
      staying behind while the chest sinks away underneath them — same
      translate-then-scale order .sand-prop/.sea-floor already use. */
   transform: translateY(calc(-1 * var(--floor-rise, 0px))) scale(var(--fit, 1));
   transform-origin: 50% 50%;
-  /* The wrapper is a big invisible box over the scene; only its children take
-     pointer events, so it never steals clicks from the band behind it. */
-  pointer-events: none;
-}
-.mtt > * {
-  pointer-events: auto;
 }
 
-/* ---------- prompt + countdown ---------- */
-/* Position comes from the component, in Desktop-2 coordinates, so the gap under
-   the title is the same at every window size. */
-.mtt-hud {
-  position: absolute;
-  text-align: center;
-  pointer-events: none;
-}
-.mtt-prompt {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 46px;
-  line-height: 1.1;
-  color: #fffdf5;
-  text-shadow: 0 4px 18px rgba(0, 30, 60, 0.45);
-  min-height: 52px;
-}
-.mtt-timer {
-  width: 420px;
-  height: 14px;
-  margin: 10px auto 0;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.28);
-  overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.mtt-root.is-timing .mtt-timer {
-  opacity: 1;
-}
-.mtt-timer-fill {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #ffe9a8, #f5c343);
-  transform-origin: left center;
-  transform: scaleX(1);
-}
-
-/* ---------- coins ---------- */
 .mtt-coin {
   position: absolute;
   left: 0;
   top: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  /* Every coin is positioned purely by transform (set in JS), so springing out
-     of the chest, flying to the card and flipping are all one animation. */
-  transform-origin: 50% 50%;
-  /* Gives the flip real depth — without it rotateY reads as a flat horizontal
-     squash rather than a coin turning over. */
-  perspective: 900px;
-  transition:
-    transform 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.25),
-    opacity 0.3s ease;
+  transform: translate(var(--sx), calc(var(--sy) - var(--coin-lift, 0px))) rotate(var(--sr)) scale(var(--ss, 1));
 }
-.mtt-coin:focus-visible {
-  outline: none;
-}
-.mtt-coin:focus-visible .mtt-face-front > img,
-.mtt-coin:focus-visible .mtt-ring {
-  filter: brightness(1.15);
-}
-.mtt-coin.is-dim {
-  opacity: 0 !important;
-  pointer-events: none;
-}
-.mtt-coin.is-won {
-  z-index: 5;
+/* Phones get their own spread (see MeetTheTeam.astro): one clump between the
+   title and the chest. Same 640px breakpoint the pin driver treats as mobile. */
+@media (max-width: 639px) {
+  .mtt-coin {
+    transform: translate(var(--mx), var(--my)) rotate(var(--sr)) scale(calc(var(--ss, 1) * 0.92));
+  }
 }
 
 /*
- * Idle underwater drift. This needs its own element: .mtt-coin's transform is
- * rewritten by the game (spring, fly-to-card), and .mtt-coin-inner's carries the
- * flip — an animation on either would clobber one of them. preserve-3d here
- * keeps the perspective chain intact between .mtt-coin and the two faces.
- *
- * Each coin gets its own --bdur, and a NEGATIVE --bdelay so it begins partway
- * through its cycle: without that all six would rise and fall in unison, which
- * reads as a pulse rather than water.
+ * Idle underwater drift, kept small (±4px) so neighbouring faces never drift
+ * into each other. Each coin gets its own --bdur and a NEGATIVE --bdelay so it
+ * begins partway through its cycle: without that they would all rise and fall
+ * in unison, which reads as a pulse rather than water.
  */
 .mtt-coin-bob {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
-}
-.mtt-coin.is-out .mtt-coin-bob {
+  display: block;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  /* Selectable like text, so a drag across the pile selects the coins and a
+     copy carries their names. */
+  -webkit-user-select: text;
+  user-select: text;
   animation: mtt-drift var(--bdur, 6s) ease-in-out var(--bdelay, 0s) infinite;
+  transition: scale 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
 }
 @keyframes mtt-drift {
   0%,
   100% {
-    transform: translateY(calc(var(--bob, 13px) * -1)) rotate(-1.6deg);
+    transform: translateY(-4px) rotate(-1.2deg);
   }
   50% {
-    transform: translateY(var(--bob, 13px)) rotate(1.6deg);
+    transform: translateY(4px) rotate(1.2deg);
   }
 }
-
-/* 3D flip: the inner element carries the rotation the two faces sit on. */
-.mtt-coin-inner {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform: rotateY(var(--flip, 0deg));
-  transition: transform 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+.mtt-coin:hover,
+.mtt-coin:focus-within {
+  z-index: 2;
 }
-.mtt-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  display: grid;
-  place-items: center;
+.mtt-coin-bob:hover,
+.mtt-coin-bob.is-open {
+  scale: 1.12;
 }
-.mtt-face img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
+.mtt-coin-bob:focus-visible {
+  outline: 4px solid #ffe9a8;
+  outline-offset: 2px;
 }
-/* The back is pre-rotated so it faces the viewer once the coin turns 180deg. */
-.mtt-face-back {
-  transform: rotateY(180deg);
-}
-.mtt-name {
-  position: relative;
-  z-index: 1;
-  max-width: 76%;
-  text-align: center;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  font-family: var(--font-display);
-  font-size: 40px;
-  line-height: 1;
-  color: #7a5312;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+.mtt-coin-bob img {
+  -webkit-user-drag: none;
   pointer-events: none;
 }
 
-/* Portrait sits UNDER the ring and is clipped to the ring's inner circle. */
+/* Portrait sits UNDER the cutout ring, clipped to the ring's inner circle. */
 .mtt-portrait {
   position: absolute;
-  left: 12%;
-  top: 12%;
-  width: 76%;
-  height: 76%;
+  inset: 12%;
   border-radius: 50%;
   overflow: hidden;
   background: var(--tint, #cfe3f2);
-  display: grid;
-  place-items: center;
 }
-.mtt-portrait img {
+.mtt-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Selectable so it highlights with the rest of a selection, and so a rich
+     paste keeps the photo with its name as alt text. */
+  -webkit-user-select: text;
+  user-select: text;
+}
+.mtt-ring {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-}
-/* No photo yet — an initial on the tint colour, obviously a placeholder. */
-.mtt-avatar-fallback {
-  font-family: var(--font-display);
-  font-size: 78px;
-  color: #fffdf5;
-  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-}
-.mtt-ring {
-  position: relative;
-  z-index: 1;
+  filter: drop-shadow(0 6px 10px rgba(0, 30, 60, 0.25));
 }
 
-/* Wrong pick: a quick shake, then the round restarts. */
-.mtt-coin.is-wrong .mtt-coin-inner {
-  animation: mtt-shake 0.4s ease;
-}
-@keyframes mtt-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-14px) rotate(-5deg);
-  }
-  50% {
-    transform: translateX(14px) rotate(5deg);
-  }
-  80% {
-    transform: translateX(-7px) rotate(-2deg);
-  }
-}
-
-/* ---------- reveal card ---------- */
+/* ---------- member card ---------- */
 /*
- * The painted card from Website-Assets (node 3028:4). Its own export renders on
- * an opaque #1e1e1e backdrop, so the asset here is the raw source image cropped
- * to its alpha bounds instead — 235x91, which aspect-ratio preserves exactly so
- * the hand-drawn torn border never stretches.
- *
- * Two elements, because they animate independently: .mtt-card owns the position
- * and the enter transition, .mtt-card-body owns the art and the idle float. One
- * element cannot do both — the float's transform would overwrite the entrance.
+ * The painted card from Website-Assets (node 3028:4), 235x91 — aspect-ratio
+ * keeps the torn border from stretching. Lives on <body> in screen pixels (the
+ * script moves it there), so it reads the same on a phone as on a desktop.
+ * The body is absolutely positioned in .mtt-card, so its % padding is a share of
+ * the card's width and clears the star (top-left) and bubbles (right) at every
+ * size.
  */
 .mtt-card {
-  position: absolute;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: clamp(340px, 33vw, 500px);
   aspect-ratio: 235 / 91;
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.35s ease 0.25s,
-    transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.25s;
 }
 .mtt-card[hidden] {
   display: none;
 }
-.mtt.is-reveal .mtt-card {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 .mtt-card-body {
   position: absolute;
   inset: 0;
-  background: url("/figma/faq-team/info-card.webp") center / 100% 100% no-repeat;
-  /* Explicit px, NOT percentages: percentage padding resolves against the
-     containing block's width — the 1540px stage — not the card's own 760px, so
-     20% came out as 308px and the bloated box overrode aspect-ratio entirely.
-     These keep the text clear of the star (top-left) and the bubbles (right). */
-  padding: 44px 152px 38px 122px;
+  box-sizing: border-box;
+  padding: 5.8% 19% 4.6% 15.5%;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  gap: 0.35em;
+  background: url("/figma/faq-team/info-card.webp") center / 100% 100% no-repeat;
   /* drop-shadow follows the torn alpha edge; box-shadow would draw a rectangle
      around art that is not rectangular. */
-  filter: drop-shadow(0 12px 26px rgba(0, 30, 60, 0.3));
-  animation: mtt-card-float 6.8s ease-in-out infinite;
+  filter: drop-shadow(0 12px 26px rgba(0, 30, 60, 0.35));
+  -webkit-user-select: text;
+  user-select: text;
 }
-/* Slower and shallower than the coins — it is a bigger, heavier thing. */
-@keyframes mtt-card-float {
-  0%,
-  100% {
-    transform: translateY(-9px) rotate(-0.5deg);
-  }
-  50% {
-    transform: translateY(9px) rotate(0.5deg);
+.mtt-card.is-in .mtt-card-body {
+  animation: mtt-card-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes mtt-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
   }
 }
 
 /*
  * White ink. The card art is TRANSLUCENT, so whatever is behind it shows
- * through — here that is the gold treasure chest on one side and blue water on
- * the other, which no single flat colour reads well against. The layered shadow
- * is doing the real work: a tight dark drop for edge definition plus a wider
- * soft halo that darkens whatever sits immediately behind the glyphs, so the
- * text holds up over both the bright chest and the water.
+ * through — gold coins, the chest, blue water — which no single flat colour
+ * reads well against. The layered shadow does the real work: a tight dark drop
+ * for edge definition plus a wider soft halo behind the glyphs.
  */
-.mtt-card-name {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 52px;
-  line-height: 1;
-  color: #fff;
-  text-shadow:
-    0 2px 6px rgba(0, 25, 50, 0.7),
-    0 0 20px rgba(0, 25, 50, 0.5);
-}
-.mtt-card-fact {
+.mtt-card-name,
+.mtt-card-fact,
+.mtt-card-link {
   margin: 0;
-  font-family: var(--font-switzer);
-  font-size: 24px;
-  line-height: 1.3;
   color: #fff;
   text-shadow:
     0 2px 5px rgba(0, 25, 50, 0.7),
     0 0 16px rgba(0, 25, 50, 0.5);
 }
-.mtt-card-hint {
-  margin: 10px 0 0;
-  font-family: var(--font-switzer);
-  font-size: 17px;
-  color: rgba(255, 255, 255, 0.88);
-  text-shadow:
-    0 2px 5px rgba(0, 25, 50, 0.7),
-    0 0 14px rgba(0, 25, 50, 0.45);
+.mtt-card-name {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.4vw, 38px);
+  line-height: 1;
 }
-.mtt-replay {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-shadow: inherit;
+.mtt-card-fact {
+  font-family: var(--font-switzer);
+  font-size: clamp(14px, 1.2vw, 19px);
+  line-height: 1.3;
+}
+.mtt-card-link {
+  align-self: flex-start;
+  font-family: var(--font-switzer);
+  font-size: clamp(13px, 1.05vw, 16px);
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
-  cursor: pointer;
 }
-.mtt-replay:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+.mtt-card-link:focus-visible {
+  outline: 2px solid #ffe9a8;
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mtt-coin,
-  .mtt-coin-inner,
-  .mtt-card {
-    transition-duration: 0.01ms;
-  }
-  .mtt-card-body {
+  .mtt-coin-bob {
     animation: none;
+    transition: none;
   }
-  .mtt-coin.is-wrong .mtt-coin-inner,
-  .mtt-coin.is-out .mtt-coin-bob {
+  .mtt-card.is-in .mtt-card-body {
     animation: none;
   }
 }

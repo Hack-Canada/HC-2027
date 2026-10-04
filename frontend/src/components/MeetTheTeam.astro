@@ -1,0 +1,314 @@
+---
+import roster from "../data/team.json";
+
+// "Meet the Team" coin spread, rendered inside Desktop-2's frame in D2-LOCAL
+// coordinates so it pans and scales with the rest of the band. Every team member
+// gets a portrait coin. On desktop they lie in two even piles either side of the
+// treasure chest; on a phone, where the pan ends centred on the title, they
+// gather in one clump between the title and the chest. Clicking a coin opens a
+// small card with their name, quote and link.
+//
+// The coins are plain selectable content, not buttons, so a drag across them
+// selects them like text. Copying carries each person's name: a selection of
+// just coins is rewritten to a clean list of names, and a wider one (say,
+// select-all) gets each photo's alt text with a line break after every coin.
+const A = "/figma/faq-team";
+
+const COIN = 104; // coin diameter in track px
+const WRAP = { x: 2270, y: 120, w: 1540, h: 760 };
+
+// The stage scales by --fit about its centre, but the "Meet the Team" title and
+// the visible window do not move with it, so on short/wide windows (fit < 1)
+// the window slides down relative to the stage. Measured at fit 1, 0.91 and
+// 0.68, the slide is ~184px * (1/fit - 1), so the coins shift down by that much
+// to stay inside the window. Zero at fit 1.
+const COIN_LIFT = `min(0px, calc(184px - 184px / var(--fit, 1)))`;
+
+type Point = { x: number; y: number };
+// A region is a clamp: it pulls a point back inside itself.
+type Region = { x0: number; x1: number; y0: number; y1: number; clamp: (p: Point) => void };
+
+// Desktop: where coin CENTRES may sit, stage-local, one heap per side of the
+// chest. The left heap starts where the pan's resting position starts showing
+// the stage (x ~170, plus a coin radius) and runs to just past the chest's left
+// edge. Its top slopes up toward the chest, so it reads as treasure piled
+// against it rather than a block. The right heap mirrors it about the chest's
+// centre (x 801.5). Both sit below the title, inside the ~900px window
+// COIN_LIFT keeps lined up.
+const CHEST_CX = 801.5;
+const HEAP = { outer: 232, inner: 495, outerTop: 285, innerTop: 195, bottom: 705 };
+function heap(side: 1 | -1): Region {
+  const mirror = (x: number) => (side === 1 ? x : 2 * CHEST_CX - x);
+  const [x0, x1] = [mirror(HEAP.outer), mirror(HEAP.inner)].sort((a, b) => a - b);
+  // Share of the way from the outer edge to the chest, 0..1.
+  const t = (x: number) => Math.abs(x - mirror(HEAP.outer)) / (HEAP.inner - HEAP.outer);
+  const top = (x: number) => HEAP.outerTop + (HEAP.innerTop - HEAP.outerTop) * t(x);
+  return {
+    x0,
+    x1,
+    y0: HEAP.innerTop,
+    y1: HEAP.bottom,
+    clamp(p) {
+      p.x = Math.min(x1, Math.max(x0, p.x));
+      p.y = Math.min(HEAP.bottom, Math.max(top(p.x), p.y));
+    },
+  };
+}
+
+// Phone: one rounded clump in the water between the title and the chest. On
+// every phone the band is stretched to the same 1500px cap, so in stage units
+// the title always ends at y -506 and the chest lid starts near y 160; the pan
+// ends with the title (centre x ~768) in the middle of a view at least ~890
+// wide. The clump is a superellipse — a rectangle with generously rounded
+// corners — so it reads as a cluster rather than a grid.
+const CLUMP = { cx: 768, cy: -164, rx: 380, ry: 262 };
+// The title rises by --title-rise into the water above the band (see
+// global.css), so the clump stretches upward with it: a coin's distance above
+// the clump's bottom grows in proportion to the room between there and the
+// title, so the clump fills that room instead of leaving it empty.
+const CLUMP_BOTTOM = CLUMP.cy + CLUMP.ry;
+const TITLE_BOTTOM = -506;
+const phoneY = (y: number) =>
+  `calc(${(y - COIN / 2).toFixed(1)}px - ${((CLUMP_BOTTOM - y) / (CLUMP_BOTTOM - TITLE_BOTTOM)).toFixed(4)} * var(--title-rise, 0px))`;
+const clump: Region = {
+  x0: CLUMP.cx - CLUMP.rx,
+  x1: CLUMP.cx + CLUMP.rx,
+  y0: CLUMP.cy - CLUMP.ry,
+  y1: CLUMP.cy + CLUMP.ry,
+  clamp(p) {
+    const dx = (p.x - CLUMP.cx) / CLUMP.rx;
+    const dy = (p.y - CLUMP.cy) / CLUMP.ry;
+    const k = (dx ** 4 + dy ** 4) ** 0.25;
+    if (k > 1) {
+      p.x = CLUMP.cx + (p.x - CLUMP.cx) / k;
+      p.y = CLUMP.cy + (p.y - CLUMP.cy) / k;
+    }
+  },
+};
+
+// Portraits fill the middle 76% of a coin, so centres at least this far apart
+// keep every face clear of its neighbours while the rims overlap a little.
+const PILE_GAP = 84;
+const CLUMP_GAP = 88;
+
+// Deterministic repulsion layout: seed points inside the region, then push
+// overlapping pairs apart and clamp them back in until settled. Seeded so the
+// spread is identical on every build. Each coin also gets a small tilt and size
+// wobble so a tightly packed region does not read as a grid.
+function layout(n: number, region: Region, gap: number, seed: number) {
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pts: Point[] = [];
+  while (pts.length < n) {
+    const p = { x: region.x0 + rnd() * (region.x1 - region.x0), y: region.y0 + rnd() * (region.y1 - region.y0) };
+    region.clamp(p);
+    pts.push(p);
+  }
+
+  const reach = gap * 1.1;
+  for (let it = 0; it < 3000; it++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const a = pts[i];
+        const b = pts[j];
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 0.01;
+        if (d < reach) {
+          const f = (reach - d) / 4;
+          dx /= d;
+          dy /= d;
+          a.x -= dx * f;
+          a.y -= dy * f;
+          b.x += dx * f;
+          b.y += dy * f;
+        }
+      }
+    }
+    pts.forEach(region.clamp);
+  }
+
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < gap) {
+        throw new Error(`MeetTheTeam: ${n} coins no longer fit in their region — shrink COIN and the gaps, or grow the region`);
+      }
+    }
+  }
+  return pts.map((p) => ({ ...p, r: (rnd() - 0.5) * 30, s: 0.94 + rnd() * 0.12 }));
+}
+
+// Alternate the roster between the two piles so neither is heavier.
+const members = roster.map((member, i) => ({ ...member, i }));
+const left = members.filter((m) => m.i % 2 === 0);
+const right = members.filter((m) => m.i % 2 === 1);
+const clumped = layout(members.length, clump, CLUMP_GAP, 13);
+// Lower coins draw on top, so the piles read as coins lying on one another.
+const coins = [
+  ...layout(left.length, heap(1), PILE_GAP, 7).map((p, k) => ({ ...p, member: left[k] })),
+  ...layout(right.length, heap(-1), PILE_GAP, 11).map((p, k) => ({ ...p, member: right[k] })),
+]
+  .sort((a, b) => a.y - b.y)
+  .map((c) => ({ ...c, m: clumped[c.member.i] }));
+---
+
+<div class="mtt-root">
+  <ul
+    class="mtt"
+    aria-label="Hack Canada team"
+    style={`left:${WRAP.x}px; top:${WRAP.y}px; width:${WRAP.w}px; height:${WRAP.h}px; --coin-lift:${COIN_LIFT};`}
+  >
+    {
+      coins.map((c, i) => (
+        <li
+          class="mtt-coin"
+          style={`--sx:${(c.x - COIN / 2).toFixed(1)}px; --sy:${(c.y - COIN / 2).toFixed(1)}px; --mx:${(c.m.x - COIN / 2).toFixed(1)}px; --my:${phoneY(c.m.y)}; --sr:${c.r.toFixed(1)}deg; --ss:${c.s.toFixed(3)}; --bdur:${(5.4 + (i % 7) * 0.45).toFixed(2)}s; --bdelay:${(-0.83 * i).toFixed(2)}s; width:${COIN}px; height:${COIN}px;`}
+        >
+          <span
+            class="mtt-coin-bob"
+            role="button"
+            tabindex="0"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-label={c.member.name}
+            data-member={c.member.i}
+          >
+            <span class="mtt-portrait" style={`--tint:${c.member.tint};`}>
+              <img class="mtt-photo" loading="lazy" decoding="async" src={c.member.photo} alt={c.member.name} />
+            </span>
+            <img class="mtt-ring" loading="lazy" decoding="async" src={`${A}/coin-cutout.webp`} alt="" />
+            <br />
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="mtt-card" role="dialog" aria-labelledby="mtt-card-name" hidden>
+    <div class="mtt-card-body">
+      <h3 class="mtt-card-name" id="mtt-card-name"></h3>
+      <p class="mtt-card-fact"></p>
+      <a class="mtt-card-link" target="_blank" rel="noopener noreferrer">Say hi ↗</a>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ roster }}>
+  (function () {
+    const root = document.querySelector(".mtt-root");
+    const card = root && root.querySelector(".mtt-card");
+    if (!card) return;
+
+    // The band is transformed, which would turn the card's position:fixed into
+    // "fixed to the band". Living on <body> keeps it in screen pixels, so it is
+    // the same readable size on every device however small the band is scaled.
+    document.body.appendChild(card);
+
+    const nameEl = card.querySelector(".mtt-card-name");
+    const factEl = card.querySelector(".mtt-card-fact");
+    const linkEl = card.querySelector(".mtt-card-link");
+    const GAP = 12;
+    let openCoin = null;
+    let raf = 0;
+
+    // Sit beside the coin — whichever side has room — and follow it while the
+    // band pans. Once the coin itself leaves the screen the card goes too.
+    function position() {
+      raf = 0;
+      if (!openCoin) return;
+      const r = openCoin.getBoundingClientRect();
+      if (r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight) return close(false);
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      let x = r.right + GAP;
+      if (x + w > innerWidth - GAP) x = r.left - GAP - w;
+      if (x < GAP) x = Math.max(GAP, Math.min(innerWidth - w - GAP, r.left + r.width / 2 - w / 2));
+      let y = r.top + r.height / 2 - h / 2;
+      // Narrow screens have no room beside the coin, so drop below (or above) it.
+      if (x + w > r.left && x < r.right) y = r.bottom + GAP + h < innerHeight ? r.bottom + GAP : r.top - GAP - h;
+      y = Math.max(GAP, Math.min(innerHeight - h - GAP, y));
+      card.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(position);
+    };
+
+    function open(coin) {
+      const m = roster[Number(coin.dataset.member)];
+      if (openCoin) {
+        openCoin.classList.remove("is-open");
+        openCoin.setAttribute("aria-expanded", "false");
+      }
+      openCoin = coin;
+      coin.classList.add("is-open");
+      coin.setAttribute("aria-expanded", "true");
+      nameEl.textContent = m.name;
+      factEl.textContent = m.fact;
+      linkEl.href = m.link;
+      linkEl.setAttribute("aria-label", `Say hi to ${m.name} (opens in a new tab)`);
+      card.hidden = false;
+      position();
+      card.classList.remove("is-in");
+      void card.offsetWidth;
+      card.classList.add("is-in");
+    }
+
+    function close(restoreFocus) {
+      if (!openCoin) return;
+      const coin = openCoin;
+      openCoin = null;
+      coin.classList.remove("is-open");
+      coin.setAttribute("aria-expanded", "false");
+      card.hidden = true;
+      card.classList.remove("is-in");
+      if (restoreFocus) coin.focus({ preventScroll: true });
+    }
+
+    // A drag that selects coins ends in a click on one of them; that is a
+    // selection, not a request to open a card. (A plain click collapses any
+    // selection on mousedown, so it still gets through.)
+    const selecting = () => {
+      const sel = getSelection();
+      return sel && !sel.isCollapsed;
+    };
+
+    root.querySelectorAll(".mtt-coin-bob").forEach((coin) => {
+      coin.addEventListener("click", () => {
+        if (selecting()) return;
+        if (openCoin === coin) close(false);
+        else open(coin);
+      });
+      coin.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        open(coin);
+        linkEl.focus();
+      });
+    });
+
+    // Copying a selection made only of coins pastes as a list of names, in plain
+    // text and as a bulleted list for docs, rather than a heap of photos.
+    const list = root.querySelector(".mtt");
+    const escape = (t) => t.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+    document.addEventListener("copy", (e) => {
+      const sel = getSelection();
+      if (!sel || sel.isCollapsed || !e.clipboardData) return;
+      if (!list.contains(sel.getRangeAt(0).commonAncestorContainer)) return;
+      const names = [...list.querySelectorAll(".mtt-coin-bob")]
+        .filter((coin) => sel.containsNode(coin, true))
+        .map((coin) => roster[Number(coin.dataset.member)].name);
+      if (!names.length) return;
+      e.clipboardData.setData("text/plain", names.join("\n"));
+      e.clipboardData.setData("text/html", `<ul>${names.map((n) => `<li>${escape(n)}</li>`).join("")}</ul>`);
+      e.preventDefault();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close(true);
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (openCoin && !card.contains(e.target) && !openCoin.contains(e.target)) close(false);
+    });
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+  })();
+</script>

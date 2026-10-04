@@ -101,7 +101,14 @@ const {
 				// --reveal-shift in measurePins().
 				const revealX = Number(section.dataset.revealX) || 0;
 				const revealMax = Number(section.dataset.revealMax) || Infinity;
-				return { section, sticky, track, trackW, trackH, scaleW, revealX, revealMax, scale: 1, shift: 0, panTravel: 0, travel: 0 };
+				// data-mobile-end-anchor: on a phone, stop the pan with this element
+				// centred instead of running on to the track's right edge — the phone's
+				// boosted scale makes the band wider than the screen, so the very end
+				// would cut the last scene off on the left.
+				const mobileEndAnchor = section.dataset.mobileEndAnchor
+					? section.querySelector(section.dataset.mobileEndAnchor)
+					: null;
+				return { section, sticky, track, trackW, trackH, scaleW, revealX, revealMax, mobileEndAnchor, scale: 1, shift: 0, panTravel: 0, travel: 0 };
 			});
 
 			function measurePins() {
@@ -181,6 +188,13 @@ const {
 						"--mobile-sand-push",
 						(isTall ? Math.max(0, bandH - p.trackH) : 0) + "px",
 					);
+					// Where the band is capped short of the screen, the water backdrop
+					// fills the rest above it. Publish that headroom (in band px) so phone
+					// layouts can move titles up into it instead of leaving it empty.
+					p.track.style.setProperty(
+						"--band-headroom",
+						(isTall && usesWaterBackdrop ? naturalBandH - bandH : 0) + "px",
+					);
 					p.sticky.style.height = stickyH + "px";
 					// At rest the track shows vw/scale of itself. Anything past data-reveal-x
 					// would already be on screen before the pan begins, so push that content
@@ -209,6 +223,16 @@ const {
 					);
 					p.track.style.setProperty("--reveal-shift", p.shift + "px");
 					p.panTravel = Math.max(0, (p.trackW + p.shift) * p.scale - vw);
+					if (isMobile && p.mobileEndAnchor) {
+						// Read the anchor's track x from live rects, divided by the scale
+						// the track is CURRENTLY drawn at (renderPins has not applied the
+						// new one yet), so it is right whatever the pan position.
+						const t = p.track.getBoundingClientRect();
+						const a = p.mobileEndAnchor.getBoundingClientRect();
+						const drawn = t.width / p.track.offsetWidth;
+						const anchorX = (a.left + a.width / 2 - t.left) / drawn;
+						p.panTravel = Math.min(p.panTravel, Math.max(0, anchorX * p.scale - vw / 2));
+					}
 					// A phone does not need the desktop's long 1:1 scroll cadence. Keep
 					// the complete horizontal journey, but cover it in a more compact
 					// vertical distance so the FAQ does not feel stretched out.
