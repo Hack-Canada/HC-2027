@@ -126,7 +126,7 @@ export const BUBBLES = [
 /** Per-depth base opacity: background bubbles read dimmer than foreground ones. */
 export const LAYER_OPACITY = [0, 0.55, 0.85, 1];
 
-export const ART_SRC = ["", "/figma/bubble1.svg", "/figma/bubble1.svg", "/figma/bubble1.svg"];
+export const ART_SRC = ["", "/figma/bubble1.webp", "/figma/bubble1.webp", "/figma/bubble1.webp"];
 
 export const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 

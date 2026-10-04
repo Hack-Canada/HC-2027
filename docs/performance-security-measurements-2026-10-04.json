@@ -1,0 +1,59 @@
+{
+  "baselineCommit": "324d3c5db37d38b32e74bab3b3cf710d6a1ba744",
+  "date": "2026-10-04",
+  "units": "encoded bytes; arrays calculated from intrinsic dimensions",
+  "before": {
+    "entireBuildBytes": 12932717,
+    "mainHtmlBytes": 191601,
+    "mainHtmlGzipBytes": 37389,
+    "clientJsBytes": 173344,
+    "cssBytes": 99251
+  },
+  "after": {
+    "entireBuildBytes": 11829068,
+    "mainHtmlBytes": 192547,
+    "mainHtmlGzipBytes": 37687,
+    "clientJsBytes": 173363,
+    "cssBytes": 99363
+  },
+  "heroLayers": {
+    "original3000Bytes": 416914,
+    "variant1536Bytes": 198668,
+    "variant768Bytes": 76780
+  },
+  "wave": {
+    "originalGifBytes": 1289055,
+    "animatedWebpBytes": 771640,
+    "stillWebpBytes": 24658,
+    "width": 364,
+    "height": 1800,
+    "frames": 19,
+    "delayMs": 250
+  },
+  "bubble": {
+    "originalSvgBytes": 211463,
+    "losslessWebpBytes": 95680,
+    "width": 534,
+    "height": 499
+  },
+  "dragArrays": {
+    "originalRgbaBytes": 19277228,
+    "alphaOnlyBytes": 4819307,
+    "retainedReductionPercent": 75,
+    "extraction": "first pointer press"
+  },
+  "dependencyAudit": {
+    "beforeHigh": 1,
+    "afterAllSeverities": 0
+  },
+  "typecheck": {
+    "baselineErrors": 37,
+    "afterErrors": 37,
+    "newDiagnostics": 0
+  },
+  "limits": [
+    "No measured production transfer, LCP, frame rate or process-memory claim.",
+    "Entire build includes unused public files and all routes; it is not initial page transfer.",
+    "Responsive selection depends on viewport, DPR and browser."
+  ]
+}

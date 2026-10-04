@@ -2,13 +2,23 @@
 import skyBackground from '../../assets/hero/sky-background.webp';
 import ocean from '../../assets/hero/ocean.webp';
 import cloudOne from '../../assets/hero/cloud-1.webp';
+import cloudOneSmall from '../../assets/hero/cloud-1-768.webp';
+import cloudOneMedium from '../../assets/hero/cloud-1-1536.webp';
 import cloudTwo from '../../assets/hero/cloud-2.webp';
+import cloudTwoSmall from '../../assets/hero/cloud-2-768.webp';
+import cloudTwoMedium from '../../assets/hero/cloud-2-1536.webp';
 import beaverCloud3 from '../../assets/hero/beaver-cloud-optimized.webp';
 import cloudNew from '../../assets/hero/cloud-extra.webp';
 import lighthouse from '../../assets/hero/lighthouse.webp';
 import grass from '../../assets/hero/grass.webp';
+import grassSmall from '../../assets/hero/grass-768.webp';
+import grassMedium from '../../assets/hero/grass-1536.webp';
 import flowers from '../../assets/hero/flowers.webp';
+import flowersSmall from '../../assets/hero/flowers-768.webp';
+import flowersMedium from '../../assets/hero/flowers-1536.webp';
 import fence from '../../assets/hero/fence.webp';
+import fenceSmall from '../../assets/hero/fence-768.webp';
+import fenceMedium from '../../assets/hero/fence-1536.webp';
 import lightbeam from '../../assets/hero/lightbeam.svg';
 import beaverStance from '../../assets/hero/beaver-stance.webp';
 import beaverPole from '../../assets/hero/beaver-pole.webp';
@@ -34,12 +44,12 @@ import ripples from '../../assets/hero/ripples.webp';
 	{/* Soft cloud layers — each drifts the full width of the section behind the foreground art, wrapping off-screen at both ends. The clipping window spans the whole section so a cloud's own porthole box never cuts it off mid-drift; only its drift div keeps the original small footprint. */}
 	<div class="pointer-events-none absolute top-[11.9%] left-0 z-[5] h-[30.8%] w-full overflow-hidden">
 		<div class="cloud-drift cloud-drift-a">
-			<img width={cloudTwo.width} height={cloudTwo.height} src={cloudTwo.src} alt="" class="absolute top-[-19.43%] left-0 h-[241.15%] w-[242.95%] max-w-none" />
+			<img width={cloudTwo.width} height={cloudTwo.height} src={cloudTwo.src} srcset={`${cloudTwoSmall.src} 768w, ${cloudTwoMedium.src} 1536w, ${cloudTwo.src} 3000w`} sizes="60.99vw" alt="" class="absolute top-[-19.43%] left-0 h-[241.15%] w-[242.95%] max-w-none" />
 		</div>
 	</div>
 	<div class="pointer-events-none absolute top-[34.6%] left-0 z-[5] h-[32.7%] w-full overflow-hidden">
 		<div class="cloud-drift cloud-drift-b">
-			<img width={cloudOne.width} height={cloudOne.height} src={cloudOne.src} alt="" class="absolute top-[-79.28%] left-[-49.73%] h-[310.5%] w-[149.73%] max-w-none" />
+			<img width={cloudOne.width} height={cloudOne.height} src={cloudOne.src} srcset={`${cloudOneSmall.src} 768w, ${cloudOneMedium.src} 1536w, ${cloudOne.src} 3000w`} sizes="83.25vw" alt="" class="absolute top-[-79.28%] left-[-49.73%] h-[310.5%] w-[149.73%] max-w-none" />
 		</div>
 	</div>
 	<div class="pointer-events-none absolute top-[14%] left-0 z-[5] h-[18%] w-full overflow-hidden">
@@ -76,9 +86,9 @@ import ripples from '../../assets/hero/ripples.webp';
 		<img width={lighthouse.width} height={lighthouse.height} src={lighthouse.src} alt="Lighthouse on the coast" class="absolute top-0 left-[22.45%] h-[74.12%] w-[102.45%] max-w-none" />
 	</div>
 	<div class="pointer-events-none absolute top-[43%] right-[-0.6%] z-[11] h-[52.1%] w-[41.1%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_250ms_both]">
-		<img width={grass.width} height={grass.height} src={grass.src} alt="" class="absolute top-[-109.21%] left-[-112.81%] h-[204.5%] w-[212.81%] max-w-none" />
-		<img width={flowers.width} height={flowers.height} src={flowers.src} alt="" class="absolute top-[-109.19%] left-[-113.57%] h-[204.44%] w-[212.74%] max-w-none" />
-		<img width={fence.width} height={fence.height} src={fence.src} alt="" class="absolute top-[-109.21%] left-[-110.79%] h-[204.5%] w-[212.81%] max-w-none" />
+		<img width={grass.width} height={grass.height} src={grass.src} srcset={`${grassSmall.src} 768w, ${grassMedium.src} 1536w, ${grass.src} 3000w`} sizes="87.47vw" alt="" class="absolute top-[-109.21%] left-[-112.81%] h-[204.5%] w-[212.81%] max-w-none" />
+		<img width={flowers.width} height={flowers.height} src={flowers.src} srcset={`${flowersSmall.src} 768w, ${flowersMedium.src} 1536w, ${flowers.src} 3000w`} sizes="87.44vw" alt="" class="absolute top-[-109.19%] left-[-113.57%] h-[204.44%] w-[212.74%] max-w-none" />
+		<img width={fence.width} height={fence.height} src={fence.src} srcset={`${fenceSmall.src} 768w, ${fenceMedium.src} 1536w, ${fence.src} 3000w`} sizes="87.47vw" alt="" class="absolute top-[-109.21%] left-[-110.79%] h-[204.5%] w-[212.81%] max-w-none" />
 	</div>
 
 	{/* Boat hull + ripples, floating beneath the beaver. */}
@@ -275,6 +285,10 @@ import ripples from '../../assets/hero/ripples.webp';
 			line-height: 1.3;
 			white-space: normal;
 		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		[data-hero-section] :global(*) { animation: none !important; }
 	}
 
 </style>
