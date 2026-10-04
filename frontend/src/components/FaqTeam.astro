@@ -1,7 +1,7 @@
 ---
 
 import craftingTableArt from "../assets/ctf assets/crafttable.webp?url";
-import MeetTheTeamGame from "./MeetTheTeamGame.astro";
+import MeetTheTeam from "./MeetTheTeam.astro";
 
 const A = "/figma/faq-team";
 
@@ -264,6 +264,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
   data-scale-w={LEAD_W}
   data-reveal-x={D2_X}
   data-reveal-max={REVEAL_MAX}
+  data-mobile-end-anchor='[data-pin-anchor="team"]'
 >
   <div class="hpin-sticky">
     <div
@@ -277,7 +278,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         distance Desktop-2 has been pushed right, so the two still meet.
       -->
       <div
-        class="absolute left-0 top-0 overflow-hidden"
+        class="lead-frame absolute left-0 top-0 overflow-hidden"
         style={`width:calc(${LEAD_W}px + ${SHIFT}); height:var(--band-h, ${TRACK_H}px);`}
       >
         <div
@@ -500,7 +501,7 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         Layer order below mirrors Figma's.
       -->
       <div
-        class="absolute top-0 overflow-hidden"
+        class="d2-frame absolute top-0 overflow-hidden"
         style={`left:calc(${D2_X}px + ${SHIFT}); width:${D2_W}px; height:var(--band-h, ${TRACK_H}px);`}
         data-faq-root
       >
@@ -867,11 +868,11 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         }
 
         <!--
-          Meet the Team mini-game. Last inside the frame so its coins and card
+          Meet the Team coins. Last inside the frame so they
           sit above the chest and the decorative coins, and in D2-local
-          coordinates so it pans and scales with everything else.
+          coordinates so they pan and scale with everything else.
         -->
-        <MeetTheTeamGame />
+        <MeetTheTeam />
       </div>
       <!-- end Desktop - 2 -->
     </div>
@@ -907,7 +908,35 @@ function answerOffset(leaf: { x0: number; y0: number; x1: number; y1: number }) 
         item.classList.toggle("is-active", isActive);
         trigger?.setAttribute("aria-expanded", String(isActive));
         answer?.setAttribute("aria-hidden", String(!isActive));
+        if (answer && isActive) keepOnScreen(answer);
       });
+    };
+
+    // On a phone the band is far wider than the screen, so a panel opened from a
+    // leaf near the edge hung off it. Work out where the panel will SETTLE (its
+    // layout box, ignoring the entrance transform still in flight, then grown
+    // about its centre by the phone-only `scale`) and slide it back inside.
+    const keepOnScreen = (answer: HTMLElement) => {
+      answer.style.translate = "";
+      const parent = answer.offsetParent as HTMLElement | null;
+      if (!parent || window.innerWidth >= 640) return;
+      const box = parent.getBoundingClientRect();
+      const k = box.width / parent.offsetWidth;
+      const grow = Number(getComputedStyle(answer).scale) || 1;
+      const margin = 8;
+      const fit = (center: number, half: number, limit: number) =>
+        Math.max(0, margin - (center - half)) - Math.max(0, center + half - (limit - margin));
+      const dx = fit(
+        box.left + (answer.offsetLeft + answer.offsetWidth / 2) * k,
+        (answer.offsetWidth * k * grow) / 2,
+        window.innerWidth,
+      );
+      const dy = fit(
+        box.top + (answer.offsetTop + answer.offsetHeight / 2) * k,
+        (answer.offsetHeight * k * grow) / 2,
+        window.innerHeight,
+      );
+      if (dx || dy) answer.style.translate = `${dx / k}px ${dy / k}px`;
     };
 
     items.forEach((item) => {

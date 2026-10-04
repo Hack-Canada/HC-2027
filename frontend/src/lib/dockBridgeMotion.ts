@@ -19,9 +19,12 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 export function createDockBridgeMotion(g: DockBridgeGeometry) {
   const center = { x: g.width / 2, y: Math.min(g.height * 0.52, g.dockFocus.y * 0.8) };
   const approach = Math.max(0, g.dockFocus.y - center.y);
-  const zoomEnd = approach + g.height * 0.95;
+  // Phones get a shorter journey: the full-length zoom and pull-back took over
+  // four screens of scrolling there, most of it a blurry plank close-up.
+  const phone = g.width < 640;
+  const zoomEnd = approach + g.height * (phone ? 0.7 : 0.95);
   const dissolveEnd = zoomEnd + g.height * 0.24;
-  const pullbackEnd = dissolveEnd + g.height * 1.85;
+  const pullbackEnd = dissolveEnd + g.height * (phone ? 1.1 : 1.85);
   const naturalTravel = Math.max(0, g.outgoingHeight + g.incomingHeight - g.height);
   const exitTravel = clamp(
     g.outgoingHeight + g.bridgeHeight * 0.52 - center.y,
@@ -30,8 +33,10 @@ export function createDockBridgeMotion(g: DockBridgeGeometry) {
   );
   const travel = pullbackEnd + Math.max(0, naturalTravel - exitTravel);
   // Fit the close-up to screen height, so a narrow phone still sees the wood
-  // instead of spending the zoom looking at the sand below a tiny plank.
-  const zoom = clamp(g.height * 6.4 / g.dockHeight, 4.6, 16);
+  // instead of spending the zoom looking at the sand below a tiny plank. Phones
+  // cap lower: the dock is already big on their screen, and past ~7x the plank
+  // art visibly pixelates.
+  const zoom = clamp(g.height * 6.4 / g.dockHeight, 4.6, phone ? 7 : 16);
   const zoomBetween = (from: number, to: number, p: number) =>
     Math.exp(mix(Math.log(from), Math.log(to), p));
 
