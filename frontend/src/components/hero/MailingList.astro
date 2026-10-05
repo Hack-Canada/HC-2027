@@ -41,7 +41,6 @@ const endpoint = import.meta.env.PUBLIC_MAILING_LIST_ENDPOINT ?? '';
 	for (const form of document.querySelectorAll<HTMLFormElement>('[data-mailing-list]')) {
 		const input = form.querySelector<HTMLInputElement>('input[name="email"]')!;
 		const trap = form.querySelector<HTMLInputElement>('input[name="company"]')!;
-		const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 		const status = form.querySelector<HTMLElement>('[data-mailing-list-status]')!;
 
 		const show = (message: string, tone: 'ok' | 'error' | '') => {
@@ -58,27 +57,26 @@ const endpoint = import.meta.env.PUBLIC_MAILING_LIST_ENDPOINT ?? '';
 				return;
 			}
 
-			button.disabled = true;
-			show('Sending…', '');
+			// Confirm straight away and save in the background; the confirmation email is
+			// queued server-side. Only a failed save takes the message back.
+			const company = trap.value;
+			form.reset();
+			show("You're on the list! We'll be in touch.", 'ok');
 			try {
 				if (form.dataset.fakeSubmit === undefined) {
 					// Form-encoded keeps this a "simple" CORS request, which Apps Script answers without a preflight.
 					const res = await fetch(form.dataset.endpoint || '', {
 						method: 'POST',
-						body: new URLSearchParams({ email, company: trap.value, source: location.pathname }),
+						body: new URLSearchParams({ email, company, source: location.pathname }),
+						keepalive: true,
 					});
 					const data = await res.json();
 					if (!data.ok) throw new Error(data.error || 'signup_failed');
-				} else {
-					await new Promise((resolve) => setTimeout(resolve, 600));
 				}
-				form.reset();
-				show("You're on the list! We'll be in touch.", 'ok');
 			} catch (error) {
 				console.error('Mailing list signup failed', error);
-				show('Something went wrong. Please try again.', 'error');
-			} finally {
-				button.disabled = false;
+				if (!input.value) input.value = email;
+				show("Couldn't sign you up. Please try again.", 'error');
 			}
 		});
 	}
@@ -173,11 +171,6 @@ const endpoint = import.meta.env.PUBLIC_MAILING_LIST_ENDPOINT ?? '';
 	.mailing-list-button:focus-visible {
 		outline: 2px solid #102b3d;
 		outline-offset: 2px;
-	}
-
-	.mailing-list-button:disabled {
-		cursor: progress;
-		opacity: 0.75;
 	}
 
 	.mailing-list-trap {
