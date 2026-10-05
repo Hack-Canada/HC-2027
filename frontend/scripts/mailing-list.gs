@@ -233,13 +233,28 @@ function normalizeEmail(value) {
   return email.length <= 254 && EMAIL_PATTERN.test(email) ? email : '';
 }
 
-/** 1-based row for the address, or 0. */
+/**
+ * The inbox an address actually delivers to, used only to spot duplicates: "+tag" suffixes
+ * are dropped for every domain, and Gmail also ignores dots and treats googlemail.com as
+ * gmail.com. Without this, one inbox could be signed up (and emailed) once per alias.
+ */
+function inboxKey(email) {
+  const at = email.lastIndexOf('@');
+  let local = email.slice(0, at).split('+')[0];
+  let domain = email.slice(at + 1);
+  if (domain === 'googlemail.com') domain = 'gmail.com';
+  if (domain === 'gmail.com') local = local.replace(/\./g, '');
+  return local + '@' + domain;
+}
+
+/** 1-based row whose address reaches the same inbox, or 0. */
 function findRow(sheet, email) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return 0;
+  const key = inboxKey(email);
   const emails = sheet.getRange(2, COL.EMAIL, lastRow - 1, 1).getValues();
   for (let i = 0; i < emails.length; i++) {
-    if (String(emails[i][0]).trim().toLowerCase() === email) return i + 2;
+    if (inboxKey(String(emails[i][0]).trim().toLowerCase()) === key) return i + 2;
   }
   return 0;
 }
