@@ -1,6 +1,9 @@
 /**
- * Mailing list backend: appends hero sign-ups to a Google Sheet and emails each new
- * sign-up a confirmation through Resend.
+ * Mailing list backend: saves hero sign-ups to a Google Sheet, emails each new sign-up a
+ * confirmation through Resend, and handles unsubscribes from hackcanada.org/unsubscribe.
+ *
+ * Sign-ups return as soon as the row is saved. A one-minute trigger (processPending) sends
+ * the queued confirmations and retries temporary failures such as Resend's daily limit.
  *
  * Setup (once):
  *   1. Create the project either way:
@@ -9,75 +12,124 @@
  *          SPREADSHEET_ID set to the ID in the Sheet's URL (docs.google.com/spreadsheets/d/<ID>/edit).
  *          Use this when the Extensions menu fails because you're signed into several Google accounts.
  *   2. Replace the editor contents with this file and save.
- *   3. Deploy → New deployment → type "Web app".
+ *   3. Add a Resend API key with sending access as the Script Property RESEND_API_KEY.
+ *   4. Pick setup in the function dropdown → Run, and approve the permissions. It adds the
+ *      Sheet headers, creates the unsubscribe secret and starts the one-minute trigger.
+ *   5. Deploy → New deployment → type "Web app".
  *        Execute as: Me
  *        Who has access: Anyone
- *   4. Copy the web app URL (ends in /exec) and set it as
+ *   6. Copy the web app URL (ends in /exec) and set it as
  *      PUBLIC_MAILING_LIST_ENDPOINT in Vercel (Production + Preview), then redeploy.
- *   5. Confirmation emails: verify hackcanada.org in Resend, create an API key with
- *      sending access, and add it under Project Settings → Script Properties as
- *      RESEND_API_KEY. Without it, sign-ups are still saved and no email is sent.
  *
  * After editing this script, use Deploy → Manage deployments → edit → "New version"
  * so the same /exec URL picks up the change.
  */
 
 const SHEET_NAME = 'Signups';
-const HEADERS = ['Signed up at', 'Email', 'Source', 'Confirmation'];
+const HEADERS = ['Signed up at', 'Email', 'Source', 'Confirmation', 'Unsubscribed at'];
+const COL = { SIGNED_UP: 1, EMAIL: 2, SOURCE: 3, STATUS: 4, UNSUBSCRIBED: 5 };
 
+const SITE_URL = 'https://hackcanada.org';
 // Send-only: no inbox exists for this address, so the email tells people not to reply.
 const EMAIL_FROM = 'Hack Canada <newsletter@hackcanada.org>';
+
+// Confirmations sent per trigger run. Keeps each run well inside Apps Script's time limit.
+const BATCH_SIZE = 20;
+// A row left in "sending" this long belongs to a run that crashed, so it is queued again.
+const STALE_SENDING_MS = 10 * 60 * 1000;
 
 // Requiring a letter or digit first also keeps formula-looking input (=, +, -, @) out of the Sheet.
 const EMAIL_PATTERN = /^[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
 
 function doPost(e) {
   const params = (e && e.parameter) || {};
+  if (params.action === 'unsubscribe') return respond(unsubscribe(params));
 
   // Honeypot field: real visitors never see it, so anything here is a bot.
   if (params.company) return respond({ ok: true });
 
-  const email = String(params.email || '').trim().toLowerCase();
-  if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
-    return respond({ ok: false, error: 'invalid_email' });
-  }
+  const email = normalizeEmail(params.email);
+  if (!email) return respond({ ok: false, error: 'invalid_email' });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
-  let sheet;
-  let row;
   try {
-    sheet = getSheet();
-    const lastRow = sheet.getLastRow();
-    if (lastRow > 1) {
-      const existing = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
-      if (existing.some((r) => r[0] === email)) return respond({ ok: true, duplicate: true });
+    const sheet = getSheet();
+    const row = findRow(sheet, email);
+    if (row && !sheet.getRange(row, COL.UNSUBSCRIBED).getValue()) {
+      return respond({ ok: true, duplicate: true });
     }
-    sheet.appendRow([new Date(), email, String(params.source || '').slice(0, 100), 'pending']);
-    row = sheet.getLastRow();
+    if (row) {
+      // Signing up again after unsubscribing re-subscribes and re-sends the confirmation.
+      sheet.getRange(row, COL.STATUS, 1, 2).setValues([['pending', '']]);
+    } else {
+      sheet.appendRow([new Date(), email, String(params.source || '').slice(0, 100), 'pending', '']);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return respond({ ok: true });
+}
+
+/**
+ * Runs every minute from the trigger setup() creates. Claims a batch of pending rows under
+ * the lock, then sends outside it so sign-ups never wait on Resend.
+ */
+function processPending() {
+  const claimed = [];
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const sheet = getSheet();
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return;
+    const rows = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+    const now = Date.now();
+    for (let i = 0; i < rows.length && claimed.length < BATCH_SIZE; i++) {
+      const status = String(rows[i][COL.STATUS - 1]);
+      const stale = status.startsWith('sending ') && now - Number(status.slice(8)) > STALE_SENDING_MS;
+      if (!status.startsWith('pending') && !stale) continue;
+      if (rows[i][COL.UNSUBSCRIBED - 1]) {
+        sheet.getRange(i + 2, COL.STATUS).setValue('skipped: unsubscribed');
+        continue;
+      }
+      sheet.getRange(i + 2, COL.STATUS).setValue('sending ' + now);
+      claimed.push({ row: i + 2, email: String(rows[i][COL.EMAIL - 1]) });
+    }
   } finally {
     lock.releaseLock();
   }
 
-  // Sent outside the lock so a slow email doesn't hold up other sign-ups. The sign-up is
-  // already saved, so a failed email is only recorded in the Confirmation column.
-  sheet.getRange(row, 4).setValue(sendConfirmation(email));
-
-  return respond({ ok: true });
+  const sheet = getSheet();
+  for (let i = 0; i < claimed.length; i++) {
+    const result = sendConfirmation(claimed[i].email);
+    sheet.getRange(claimed[i].row, COL.STATUS).setValue(result.status);
+    if (result.stopBatch) {
+      // Resend is rate limiting or down: hand the rest back to the queue for the next run.
+      for (let j = i + 1; j < claimed.length; j++) sheet.getRange(claimed[j].row, COL.STATUS).setValue('pending');
+      break;
+    }
+  }
 }
 
-/** Returns what to record in the Confirmation column: "sent", "skipped: …" or "failed: …". */
+/**
+ * Returns { status, stopBatch }. status is what goes in the Confirmation column: "sent",
+ * "failed: …" for errors retrying won't fix, or "pending: …" to try again on a later run.
+ */
 function sendConfirmation(email) {
   // Tolerate whitespace or quotes picked up when pasting the key into Script Properties.
   const apiKey = String(PropertiesService.getScriptProperties().getProperty('RESEND_API_KEY') || '')
     .trim()
     .replace(/^["']|["']$/g, '');
-  if (!apiKey) return 'skipped: no RESEND_API_KEY';
+  if (!apiKey) return { status: 'pending: no RESEND_API_KEY', stopBatch: true };
 
+  const unsubscribeUrl = unsubscribeLink(email);
   const payload = {
     from: EMAIL_FROM,
     to: [email],
     subject: "You're on the Hack Canada mailing list",
+    // Lets Gmail, Apple Mail and others show their own Unsubscribe button next to the sender.
+    headers: { 'List-Unsubscribe': '<' + unsubscribeUrl + '>' },
     text: [
       "You're on the list!",
       '',
@@ -92,8 +144,9 @@ function sendConfirmation(email) {
       'The Hack Canada team',
       '',
       "Didn't sign up? You can ignore this email. This address doesn't receive replies.",
+      'Unsubscribe: ' + unsubscribeUrl,
     ].join('\n'),
-    html: confirmationHtml(),
+    html: confirmationHtml(unsubscribeUrl),
   };
 
   try {
@@ -105,21 +158,90 @@ function sendConfirmation(email) {
       muteHttpExceptions: true,
     });
     const status = res.getResponseCode();
-    if (status >= 200 && status < 300) return 'sent';
+    if (status >= 200 && status < 300) return { status: 'sent', stopBatch: false };
+
     const body = res.getContentText();
     console.error('Resend rejected confirmation', status, body);
-    let reason = '';
+    let reason = body;
     try {
       const error = JSON.parse(body);
       reason = [error.name, error.message].filter(Boolean).join(': ');
     } catch (parseError) {
-      reason = body;
+      // Not JSON; keep the raw body.
     }
-    return ('failed: HTTP ' + status + ' ' + reason).trim().slice(0, 200);
+    const detail = ('HTTP ' + status + ' ' + reason).trim().slice(0, 180);
+    // 429 (rate or daily limit) and 5xx clear up on their own; other 4xx need a person.
+    if (status === 429 || status >= 500) return { status: 'pending: retrying after ' + detail, stopBatch: true };
+    return { status: 'failed: ' + detail, stopBatch: false };
   } catch (error) {
     console.error('Resend request failed', error);
-    return 'failed: ' + String(error).slice(0, 80);
+    return { status: 'pending: retrying after ' + String(error).slice(0, 120), stopBatch: true };
   }
+}
+
+/** Handles the POST from hackcanada.org/unsubscribe. */
+function unsubscribe(params) {
+  const email = normalizeEmail(params.email);
+  if (!email || !tokensMatch(String(params.token || ''), unsubscribeToken(email))) {
+    return { ok: false, error: 'invalid_link' };
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getSheet();
+    const row = findRow(sheet, email);
+    if (row && !sheet.getRange(row, COL.UNSUBSCRIBED).getValue()) {
+      sheet.getRange(row, COL.UNSUBSCRIBED).setValue(new Date());
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  // Same answer whether or not the address was on the list, so the page can't be used to probe it.
+  return { ok: true };
+}
+
+function unsubscribeLink(email) {
+  return SITE_URL + '/unsubscribe?e=' + encodeURIComponent(email) + '&t=' + unsubscribeToken(email);
+}
+
+/** HMAC of the address, so a link only unsubscribes the person it was sent to. */
+function unsubscribeToken(email) {
+  const signature = Utilities.computeHmacSha256Signature(email, unsubscribeSecret());
+  return Utilities.base64EncodeWebSafe(signature).replace(/=+$/, '');
+}
+
+function tokensMatch(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function unsubscribeSecret() {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty('UNSUBSCRIBE_SECRET');
+  if (!secret) {
+    // Normally created by setup(); this covers a project that skipped it.
+    secret = Utilities.getUuid() + Utilities.getUuid();
+    props.setProperty('UNSUBSCRIBE_SECRET', secret);
+  }
+  return secret;
+}
+
+function normalizeEmail(value) {
+  const email = String(value || '').trim().toLowerCase();
+  return email.length <= 254 && EMAIL_PATTERN.test(email) ? email : '';
+}
+
+/** 1-based row for the address, or 0. */
+function findRow(sheet, email) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  const emails = sheet.getRange(2, COL.EMAIL, lastRow - 1, 1).getValues();
+  for (let i = 0; i < emails.length; i++) {
+    if (String(emails[i][0]).trim().toLowerCase() === email) return i + 2;
+  }
+  return 0;
 }
 
 function getSheet() {
@@ -137,13 +259,31 @@ function getSheet() {
   return sheet;
 }
 
-const SITE_URL = 'https://hackcanada.org';
+/**
+ * Run once from the editor after pasting this file (and again any time, it's safe to repeat).
+ * Fills in missing Sheet headers, creates the unsubscribe secret, replaces the one-minute
+ * trigger, then sends anything already queued, which also prompts for every permission.
+ */
+function setup() {
+  const sheet = getSheet();
+  const header = sheet.getRange(1, 1, 1, HEADERS.length);
+  header.setValues([header.getValues()[0].map((value, i) => value || HEADERS[i])]);
+
+  unsubscribeSecret();
+
+  for (const trigger of ScriptApp.getProjectTriggers()) {
+    if (trigger.getHandlerFunction() === 'processPending') ScriptApp.deleteTrigger(trigger);
+  }
+  ScriptApp.newTrigger('processPending').timeBased().everyMinutes(1).create();
+
+  processPending();
+}
 
 /**
  * The confirmation email. Email clients ignore most modern CSS, so this sticks to tables,
  * inline styles and absolute image URLs.
  */
-function confirmationHtml() {
+function confirmationHtml(unsubscribeUrl) {
   const navy = '#043251';
   const ink = '#102b3d';
   const muted = '#6b7f8e';
@@ -217,7 +357,7 @@ function confirmationHtml() {
                 </td>
                 <td style="vertical-align:middle;font-family:${body};font-size:12px;line-height:1.5;color:${muted};">
                   Didn't sign up? You can ignore this email. This address doesn't receive replies.<br>
-                  <a href="${SITE_URL}" style="color:${muted};">hackcanada.org</a>
+                  <a href="${SITE_URL}" style="color:${muted};">hackcanada.org</a> &middot; <a href="${unsubscribeUrl}" style="color:${muted};">Unsubscribe</a>
                 </td>
               </tr>
             </table>
@@ -233,13 +373,4 @@ function confirmationHtml() {
 
 function respond(body) {
   return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
-}
-
-/**
- * Run once from the editor (pick it in the function dropdown → Run) to grant the
- * "connect to an external service" permission that sendConfirmation needs. Running
- * other functions won't ask for it, because Google only requests what the run uses.
- */
-function authorizeExternalRequests() {
-  UrlFetchApp.fetch('https://api.resend.com', { muteHttpExceptions: true });
 }

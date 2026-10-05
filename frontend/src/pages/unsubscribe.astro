@@ -1,0 +1,104 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Same Apps Script web app as the hero sign-up form (see scripts/mailing-list.gs). Links in
+// the confirmation email carry the address and a signed token: /unsubscribe?e=…&t=…
+const endpoint = import.meta.env.PUBLIC_MAILING_LIST_ENDPOINT ?? '';
+---
+
+<Layout title="Unsubscribe | Hack Canada" description="Stop getting Hack Canada update emails.">
+	<main class="unsubscribe-page" data-unsubscribe data-endpoint={endpoint} data-fake-submit={import.meta.env.DEV && !endpoint ? '' : undefined}>
+		<a class="back-link" href="/">← Back to Hack Canada</a>
+		<article>
+			<h1 class="londrina-solid-regular">Unsubscribe</h1>
+
+			{/* Shown by the script once it has read the link. Unsubscribing waits for a click so
+			    link scanners that open every URL in an email can't unsubscribe anyone. */}
+			<div data-state="confirm" hidden>
+				<p>Stop sending Hack Canada updates to <strong data-email></strong>?</p>
+				<button type="button" class="unsubscribe-button" data-confirm>Unsubscribe</button>
+			</div>
+			<p data-state="done" hidden>You're unsubscribed. We won't email <strong data-email></strong> about Hack Canada again. Changed your mind? Sign up again on the <a href="/">home page</a>.</p>
+			<p data-state="invalid" hidden>This unsubscribe link isn't complete. Open the Unsubscribe link from the email again, or copy the whole link into your browser.</p>
+			<p data-state="error" hidden>Something went wrong. Please try again in a minute.</p>
+			<noscript><p>Turn on JavaScript to unsubscribe.</p></noscript>
+		</article>
+	</main>
+</Layout>
+
+<script>
+	const page = document.querySelector<HTMLElement>('[data-unsubscribe]')!;
+	const params = new URLSearchParams(location.search);
+	const email = (params.get('e') || '').trim();
+	const token = (params.get('t') || '').trim();
+	const button = page.querySelector<HTMLButtonElement>('[data-confirm]')!;
+
+	const showState = (state: string) => {
+		for (const el of page.querySelectorAll<HTMLElement>('[data-state]')) el.hidden = el.dataset.state !== state;
+	};
+	for (const el of page.querySelectorAll<HTMLElement>('[data-email]')) el.textContent = email;
+
+	showState(email && token ? 'confirm' : 'invalid');
+
+	button.addEventListener('click', async () => {
+		button.disabled = true;
+		button.textContent = 'Unsubscribing…';
+		try {
+			if (page.dataset.fakeSubmit === undefined) {
+				const res = await fetch(page.dataset.endpoint || '', {
+					method: 'POST',
+					body: new URLSearchParams({ action: 'unsubscribe', email, token }),
+				});
+				const data = await res.json();
+				if (data.error === 'invalid_link') return showState('invalid');
+				if (!data.ok) throw new Error(data.error || 'unsubscribe_failed');
+			}
+			showState('done');
+		} catch (error) {
+			console.error('Unsubscribe failed', error);
+			showState('error');
+		} finally {
+			button.disabled = false;
+			button.textContent = 'Unsubscribe';
+		}
+	});
+</script>
+
+<style>
+	.unsubscribe-page {
+		max-width: 40rem;
+		margin: 0 auto;
+		padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 2.5rem);
+		color: #15354a;
+		font-family: "Inter", system-ui, sans-serif;
+		line-height: 1.7;
+		-webkit-user-select: text;
+		user-select: text;
+	}
+	article {
+		margin-top: 1.5rem;
+		padding: clamp(1.5rem, 5vw, 3rem);
+		background: #f6fbff;
+		border-radius: 1.5rem;
+	}
+	h1 { margin-bottom: 1rem; color: #043251; font-size: clamp(2.5rem, 8vw, 3.5rem); line-height: 1.05; }
+	p { margin: 0 0 1.25rem; }
+	strong { overflow-wrap: anywhere; }
+	a { color: #164f75; text-decoration: underline; text-underline-offset: 0.2em; }
+	a:hover { color: #092b42; }
+	a:focus-visible { outline: 3px solid #164f75; outline-offset: 4px; border-radius: 2px; }
+	.back-link { font-weight: 600; }
+	.unsubscribe-button {
+		padding: 0.8rem 1.6rem;
+		border: 0;
+		border-radius: 999px;
+		background: #043251;
+		color: #fff;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.unsubscribe-button:hover { background: #1d4560; }
+	.unsubscribe-button:focus-visible { outline: 3px solid #164f75; outline-offset: 3px; }
+	.unsubscribe-button:disabled { cursor: progress; opacity: 0.75; }
+</style>
