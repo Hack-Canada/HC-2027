@@ -48,10 +48,11 @@ npm run preview
 
 ## Mailing List
 
-The email form in the landing page hero saves sign-ups to a Google Sheet through a Google Apps Script web app.
+The email form in the landing page hero saves sign-ups to a Google Sheet through a Google Apps Script web app, which also emails each new sign-up a confirmation from newsletter@hackcanada.org through Resend.
 
-1. Set up the script in `frontend/scripts/mailing-list.gs` (the steps are at the top of the file). If you're signed into several Google accounts, Extensions → Apps Script and the authorization prompt can fail; use a standalone project with `SPREADSHEET_ID` set, or do the setup in a browser window signed into only one account.
-2. Set `PUBLIC_MAILING_LIST_ENDPOINT` to the web app's `/exec` URL in Vercel (Production and Preview), then redeploy. Add it to `frontend/.env.local` as well if you want local submits to reach the Sheet. The URL ends up in the page HTML, so it's config rather than a secret.
+1. Set up the script in `frontend/scripts/mailing-list.gs` (the steps are at the top of the file). If you're signed into several Google accounts, Extensions → Apps Script and the authorization prompt can fail; use a standalone project with a `SPREADSHEET_ID` Script Property, or do the setup in a browser window signed into only one account.
+2. Add a Resend API key (sending access) as the `RESEND_API_KEY` Script Property. Without it, sign-ups still save but no email goes out. The Sheet's Confirmation column shows whether each email was sent.
+3. Set `PUBLIC_MAILING_LIST_ENDPOINT` to the web app's `/exec` URL in Vercel (Production and Preview), then redeploy. Add it to `frontend/.env.local` as well if you want local submits to reach the Sheet. The URL ends up in the page HTML, so it's config rather than a secret.
 
 When the variable isn't set, `npm run dev` fakes a successful sign-up so you can still test the form.
 
