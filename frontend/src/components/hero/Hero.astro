@@ -26,6 +26,7 @@ import beaverFlag from '../../assets/hero/beaver-red-flag.webp';
 import boatBack from '../../assets/hero/boat-back.webp';
 import boatFront from '../../assets/hero/boat-front.webp';
 import ripples from '../../assets/hero/ripples.webp';
+import MailingList from './MailingList.astro';
 ---
 
 <section
@@ -76,9 +77,10 @@ import ripples from '../../assets/hero/ripples.webp';
 	</div>
 
 	{/* Headline. */}
-	<div class="hero-headline pointer-events-none absolute top-[34%] left-[7.5%] z-40 text-white animate-[fade-in-up_0.8s_ease-out_500ms_both]">
+	<div class="hero-headline pointer-events-none absolute top-[27%] left-[7.5%] z-40 text-white animate-[fade-in-up_0.8s_ease-out_500ms_both]">
 		<h1 class="selectable-text pointer-events-auto londrina-solid-regular whitespace-nowrap text-[11.1vw] leading-[0.84]">Hack Canada</h1>
 		<p class="selectable-text pointer-events-auto londrina-solid-regular mt-[1.5vw] whitespace-nowrap text-[2.22vw] font-bold"><span>January 8-10, 2027</span><span class="hero-date-separator"> | </span><span class="hero-event-type">In-person event</span></p>
+		<MailingList />
 	</div>
 
 	{/* Lighthouse island. The inner crop values mirror the exported Figma layers. */}
@@ -276,7 +278,7 @@ import ripples from '../../assets/hero/ripples.webp';
 			aspect-ratio: 1;
 		}
 
-		.hero-headline { top: 22%; }
+		.hero-headline { top: 19%; }
 		.hero-date-separator { display: none; }
 		.hero-event-type { display: block; }
 		.hero-headline p {
