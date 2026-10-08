@@ -169,6 +169,8 @@ const faqs: Array<{
   textRotate?: number;
   /** Which side of the stem the leaf sits on — drives answer popup direction. */
   side: FaqSide;
+  /** Optional open-state nudge away from the center clip / stem. */
+  popupNudge?: "attend" | "team" | "food" | "travel";
   block?: "lead";
 }> = [
   {
@@ -177,6 +179,7 @@ const faqs: Array<{
     leaf: { x0: 222, y0: 165, x1: 540, y1: 379 },
     textRotate: LEAF_ROT.topLeft,
     side: "left",
+    popupNudge: "attend",
   },
   {
     q: "How much does it cost?",
@@ -191,6 +194,7 @@ const faqs: Array<{
     leaf: { x0: 215, y0: 491, x1: 577, y1: 687 },
     textRotate: LEAF_ROT.botLeft,
     side: "left",
+    popupNudge: "team",
   },
   {
     q: "What should I bring?",
@@ -243,6 +247,7 @@ const faqs: Array<{
     leaf: { x0: 852, y0: 294, x1: 1203, y1: 502 },
     textRotate: LEAF_ROT.midRight,
     side: "right",
+    popupNudge: "food",
     block: "lead",
   },
   {
@@ -259,6 +264,7 @@ const faqs: Array<{
     leaf: { x0: 918, y0: 494, x1: 1244, y1: 722 },
     textRotate: LEAF_ROT.botRight,
     side: "right",
+    popupNudge: "travel",
     block: "lead",
   },
 ];
@@ -302,7 +308,7 @@ function faqQVars(f: (typeof faqs)[number]) {
         distance Desktop-2 has been pushed right, so the two still meet.
       -->
       <div
-        class="lead-frame absolute left-0 top-0 overflow-hidden"
+        class="lead-frame absolute left-0 top-0"
         style={`width:calc(${LEAD_W}px + ${SHIFT}); height:var(--band-h, ${TRACK_H}px);`}
       >
         <div
@@ -452,80 +458,78 @@ function faqQVars(f: (typeof faqs)[number]) {
           FAQs
         </p>
 
-        <!-- 3034:23 · kelp 3, painted over the lead-in's sand props -->
-        {
-          kelp3.map((l) => (
-            <div
-              class="absolute sea-floor faq-kelp"
-              style={kelpLayerStyle(l, kelp3[0].x)}
-              data-node-id={l.id}
-            >
-              <div class="absolute inset-0 overflow-hidden pointer-events-none">
-                <img loading="lazy"
-                  alt=""
-                  decoding="async"
-                  class={KELP1_CROP}
-                  src={`${A}/${l.src}.webp`}
-                />
-              </div>
-            </div>
-          ))
-        }
-        <!--
-          Kelp 3's question hotspots. Same markup as the Desktop-2 set below, but
-          rendered here because their leaf coordinates are lead-in local. The
-          index stays global so faq-question-N ids remain unique across blocks.
-        -->
-        {
-          faqs.map((f, index) => {
-            if (f.block !== "lead") return null;
-            const answerId = `faq-answer-${index + 1}`;
-            const questionId = `faq-question-${index + 1}`;
-            return (
+        <!-- 3034:23 · kelp 3 + its FAQ hotspots (lead-in plant) -->
+        <div class="faq-plant faq-plant--right">
+          {
+            kelp3.map((l) => (
               <div
-                class="faq-item sea-floor faq-kelp"
-                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; ${faqQVars(f)}; ${kelpOrigin(f.leaf.x0, f.leaf.y0, f.block === "lead" ? kelp3[0].x : f.leaf.x0 < kelp2[0].x ? kelp1[0].x : kelp2[0].x)}`}
+                class="absolute sea-floor faq-kelp"
+                style={kelpLayerStyle(l, kelp3[0].x)}
+                data-node-id={l.id}
               >
-                <button
-                  class="faq-leaf"
-                  type="button"
-                  id={questionId}
-                  data-faq-trigger={index}
-                  aria-expanded="false"
-                  aria-controls={answerId}
-                >
-                  <span class="faq-q">{f.q}</span>
-                </button>
-                <div
-                  id={answerId}
-                  class="faq-answer"
-                  data-side={f.side}
-                  role="region"
-                  aria-labelledby={questionId}
-                  aria-hidden="true"
-                  style={`width:${ANSWER_W}px; height:${ANSWER_H}px;`}
-                >
-                  <div class="faq-answer-inner">
-                    <div class="faq-answer-art">
-                      <img loading="lazy" alt="" decoding="async" src={`${A}/answer-leaf.webp`} />
-                    </div>
-                    <p class="faq-answer-text">{f.a}</p>
-                  </div>
+                <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                  <img loading="lazy"
+                    alt=""
+                    decoding="async"
+                    class={KELP1_CROP}
+                    src={`${A}/${l.src}.webp`}
+                  />
                 </div>
               </div>
-            );
-          })
-        }
+            ))
+          }
+          {
+            faqs.map((f, index) => {
+              if (f.block !== "lead") return null;
+              const answerId = `faq-answer-${index + 1}`;
+              const questionId = `faq-question-${index + 1}`;
+              return (
+                <div
+                  class="faq-item sea-floor faq-kelp"
+                  style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; ${faqQVars(f)}; ${kelpOrigin(f.leaf.x0, f.leaf.y0, kelp3[0].x)}`}
+                >
+                  <button
+                    class="faq-leaf"
+                    type="button"
+                    id={questionId}
+                    data-faq-trigger={index}
+                    aria-expanded="false"
+                    aria-controls={answerId}
+                  >
+                    <span class="faq-q">{f.q}</span>
+                  </button>
+                  <div
+                    id={answerId}
+                    class="faq-answer"
+                    data-side={f.side}
+                    data-popup-nudge={f.popupNudge}
+                    role="region"
+                    aria-labelledby={questionId}
+                    aria-hidden="true"
+                    style={`width:${ANSWER_W}px; height:${ANSWER_H}px;`}
+                  >
+                    <div class="faq-answer-inner">
+                      <div class="faq-answer-art">
+                        <img loading="lazy" alt="" decoding="async" src={`${A}/answer-leaf.webp`} />
+                      </div>
+                      <p class="faq-answer-text">{f.a}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          }
+        </div>
       </div>
 
       <!--
         ==================== Desktop - 2 (Figma frame 704:1218) ====================
-        Offset by D2_X and clipped to its own 3884px frame, so every child keeps
-        its original frame-relative coordinate and clips exactly as Figma does.
+        Offset by D2_X. Vertical overflow stays clipped; horizontal stays visible
+        so FAQ answer popups can extend past a plant without a hard vertical cut.
         Layer order below mirrors Figma's.
       -->
       <div
-        class="d2-frame absolute top-0 overflow-hidden"
+        class="d2-frame absolute top-0"
         style={`left:calc(${D2_X}px + ${SHIFT}); width:${D2_W}px; height:var(--band-h, ${TRACK_H}px);`}
         data-faq-root
       >
@@ -775,22 +779,6 @@ function faqQVars(f: (typeof faqs)[number]) {
           />
         </div>
 
-        <!-- 3002:43 · kelp 2 stem -->
-        <div
-          class="absolute sea-floor faq-kelp"
-          style={kelpLayerStyle(kelp2[0], kelp2[0].x)}
-          data-node-id={kelp2[0].id}
-        >
-          <div class="absolute inset-0 overflow-hidden pointer-events-none">
-            <img loading="lazy"
-              alt=""
-              decoding="async"
-              class={KELP2_CROP}
-              src={`${A}/${kelp2[0].src}.webp`}
-            />
-          </div>
-        </div>
-
         <!-- 3002:31 · conch -->
         <div
           class="absolute size-[330px] sand-prop"
@@ -805,91 +793,145 @@ function faqQVars(f: (typeof faqs)[number]) {
           />
         </div>
 
-        <!-- 3008:57 + 3002:26 · kelp 1 leaves, painted over the conch and starfish -->
-        {
-          kelp1.slice(1).map((l) => (
-            <div
-              class="absolute sea-floor faq-kelp"
-              style={kelpLayerStyle(l, kelp1[0].x)}
-              data-node-id={l.id}
-            >
-              <div class="absolute inset-0 overflow-hidden pointer-events-none">
-                <img loading="lazy"
-                  alt=""
-                  decoding="async"
-                  class={KELP1_CROP}
-                  src={`${A}/${l.src}.webp`}
-                />
-              </div>
-            </div>
-          ))
-        }
-
-        <!-- 3002:45 + 3002:39 · kelp 2 leaves -->
-        {
-          kelp2.slice(1).map((l) => (
-            <div
-              class="absolute sea-floor faq-kelp"
-              style={kelpLayerStyle(l, kelp2[0].x)}
-              data-node-id={l.id}
-            >
-              <div class="absolute inset-0 overflow-hidden pointer-events-none">
-                <img loading="lazy"
-                  alt=""
-                  decoding="async"
-                  class={KELP2_CROP}
-                  src={`${A}/${l.src}.webp`}
-                />
-              </div>
-            </div>
-          ))
-        }
-        <!--
-          Question hotspots, last so they sit above the leaf art. Each carries its
-          own answer panel; see the .faq-* rules in global.css for the animation.
-          Which one is open is decided by the script at the foot of this file —
-          CSS only styles the .is-active leaf it picks.
-        -->
-        {
-          faqs.map((f, index) => {
-            if (f.block === "lead") return null;
-            const answerId = `faq-answer-${index + 1}`;
-            const questionId = `faq-question-${index + 1}`;
-            return (
+        <!-- Kelp 1 leaves + FAQ hotspots (left plant). Leaves stay above conch. -->
+        <div class="faq-plant faq-plant--left">
+          {
+            kelp1.slice(1).map((l) => (
               <div
-                class="faq-item sea-floor faq-kelp"
-                style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; ${faqQVars(f)}; ${kelpOrigin(f.leaf.x0, f.leaf.y0, f.block === "lead" ? kelp3[0].x : f.leaf.x0 < kelp2[0].x ? kelp1[0].x : kelp2[0].x)}`}
+                class="absolute sea-floor faq-kelp"
+                style={kelpLayerStyle(l, kelp1[0].x)}
+                data-node-id={l.id}
               >
-                <button
-                  class="faq-leaf"
-                  type="button"
-                  id={questionId}
-                  data-faq-trigger={index}
-                  aria-expanded="false"
-                  aria-controls={answerId}
-                >
-                  <span class="faq-q">{f.q}</span>
-                </button>
-                <div
-                  id={answerId}
-                  class="faq-answer"
-                  data-side={f.side}
-                  role="region"
-                  aria-labelledby={questionId}
-                  aria-hidden="true"
-                  style={`width:${ANSWER_W}px; height:${ANSWER_H}px;`}
-                >
-                  <div class="faq-answer-inner">
-                    <div class="faq-answer-art">
-                      <img loading="lazy" alt="" decoding="async" src={`${A}/answer-leaf.webp`} />
-                    </div>
-                    <p class="faq-answer-text">{f.a}</p>
-                  </div>
+                <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                  <img loading="lazy"
+                    alt=""
+                    decoding="async"
+                    class={KELP1_CROP}
+                    src={`${A}/${l.src}.webp`}
+                  />
                 </div>
               </div>
-            );
-          })
-        }
+            ))
+          }
+          {
+            faqs.map((f, index) => {
+              if (f.block === "lead" || f.leaf.x0 >= kelp2[0].x) return null;
+              const answerId = `faq-answer-${index + 1}`;
+              const questionId = `faq-question-${index + 1}`;
+              return (
+                <div
+                  class="faq-item sea-floor faq-kelp"
+                  style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; ${faqQVars(f)}; ${kelpOrigin(f.leaf.x0, f.leaf.y0, kelp1[0].x)}`}
+                >
+                  <button
+                    class="faq-leaf"
+                    type="button"
+                    id={questionId}
+                    data-faq-trigger={index}
+                    aria-expanded="false"
+                    aria-controls={answerId}
+                  >
+                    <span class="faq-q">{f.q}</span>
+                  </button>
+                  <div
+                    id={answerId}
+                    class="faq-answer"
+                    data-side={f.side}
+                    data-popup-nudge={f.popupNudge}
+                    role="region"
+                    aria-labelledby={questionId}
+                    aria-hidden="true"
+                    style={`width:${ANSWER_W}px; height:${ANSWER_H}px;`}
+                  >
+                    <div class="faq-answer-inner">
+                      <div class="faq-answer-art">
+                        <img loading="lazy" alt="" decoding="async" src={`${A}/answer-leaf.webp`} />
+                      </div>
+                      <p class="faq-answer-text">{f.a}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          }
+        </div>
+
+        <!-- Kelp 2 (right plant) + its FAQ hotspots -->
+        <div class="faq-plant faq-plant--right">
+          <div
+            class="absolute sea-floor faq-kelp"
+            style={kelpLayerStyle(kelp2[0], kelp2[0].x)}
+            data-node-id={kelp2[0].id}
+          >
+            <div class="absolute inset-0 overflow-hidden pointer-events-none">
+              <img loading="lazy"
+                alt=""
+                decoding="async"
+                class={KELP2_CROP}
+                src={`${A}/${kelp2[0].src}.webp`}
+              />
+            </div>
+          </div>
+          {
+            kelp2.slice(1).map((l) => (
+              <div
+                class="absolute sea-floor faq-kelp"
+                style={kelpLayerStyle(l, kelp2[0].x)}
+                data-node-id={l.id}
+              >
+                <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                  <img loading="lazy"
+                    alt=""
+                    decoding="async"
+                    class={KELP2_CROP}
+                    src={`${A}/${l.src}.webp`}
+                  />
+                </div>
+              </div>
+            ))
+          }
+          {
+            faqs.map((f, index) => {
+              if (f.block === "lead" || f.leaf.x0 < kelp2[0].x) return null;
+              const answerId = `faq-answer-${index + 1}`;
+              const questionId = `faq-question-${index + 1}`;
+              return (
+                <div
+                  class="faq-item sea-floor faq-kelp"
+                  style={`left:${f.leaf.x0}px; top:${f.leaf.y0}px; width:${f.leaf.x1 - f.leaf.x0}px; height:${f.leaf.y1 - f.leaf.y0}px; ${faqQVars(f)}; ${kelpOrigin(f.leaf.x0, f.leaf.y0, kelp2[0].x)}`}
+                >
+                  <button
+                    class="faq-leaf"
+                    type="button"
+                    id={questionId}
+                    data-faq-trigger={index}
+                    aria-expanded="false"
+                    aria-controls={answerId}
+                  >
+                    <span class="faq-q">{f.q}</span>
+                  </button>
+                  <div
+                    id={answerId}
+                    class="faq-answer"
+                    data-side={f.side}
+                    data-popup-nudge={f.popupNudge}
+                    role="region"
+                    aria-labelledby={questionId}
+                    aria-hidden="true"
+                    style={`width:${ANSWER_W}px; height:${ANSWER_H}px;`}
+                  >
+                    <div class="faq-answer-inner">
+                      <div class="faq-answer-art">
+                        <img loading="lazy" alt="" decoding="async" src={`${A}/answer-leaf.webp`} />
+                      </div>
+                      <p class="faq-answer-text">{f.a}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          }
+        </div>
 
         <!--
           Meet the Team coins. Last inside the frame so they
