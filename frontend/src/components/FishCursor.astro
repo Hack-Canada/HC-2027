@@ -64,31 +64,113 @@
     window.matchMedia("(hover: hover) and (pointer: fine)").matches
   ) {
     let active = false;
+    let isIdle = false;
+    let idleTimeout: number | undefined;
     let raf = 0;
     let t0 = performance.now();
+    let idleT0 = 0;
 
-    let tx = window.innerWidth * 0.5;
-    let ty = window.innerHeight * 0.5;
+    let cursorX = window.innerWidth * 0.5;
+    let cursorY = window.innerHeight * 0.5;
+    let tx = cursorX;
+    let ty = cursorY;
     let x = tx;
     let y = ty;
     let vx = 0;
     let vy = 0;
     let angle = 0;
 
+    // Wander orbit centre — seeded from last cursor position when idle begins.
+    let wanderCx = cursorX;
+    let wanderCy = cursorY;
+
+    const IDLE_MS = 1800;
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
     const ease = 0.085;
     const bobAmp = 10;
     const bobHz = 0.0022;
     const swoopScale = 0.18;
+    const pad = 48;
+
+    /** Union of water-env boxes clipped to the viewport — fish stays on screen. */
+    const waterBounds = () => {
+      let left = Infinity;
+      let top = Infinity;
+      let right = -Infinity;
+      let bottom = -Infinity;
+      for (const zone of zones) {
+        const r = zone.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        left = Math.min(left, r.left);
+        top = Math.min(top, r.top);
+        right = Math.max(right, r.right);
+        bottom = Math.max(bottom, r.bottom);
+      }
+      if (!Number.isFinite(left)) {
+        return { left: pad, top: pad, right: window.innerWidth - pad, bottom: window.innerHeight - pad };
+      }
+      return {
+        left: Math.max(pad, left + pad),
+        top: Math.max(pad, top + pad),
+        right: Math.min(window.innerWidth - pad, right - pad),
+        bottom: Math.min(window.innerHeight - pad, bottom - pad),
+      };
+    };
+
+    const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+    const clearIdleTimer = () => {
+      if (idleTimeout !== undefined) {
+        window.clearTimeout(idleTimeout);
+        idleTimeout = undefined;
+      }
+    };
+
+    const armIdleTimer = () => {
+      clearIdleTimer();
+      if (!active) return;
+      idleTimeout = window.setTimeout(() => {
+        isIdle = true;
+        idleT0 = performance.now();
+        const b = waterBounds();
+        // Anchor the Lissajous path near where the cursor went idle, inside water.
+        wanderCx = clamp(cursorX, b.left + 80, b.right - 80);
+        wanderCy = clamp(cursorY, b.top + 60, b.bottom - 60);
+      }, IDLE_MS);
+    };
+
+    const wakeFromIdle = () => {
+      if (isIdle) {
+        isIdle = false;
+        tx = cursorX;
+        ty = cursorY;
+      }
+      armIdleTimer();
+    };
 
     const tick = (now: number) => {
       const elapsed = now - t0;
+      const b = waterBounds();
+
+      if (isIdle && active) {
+        // Lissajous / figure-eight wander, kept inside the water bounds.
+        const t = (now - idleT0) / 1000;
+        const spanX = Math.max(40, (b.right - b.left) * 0.28);
+        const spanY = Math.max(30, (b.bottom - b.top) * 0.22);
+        const wx = wanderCx + Math.sin(t * 0.55) * spanX + Math.sin(t * 1.1) * (spanX * 0.22);
+        const wy =
+          wanderCy +
+          Math.cos(t * 0.75) * spanY +
+          Math.sin(t * 1.35) * (spanY * 0.28);
+        tx = clamp(wx, b.left, b.right);
+        ty = clamp(wy, b.top, b.bottom);
+      }
+
       const dx = tx - x;
       const dy = ty - y;
       const dist = Math.hypot(dx, dy);
 
-      // Soft LERP toward the cursor, with a distance-based sine/cosine offset so
-      // the approach swoops instead of sliding on a straight line.
+      // Soft LERP toward the current target (cursor or wander), with a gentle swoop.
       const swoop = Math.min(dist, 220) * swoopScale;
       const phase = elapsed * 0.004;
       const aimX = tx + Math.cos(phase) * swoop * (dy / (dist + 40));
@@ -111,7 +193,6 @@
       }
 
       const bob = Math.sin(elapsed * bobHz * Math.PI * 2) * bobAmp;
-      // Art faces right; rotate so the head follows velocity.
       fish.style.transform = `translate3d(${x}px, ${y + bob}px, 0) translate(-50%, -50%) rotate(${angle}deg)`;
 
       raf = requestAnimationFrame(tick);
@@ -134,14 +215,19 @@
       fish.classList.toggle("is-active", on);
       if (on) {
         if (typeof cx === "number" && typeof cy === "number") {
+          cursorX = cx;
+          cursorY = cy;
           tx = cx;
           ty = cy;
           x = cx;
           y = cy;
         }
+        isIdle = false;
         start();
+        armIdleTimer();
       } else {
-        // Keep the loop briefly so it can ease out while opacity fades, then park.
+        clearIdleTimer();
+        isIdle = false;
         window.setTimeout(() => {
           if (!active) stop();
         }, 420);
@@ -150,8 +236,13 @@
 
     const onMove = (e: PointerEvent) => {
       if (!active) return;
-      tx = e.clientX;
-      ty = e.clientY;
+      cursorX = e.clientX;
+      cursorY = e.clientY;
+      wakeFromIdle();
+      if (!isIdle) {
+        tx = cursorX;
+        ty = cursorY;
+      }
     };
 
     zones.forEach((zone) => {
