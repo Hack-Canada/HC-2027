@@ -1,0 +1,167 @@
+---
+/*
+  Fixed fish cursor follower for the underwater band (after the bubble wash).
+  Mounted at the page root so `position: fixed` is viewport-relative — same
+  reason BubbleTransition / Nav sit outside transformed section ancestors.
+*/
+---
+
+<img
+  class="fish-cursor"
+  data-fish-cursor
+  src="/figma/swim-fish.webp"
+  alt=""
+  width="96"
+  height="48"
+  decoding="async"
+  aria-hidden="true"
+  draggable="false"
+/>
+
+<style>
+  .fish-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 42;
+    width: clamp(56px, 7vw, 96px);
+    height: auto;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-9999px, -9999px, 0);
+    transform-origin: center center;
+    transition: opacity 0.4s ease;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 6px 8px rgba(0, 20, 40, 0.32));
+  }
+
+  .fish-cursor.is-active {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fish-cursor {
+      display: none;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .fish-cursor {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const fish = document.querySelector<HTMLImageElement>("[data-fish-cursor]");
+  const zones = Array.from(document.querySelectorAll<HTMLElement>("[data-water-env]"));
+
+  if (
+    fish &&
+    zones.length &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches
+  ) {
+    let active = false;
+    let raf = 0;
+    let t0 = performance.now();
+
+    let tx = window.innerWidth * 0.5;
+    let ty = window.innerHeight * 0.5;
+    let x = tx;
+    let y = ty;
+    let vx = 0;
+    let vy = 0;
+    let angle = 0;
+
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    const ease = 0.085;
+    const bobAmp = 10;
+    const bobHz = 0.0022;
+    const swoopScale = 0.18;
+
+    const tick = (now: number) => {
+      const elapsed = now - t0;
+      const dx = tx - x;
+      const dy = ty - y;
+      const dist = Math.hypot(dx, dy);
+
+      // Soft LERP toward the cursor, with a distance-based sine/cosine offset so
+      // the approach swoops instead of sliding on a straight line.
+      const swoop = Math.min(dist, 220) * swoopScale;
+      const phase = elapsed * 0.004;
+      const aimX = tx + Math.cos(phase) * swoop * (dy / (dist + 40));
+      const aimY = ty + Math.sin(phase * 1.35) * swoop * (dx / (dist + 40));
+
+      const nx = lerp(x, aimX, ease);
+      const ny = lerp(y, aimY, ease);
+      vx = nx - x;
+      vy = ny - y;
+      x = nx;
+      y = ny;
+
+      const speed = Math.hypot(vx, vy);
+      if (speed > 0.05) {
+        const targetAngle = (Math.atan2(vy, vx) * 180) / Math.PI;
+        let delta = targetAngle - angle;
+        while (delta > 180) delta -= 360;
+        while (delta < -180) delta += 360;
+        angle += delta * 0.16;
+      }
+
+      const bob = Math.sin(elapsed * bobHz * Math.PI * 2) * bobAmp;
+      // Art faces right; rotate so the head follows velocity.
+      fish.style.transform = `translate3d(${x}px, ${y + bob}px, 0) translate(-50%, -50%) rotate(${angle}deg)`;
+
+      raf = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (raf) return;
+      t0 = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+
+    const stop = () => {
+      if (!raf) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const setActive = (on: boolean, cx?: number, cy?: number) => {
+      active = on;
+      fish.classList.toggle("is-active", on);
+      if (on) {
+        if (typeof cx === "number" && typeof cy === "number") {
+          tx = cx;
+          ty = cy;
+          x = cx;
+          y = cy;
+        }
+        start();
+      } else {
+        // Keep the loop briefly so it can ease out while opacity fades, then park.
+        window.setTimeout(() => {
+          if (!active) stop();
+        }, 420);
+      }
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (!active) return;
+      tx = e.clientX;
+      ty = e.clientY;
+    };
+
+    zones.forEach((zone) => {
+      zone.addEventListener("pointerenter", (e) => {
+        setActive(true, e.clientX, e.clientY);
+      });
+      zone.addEventListener("pointerleave", () => {
+        setActive(false);
+      });
+      zone.addEventListener("pointermove", onMove);
+    });
+  }
+</script>

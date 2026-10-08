@@ -7,6 +7,7 @@ import AboutMeAstroComponent from '../components/aboutme/AboutMe.astro';
 import LastYearAstroComponent from '../components/lastyear/LastYear.astro';
 import SponsorsJudges from '../components/SponsorsJudges.astro';
 import BubbleTransition from '../components/BubbleTransition.astro';
+import FishCursor from '../components/FishCursor.astro';
 import FaqTeam from '../components/FaqTeam.astro';
 import CtfIntro from '../components/CtfIntro.astro';
 ---
@@ -39,6 +40,11 @@ import CtfIntro from '../components/CtfIntro.astro';
 	  where the page leaves the beach sections and dives into the water.
 	*/}
 	<BubbleTransition anchor="#sponsors-judges" span={1.8} />
+	{/*
+	  Fish cursor for the underwater band. Mounted at the root like the bubble
+	  wash so `position: fixed` stays viewport-relative.
+	*/}
+	<FishCursor />
 	{/*
 	  Same reasoning as BubbleTransition above: kept outside every section (all
 	  of which carry `isolate`, forcing their own stacking context) so this

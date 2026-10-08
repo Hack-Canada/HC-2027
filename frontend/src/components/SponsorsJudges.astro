@@ -24,6 +24,7 @@ const BAND_TOP = 9800;
 <section
   id="sponsors-judges"
   class="canvas-viewport sponsors-judges-band"
+  data-water-env
 >
   <div class="canvas">
     <!-- A plain deep-water base sits behind the transition and Judge reef. The
@@ -85,21 +86,6 @@ const BAND_TOP = 9800;
           <img class="swim-img" src="/figma/swim-beaver3.webp" alt="" width="199" height="275" loading="lazy" decoding="async" />
         </div>
       </div>
-      <div class="swim swim--drift-r" style="top:10560px; width:300px; --dur:34s; --delay:-8s; --rest:520px;">
-        <div class="swim-bob" style="--bob:14px; --bdur:6s;">
-          <img class="swim-img flip" src="/figma/swim-shark.webp" alt="" width="287" height="160" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      <div class="swim swim--drift-r" style="top:10980px; width:120px; --dur:26s; --delay:-15s; --rest:300px;">
-        <div class="swim-bob" style="--bob:16px; --bdur:5.5s;">
-          <img class="swim-img" src="/figma/swim-fish.webp" alt="" width="165" height="83" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      <div class="swim swim--drift-l" style="top:11380px; width:150px; --dur:22s; --delay:-4s; --rest:760px;">
-        <div class="swim-bob" style="--bob:20px; --bdur:5s;">
-          <img class="swim-img flip" src="/figma/swim-fish.webp" alt="" width="165" height="83" loading="lazy" decoding="async" />
-        </div>
-      </div>
       <div class="swim" style="left:1185px; top:11600px; width:150px;">
         <div class="swim-jelly" style="--bdur:4.8s; --bdelay:0s;">
           <img class="swim-img" src="/figma/swim-jellyfish.webp" alt="" width="125" height="215" loading="lazy" decoding="async" />
@@ -107,33 +93,6 @@ const BAND_TOP = 9800;
       </div>
       </div>
       <Sponsors />
-      <div class="swim-layer judges-swim-layer" aria-hidden="true">
-      <div class="swim" style="left:70px; top:13620px; width:135px;">
-        <div class="swim-jelly" style="--bdur:5.2s; --bdelay:-1s;">
-          <img class="swim-img" src="/figma/swim-jellyfish.webp" alt="" width="125" height="215" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      <div class="swim swim--drift-r" style="top:13720px; width:145px; --dur:24s; --delay:-10s; --rest:640px;">
-        <div class="swim-bob" style="--bob:18px; --bdur:6s;">
-          <img class="swim-img" src="/figma/swim-fish.webp" alt="" width="165" height="83" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      <div class="swim swim--float" style="left:1235px; top:13600px; width:150px; --bob:20px; --dur:5.5s;">
-        <div class="swim-sway" style="--swA:-6deg; --swB:8deg; --bdur:5.5s;">
-          <img class="swim-img" src="/figma/swim-beaver2.webp" alt="" width="161" height="292" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      <div class="swim swim--drift-l" style="top:13980px; width:280px; --dur:38s; --delay:-16s; --rest:700px;">
-        <div class="swim-bob" style="--bob:12px; --bdur:7s;">
-          <img class="swim-img" src="/figma/swim-shark.webp" alt="" width="287" height="160" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      <div class="swim swim--drift-l" style="top:14250px; width:120px; --dur:20s; --delay:-6s; --rest:520px;">
-        <div class="swim-bob" style="--bob:16px; --bdur:4.8s;">
-          <img class="swim-img flip" src="/figma/swim-fish.webp" alt="" width="165" height="83" loading="lazy" decoding="async" />
-        </div>
-      </div>
-      </div>
       <Judges />
     </div>
   </div>
@@ -154,10 +113,6 @@ const BAND_TOP = 9800;
     height: calc(2700px - var(--sponsor-space-reduction));
   }
 
-  .judges-swim-layer {
-    transform: translateY(calc(-1 * var(--sponsor-space-reduction)));
-  }
-
   .faq-seam-continuation {
     top: var(--faq-seam-image-top);
     -webkit-mask-image: linear-gradient(
@@ -176,13 +131,6 @@ const BAND_TOP = 9800;
     );
   }
 
-  /* These swimmers begin below the shortened desktop composition; rendering
-     only their clipped tips on the FAQ seam makes the background look split. */
-  .judges-swim-layer .swim:nth-child(1),
-  .judges-swim-layer .swim:nth-child(3) {
-    display: none;
-  }
-
   /* The responsive judge grid adds one tablet row and three mobile rows. Give
      those layouts enough canvas height instead of compressing their cards. */
   @media (max-width: 1099px) {
@@ -190,10 +138,6 @@ const BAND_TOP = 9800;
       --canvas-ar: 1440 / 4200;
       --canvas-h: 4200px;
       --faq-seam-image-top: calc(1778.08px - var(--sponsor-space-reduction));
-    }
-
-    .judges-swim-layer {
-      display: none;
     }
   }
 
