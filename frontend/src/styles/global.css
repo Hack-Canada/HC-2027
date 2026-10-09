@@ -104,6 +104,35 @@ body {
 }
 
 /*
+ * Frames clip vertically (sand / band edges) but allow FAQ answer leaves to
+ * extend horizontally past the plant without a hard vertical cut. The sticky
+ * viewport still contains any horizontal bleed.
+ */
+.lead-frame,
+.d2-frame {
+  overflow-x: visible;
+  overflow-y: hidden;
+}
+
+/* Per-plant stacking: right plant sits above left so its left-opening popups
+   are not covered by the neighbouring plant's art. */
+.faq-plant {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.faq-plant .faq-item {
+  pointer-events: auto;
+}
+.faq-plant--left {
+  z-index: 5;
+}
+.faq-plant--right {
+  z-index: 10;
+}
+
+/*
  * The pinned FAQ band is a 1440x893 frame, so on any viewport TALLER than that
  * scales to, it cannot fill the screen on its own. Below this aspect the sticky
  * paints the water column itself and the band's own .faq-water-tile layers are
@@ -197,11 +226,13 @@ body {
 @media (max-width: 639px) {
   .hpin-track {
     --title-rise: calc(var(--band-headroom, 0px) * 0.7);
+    overflow-x: clip;
+    overflow-y: visible;
   }
-  .hpin-track,
   .lead-frame,
   .d2-frame {
-    overflow: clip visible;
+    overflow-x: visible;
+    overflow-y: hidden;
   }
 
   .faq-section-title {
@@ -518,44 +549,51 @@ body {
 
 .faq-q {
   position: absolute;
-  inset: 16% 18%;
+  /* Extra top inset shifts the flex box down into the leaf's visual middle. */
+  inset: var(--faq-q-inset, 28% 10% 16% 10%);
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 0;
   padding: 0;
   font-family: var(--font-display);
-  font-size: clamp(24px, 9.25cqw, 31px);
+  font-size: clamp(18px, 7.25cqw, 24px);
   line-height: 1;
   text-align: center;
-  text-wrap: balance;
-  overflow-wrap: break-word;
+  white-space: nowrap;
   color: #fff;
   text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-  transform: translate(var(--faq-q-x, 0), var(--faq-q-y, 0));
+  transform: translate(var(--faq-q-x, 0), var(--faq-q-y, 0))
+    rotate(var(--faq-q-rotate, 0deg))
+    scale(0.85);
+  transform-origin: center center;
   pointer-events: none;
 }
 /* Phones draw the band at ~0.42x, which left the questions at ~10px. Larger
    type there, with the text box widened to the leaf's blade to fit it. */
 @media (max-width: 639px) {
   .faq-q {
-    inset: 12% 10%;
-    font-size: clamp(32px, 12.5cqw, 40px);
+    inset: var(--faq-q-inset-mobile, 26% 6% 14% 6%);
+    font-size: clamp(26px, 10.5cqw, 34px);
   }
-  /* The answer's text already fills its blade, so grow the whole panel (art and
-     text together) instead of the font. `scale` composes with the entrance
-     transform rather than replacing it. */
+  /* Keep phone answers readable without covering neighbouring leaves. */
   .faq-answer {
-    scale: 1.4;
+    scale: 1.15;
+  }
+  .faq-answer-text {
+    font-size: 16px;
   }
 }
 
 /*
- * Closed state parks the answer below-left, shrunk and tilted, so opening reads
- * as the leaf drifting up into frame rather than a popup blinking on.
+ * Answer popups sit beside the question leaf — outward from the stem — so they
+ * do not cover sibling leaves. The panel stays upright so answer copy remains
+ * horizontal and readable; only entrance translate/scale animate.
  */
 .faq-answer {
   position: absolute;
+  top: 50%;
+  max-width: 411px;
   opacity: 0;
   /*
    * Never interactive, open or closed. The panel is a DOM child of the leaf, so
@@ -565,19 +603,52 @@ body {
    * whatever is behind, so hover ends exactly at the leaf's edge.
    */
   pointer-events: none;
-  transform: translate3d(-30px, 86px, 0) scale(0.84) rotate(-8deg);
+  transform-origin: center center;
   transition:
     opacity 0.26s ease,
     transform 0.3s cubic-bezier(0.4, 0, 0.7, 1);
   will-change: transform, opacity;
 }
-.faq-item.is-active .faq-answer {
+.faq-answer[data-side="left"] {
+  right: calc(100% + 10px);
+  left: auto;
+  transform: translate3d(28px, -42%, 0) scale(0.84);
+}
+.faq-answer[data-side="right"] {
+  left: calc(100% + 10px);
+  right: auto;
+  transform: translate3d(-28px, -42%, 0) scale(0.84);
+}
+.faq-item.is-active .faq-answer[data-side="left"],
+.faq-item.is-active .faq-answer[data-side="right"] {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  transform: translate3d(0, -50%, 0) scale(1);
   /* Slight overshoot on the way in so it settles like it is buoyant. */
   transition:
     opacity 0.34s ease 0.04s,
     transform 0.62s cubic-bezier(0.18, 0.9, 0.28, 1.16);
+}
+
+/*
+ * Four inner-facing popups: nudge only while open (.is-active) so they sit
+ * closer to their leaf, clear the kelp stem, and stay off the center clip line.
+ * Base layout and all other answers are unchanged.
+ */
+.faq-item.is-active .faq-answer[data-popup-nudge="travel"] {
+  /* Is travel covered? — pull left toward leaf, drop toward sand */
+  transform: translate3d(-64px, calc(-50% + 52px), 0) scale(1);
+}
+.faq-item.is-active .faq-answer[data-popup-nudge="team"] {
+  /* Do I need a team? — pull right toward leaf, drop toward sand */
+  transform: translate3d(64px, calc(-50% + 52px), 0) scale(1);
+}
+.faq-item.is-active .faq-answer[data-popup-nudge="food"] {
+  /* Will there be food? — pull left toward leaf, lift clear of stem/lower leaf */
+  transform: translate3d(-64px, calc(-50% - 40px), 0) scale(1);
+}
+.faq-item.is-active .faq-answer[data-popup-nudge="attend"] {
+  /* Who can attend? — pull right toward leaf, lift clear of stem */
+  transform: translate3d(64px, calc(-50% - 40px), 0) scale(1);
 }
 
 /* Inner wrapper carries the idle float so it never fights the entrance transform. */
@@ -591,10 +662,10 @@ body {
 @keyframes faq-float {
   0%,
   100% {
-    transform: translateY(-5px) rotate(-1deg);
+    transform: translateY(-4px);
   }
   50% {
-    transform: translateY(5px) rotate(1deg);
+    transform: translateY(4px);
   }
 }
 
@@ -620,31 +691,58 @@ body {
   max-width: none;
 }
 
-/* The blade fills roughly 8–95% x and 19–86% y of the panel; inset for text. */
+/*
+ * Keep copy horizontal and inside the leaf's widest centre. Tighter inset than
+ * the full panel so long answers wrap before they meet the blade edges.
+ */
 .faq-answer-text {
   position: absolute;
-  left: 14%;
-  top: 26%;
-  width: 72%;
-  height: 54%;
+  left: 18%;
+  top: 28%;
+  width: 64%;
+  max-width: 64%;
+  height: 46%;
   margin: 0;
+  padding: 0 4%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   font-family: var(--font-switzer);
-  font-size: 25px;
-  line-height: 1.32;
+  font-size: 13px;
+  line-height: 1.25;
+  transform: none;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+  overflow: hidden;
   /* White on the leaf's sampled #586c38 fill measures 5.81:1 — AA at this size. */
   color: #fff;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .faq-answer,
-  .faq-item.is-active .faq-answer {
-    transform: none;
+  .faq-answer[data-side="left"],
+  .faq-answer[data-side="right"],
+  .faq-item.is-active .faq-answer[data-side="left"],
+  .faq-item.is-active .faq-answer[data-side="right"] {
+    transform: translate3d(0, -50%, 0);
     transition: opacity 0.2s ease;
+  }
+  .faq-item.is-active .faq-answer[data-popup-nudge="travel"] {
+    transform: translate3d(-64px, calc(-50% + 52px), 0);
+  }
+  .faq-item.is-active .faq-answer[data-popup-nudge="team"] {
+    transform: translate3d(64px, calc(-50% + 52px), 0);
+  }
+  .faq-item.is-active .faq-answer[data-popup-nudge="food"] {
+    transform: translate3d(-64px, calc(-50% - 40px), 0);
+  }
+  .faq-item.is-active .faq-answer[data-popup-nudge="attend"] {
+    transform: translate3d(64px, calc(-50% - 40px), 0);
   }
   .faq-item.is-active .faq-answer-inner {
     animation: none;
