@@ -3,14 +3,12 @@
 const sponsors = [
   {
     tier: "Gold",
-    frame: "/figma/sponsor-bar-gold.webp",
     name: "Cloudinary",
     logo: "/sponsors/cloudinary.svg",
     url: "https://cloudinary.com/",
   },
   {
     tier: "Silver",
-    frame: "/figma/sponsor-bar-silver.webp",
     name: "Squarepoint Capital",
     logo: "/sponsors/squarepoint-capital.svg",
     url: "https://www.squarepoint-capital.com/",
@@ -35,16 +33,19 @@ const sponsors = [
           rel="noopener noreferrer"
           aria-label={`Visit ${sponsor.name}`}
         >
-          <img
-            src={sponsor.frame}
-            alt=""
-            aria-hidden="true"
-            width="886"
-            height="182"
-            loading="lazy"
-            decoding="async"
-            class="sponsor-frame"
-          />
+          <picture>
+            <source media="(max-width: 699px)" srcset="/sponsors/bubble-full.png" width="1326" height="239" />
+            <img
+              src="/sponsors/bubble-half.png"
+              alt=""
+              aria-hidden="true"
+              width="737"
+              height="317"
+              loading="lazy"
+              decoding="async"
+              class="sponsor-frame"
+            />
+          </picture>
           <img
             src={sponsor.logo}
             alt={sponsor.name}
@@ -99,12 +100,26 @@ const sponsors = [
     color: #e5edf4;
   }
 
+  /* The bubble PNGs carry a soft glow around the solid body, so the plaque
+     sizes to the body and the image bleeds past it on every side. */
   .sponsor-plaque {
     position: relative;
     display: grid;
-    aspect-ratio: 3 / 1;
+    aspect-ratio: 554 / 111;
     place-items: center;
     border-radius: 20px;
+  }
+
+  /* The bubble body is semi-transparent, so on deep water it muddies to a
+     greenish grey. A pale wash behind it keeps it light while leaving enough
+     contrast for the white logos. */
+  .sponsor-plaque::before {
+    content: "";
+    position: absolute;
+    inset: 4.5% 1.5%;
+    border-radius: 12px;
+    background: rgba(89, 161, 255, 0.126);
+    pointer-events: none;
   }
 
   .sponsor-plaque:focus-visible {
@@ -114,9 +129,11 @@ const sponsors = [
 
   .sponsor-frame {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    top: -62.16%;
+    left: -13.72%;
+    width: 133.03%;
+    height: 285.59%;
+    max-width: none;
     object-fit: fill;
     pointer-events: none;
   }
@@ -140,6 +157,17 @@ const sponsors = [
     .sponsor-tier {
       margin: 0 0 40px;
       font-size: 80px;
+    }
+
+    .sponsor-plaque {
+      aspect-ratio: 1160 / 117;
+    }
+
+    .sponsor-frame {
+      top: -31.62%;
+      left: -6.38%;
+      width: 114.31%;
+      height: 204.27%;
     }
 
     .sponsor-grid {
