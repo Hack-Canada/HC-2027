@@ -26,7 +26,6 @@ import beaverFlag from '../../assets/hero/beaver-red-flag.webp';
 import boatBack from '../../assets/hero/boat-back.webp';
 import boatFront from '../../assets/hero/boat-front.webp';
 import ripples from '../../assets/hero/ripples.webp';
-import applyCloud from '../../assets/hero/mailing-cloud.webp';
 ---
 
 <section
@@ -82,8 +81,7 @@ import applyCloud from '../../assets/hero/mailing-cloud.webp';
 		<p class="selectable-text pointer-events-auto londrina-solid-regular mt-[1.5vw] whitespace-nowrap text-[2.22vw] font-bold"><span>January 8-10, 2027</span><span class="hero-date-separator"> | </span><span class="hero-location">Myhal Centre @Uoft</span><span class="hero-date-separator"> | </span><span class="hero-event-type">In-person event</span></p>
 		<a
 			href="https://app.hackcanada.org/apply"
-			class="hero-apply pointer-events-auto"
-			style={`--cloud: url("${applyCloud.src}");`}
+			class="hero-apply pointer-events-auto londrina-solid-regular"
 		>
 			Apply now
 			<span class="hero-apply-arrow" aria-hidden="true">
@@ -281,48 +279,27 @@ import applyCloud from '../../assets/hero/mailing-cloud.webp';
 		animation-delay: 0s, 450ms;
 	}
 
-	/* Same cloud pill the mailing-list field used, so the hero keeps its look. */
 	.hero-apply {
-		position: relative;
-		isolation: isolate;
-		overflow: hidden;
 		display: inline-flex;
 		align-items: center;
-		gap: 1vw;
+		gap: 0.4em;
 		margin-top: 1.6vw;
-		padding: 0.4vw 0.4vw 0.4vw 1.6vw;
-		border-radius: 999px;
-		background: #fff;
-		box-shadow: 0 0.4vw 1.2vw rgb(16 43 61 / 0.16);
-		color: #043251;
-		font-family: var(--font-sans);
-		font-size: max(15px, 1.25vw);
-		font-weight: 700;
+		color: inherit;
+		font-size: 2.22vw;
 		text-decoration: none;
-		transition: box-shadow 150ms ease;
-	}
-
-	.hero-apply::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		background: var(--cloud) 30% 55% / cover no-repeat;
-		pointer-events: none;
+		text-underline-offset: 0.15em;
 	}
 
 	.hero-apply-arrow {
-		display: grid;
-		place-items: center;
-		width: max(36px, 2.9vw);
-		aspect-ratio: 1;
+		width: 1em;
+		height: 1em;
 		color: #043251;
-		transition: transform 150ms ease, color 150ms ease;
+		transition: transform 150ms ease;
 	}
 
 	.hero-apply-arrow svg {
-		width: 50%;
-		height: 50%;
+		width: 100%;
+		height: 100%;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 2.4;
@@ -330,18 +307,19 @@ import applyCloud from '../../assets/hero/mailing-cloud.webp';
 		stroke-linejoin: round;
 	}
 
-	.hero-apply:hover .hero-apply-arrow {
-		color: #1d4560;
-		transform: translateX(2px);
+	.hero-apply:hover,
+	.hero-apply:focus-visible {
+		text-decoration: underline;
 	}
 
-	.hero-apply:active .hero-apply-arrow {
-		transform: scale(0.95);
+	.hero-apply:hover .hero-apply-arrow,
+	.hero-apply:focus-visible .hero-apply-arrow {
+		transform: scale(1.25);
 	}
 
 	.hero-apply:focus-visible {
-		outline: none;
-		box-shadow: 0 0 0 3px rgb(255 255 255 / 0.75), 0 0.4vw 1.2vw rgb(16 43 61 / 0.16);
+		outline: 2px solid currentColor;
+		outline-offset: 4px;
 	}
 
 	@media (max-width: 699px) {
@@ -351,9 +329,9 @@ import applyCloud from '../../assets/hero/mailing-cloud.webp';
 		}
 
 		.hero-apply {
-			gap: 8px;
 			margin-top: 10px;
-			padding: 4px 4px 4px 16px;
+			font-size: max(14px, 2.22vw);
+			line-height: 1.3;
 		}
 
 		.hero-headline { top: 19%; }
