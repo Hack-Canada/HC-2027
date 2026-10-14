@@ -286,18 +286,18 @@ import ripples from '../../assets/hero/ripples.webp';
 		margin-top: calc(1.6vw / 1.3);
 		color: inherit;
 		font-size: 2.22vw;
-		text-decoration: none;
+		text-decoration: underline;
 		text-underline-offset: 0.15em;
+		transform-origin: left center;
+		transition: transform 150ms ease;
 	}
 
 	.hero-apply-arrow {
 		width: 1em;
 		height: 1em;
 		color: inherit;
-		opacity: 0;
-		transform: translateX(-0.2em) scale(0.8);
+		transform: scale(1.25);
 		pointer-events: none;
-		transition: opacity 150ms ease, transform 150ms ease;
 	}
 
 	.hero-apply-arrow svg {
@@ -312,12 +312,6 @@ import ripples from '../../assets/hero/ripples.webp';
 
 	.hero-apply:hover,
 	.hero-apply:focus-visible {
-		text-decoration: underline;
-	}
-
-	.hero-apply:hover .hero-apply-arrow,
-	.hero-apply:focus-visible .hero-apply-arrow {
-		opacity: 1;
 		transform: scale(1.25);
 	}
 
