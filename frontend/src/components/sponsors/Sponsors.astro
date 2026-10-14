@@ -1,64 +1,7 @@
----
-// Logos are local SVGs from each company's official website.
-const sponsors = [
-  {
-    tier: "Gold",
-    name: "Cloudinary",
-    logo: "/sponsors/cloudinary.svg",
-    url: "https://cloudinary.com/",
-  },
-  {
-    tier: "Silver",
-    name: "Squarepoint Capital",
-    logo: "/sponsors/squarepoint-capital.svg",
-    url: "https://www.squarepoint-capital.com/",
-  },
-];
----
-
 <section class="sponsor-wall" aria-labelledby="sponsors">
   <h2 id="sponsors" class="sponsor-title font-display">Sponsors</h2>
 
-  <div class="sponsor-grid">
-    {sponsors.map((sponsor) => (
-      <section aria-labelledby={`sponsor-tier-${sponsor.tier.toLowerCase()}`}>
-        <h3
-          id={`sponsor-tier-${sponsor.tier.toLowerCase()}`}
-          class:list={["sponsor-tier", "font-display", { "sponsor-tier-silver": sponsor.tier === "Silver" }]}
-        >{sponsor.tier}</h3>
-        <a
-          class="sponsor-plaque"
-          href={sponsor.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Visit ${sponsor.name}`}
-        >
-          <picture>
-            <source media="(max-width: 699px)" srcset="/sponsors/bubble-full.png" width="1326" height="239" />
-            <img
-              src="/sponsors/bubble-half.png"
-              alt=""
-              aria-hidden="true"
-              width="737"
-              height="317"
-              loading="lazy"
-              decoding="async"
-              class="sponsor-frame"
-            />
-          </picture>
-          <img
-            src={sponsor.logo}
-            alt={sponsor.name}
-            loading="lazy"
-            decoding="async"
-            class="sponsor-logo"
-          />
-        </a>
-      </section>
-    ))}
-  </div>
-
-  <p class="sponsor-coming-soon font-switzer">More coming soon</p>
+  <p class="sponsor-coming-soon font-switzer">Coming soon</p>
 </section>
 
 <style>
@@ -80,71 +23,6 @@ const sponsors = [
     text-shadow: 0 4px 6.4px rgb(0 0 0 / 25%);
   }
 
-  .sponsor-tier {
-    margin: 77px 0 32px;
-    color: #ffd76a;
-    font-size: 52px;
-    line-height: 1.25;
-    text-shadow: 0 3px 8px rgb(0 0 0 / 35%);
-  }
-
-  .sponsor-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 60px;
-    width: 1000px;
-    margin-inline: auto;
-  }
-
-  .sponsor-tier-silver {
-    color: #e5edf4;
-  }
-
-  /* The bubble PNGs carry a soft glow around the solid body, so the plaque
-     sizes to the body and the image bleeds past it on every side. */
-  .sponsor-plaque {
-    position: relative;
-    display: grid;
-    aspect-ratio: 554 / 111;
-    place-items: center;
-    border-radius: 20px;
-  }
-
-  /* The bubble body is semi-transparent, so on deep water it muddies to a
-     greenish grey. A pale wash behind it keeps it light while leaving enough
-     contrast for the white logos. */
-  .sponsor-plaque::before {
-    content: "";
-    position: absolute;
-    inset: 4.5% 1.5%;
-    border-radius: 12px;
-    background: rgba(89, 161, 255, 0.126);
-    pointer-events: none;
-  }
-
-  .sponsor-plaque:focus-visible {
-    outline: 4px solid #ffd76a;
-    outline-offset: 8px;
-  }
-
-  .sponsor-frame {
-    position: absolute;
-    top: -62.16%;
-    left: -13.72%;
-    width: 133.03%;
-    height: 285.59%;
-    max-width: none;
-    object-fit: fill;
-    pointer-events: none;
-  }
-
-  .sponsor-logo {
-    position: relative;
-    width: 65%;
-    height: 70%;
-    object-fit: contain;
-  }
-
   .sponsor-coming-soon {
     margin: 56px 0 0;
     color: #d3f9ff;
@@ -154,29 +32,6 @@ const sponsors = [
   }
 
   @media (max-width: 699px) {
-    .sponsor-tier {
-      margin: 0 0 40px;
-      font-size: 80px;
-    }
-
-    .sponsor-plaque {
-      aspect-ratio: 1160 / 117;
-    }
-
-    .sponsor-frame {
-      top: -31.62%;
-      left: -6.38%;
-      width: 114.31%;
-      height: 204.27%;
-    }
-
-    .sponsor-grid {
-      margin-top: 77px;
-      width: 900px;
-      grid-template-columns: 1fr;
-      gap: 72px;
-    }
-
     .sponsor-coming-soon {
       margin-top: 64px;
       font-size: 60px;
