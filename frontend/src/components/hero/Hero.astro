@@ -79,7 +79,7 @@ import applyCloud from '../../assets/hero/mailing-cloud.webp';
 	{/* Headline. */}
 	<div class="hero-headline pointer-events-none absolute top-[27%] left-[7.5%] z-40 text-white animate-[fade-in-up_0.8s_ease-out_500ms_both]">
 		<h1 class="selectable-text pointer-events-auto londrina-solid-regular whitespace-nowrap text-[11.1vw] leading-[0.84]">Hack Canada</h1>
-		<p class="selectable-text pointer-events-auto londrina-solid-regular mt-[1.5vw] whitespace-nowrap text-[2.22vw] font-bold"><span>January 8-10, 2027</span><span class="hero-date-separator"> | </span><span class="hero-event-type">In-person event</span></p>
+		<p class="selectable-text pointer-events-auto londrina-solid-regular mt-[1.5vw] whitespace-nowrap text-[2.22vw] font-bold"><span>January 8-10, 2027</span><span class="hero-date-separator"> | </span><span class="hero-location">Myhal Centre @Uoft</span><span class="hero-date-separator"> | </span><span class="hero-event-type">In-person event</span></p>
 		<a
 			href="https://app.hackcanada.org/apply"
 			class="hero-apply pointer-events-auto"
@@ -316,10 +316,8 @@ import applyCloud from '../../assets/hero/mailing-cloud.webp';
 		place-items: center;
 		width: max(36px, 2.9vw);
 		aspect-ratio: 1;
-		border-radius: 50%;
-		background: #043251;
-		color: #fff;
-		transition: transform 150ms ease, background-color 150ms ease;
+		color: #043251;
+		transition: transform 150ms ease, color 150ms ease;
 	}
 
 	.hero-apply-arrow svg {
@@ -333,7 +331,7 @@ import applyCloud from '../../assets/hero/mailing-cloud.webp';
 	}
 
 	.hero-apply:hover .hero-apply-arrow {
-		background: #1d4560;
+		color: #1d4560;
 		transform: translateX(2px);
 	}
 
@@ -360,6 +358,7 @@ import applyCloud from '../../assets/hero/mailing-cloud.webp';
 
 		.hero-headline { top: 19%; }
 		.hero-date-separator { display: none; }
+		.hero-location,
 		.hero-event-type { display: block; }
 		.hero-headline p {
 			max-width: 24ch;
