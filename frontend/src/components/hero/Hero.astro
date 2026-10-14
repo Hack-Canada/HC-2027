@@ -83,7 +83,7 @@ import ripples from '../../assets/hero/ripples.webp';
 			href="https://app.hackcanada.org/apply"
 			class="hero-apply pointer-events-auto londrina-solid-regular"
 		>
-			<span class="hero-apply-label">Apply now</span>
+			<span>Apply now</span>
 			<span class="hero-apply-arrow" aria-hidden="true">
 				<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 			</span>
@@ -283,22 +283,21 @@ import ripples from '../../assets/hero/ripples.webp';
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4em;
-		margin-top: 1.6vw;
+		margin-top: calc(1.6vw / 1.3);
 		color: inherit;
 		font-size: 2.22vw;
 		text-decoration: none;
 		text-underline-offset: 0.15em;
 	}
 
-	.hero-apply-label {
-		font-size: 1.25em;
-	}
-
 	.hero-apply-arrow {
 		width: 1em;
 		height: 1em;
-		color: #043251;
-		transition: transform 150ms ease;
+		color: inherit;
+		opacity: 0;
+		transform: translateX(-0.2em) scale(0.8);
+		pointer-events: none;
+		transition: opacity 150ms ease, transform 150ms ease;
 	}
 
 	.hero-apply-arrow svg {
@@ -318,6 +317,7 @@ import ripples from '../../assets/hero/ripples.webp';
 
 	.hero-apply:hover .hero-apply-arrow,
 	.hero-apply:focus-visible .hero-apply-arrow {
+		opacity: 1;
 		transform: scale(1.25);
 	}
 
@@ -333,7 +333,7 @@ import ripples from '../../assets/hero/ripples.webp';
 		}
 
 		.hero-apply {
-			margin-top: 10px;
+			margin-top: calc(10px / 1.3);
 			font-size: max(14px, 2.22vw);
 			line-height: 1.3;
 		}
