@@ -605,6 +605,12 @@ const hackerProjectTwo = [
 	}
 	/* Clip at the stationary viewport, not inside the moving camera layer. */
 	.dock-journey.is-enhanced [data-dock-incoming] { overflow: visible; }
+	/* Let a dragged photo rise over the boardwalk above; keep the other edges clipped. */
+	.dock-journey.is-enhanced .dock-journey-viewport.is-dragging-over {
+		overflow: visible;
+		clip-path: inset(-100vh 0 0 0);
+	}
+	.dock-journey:has(.is-dragging-over) { z-index: 50; }
 
 	@media (min-width: 701px) {
 		[data-beaver-trail-root]:not([data-beaver-trail-ready]) [data-beaver-walker] {

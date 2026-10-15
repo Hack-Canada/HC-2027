@@ -27,7 +27,10 @@ export function initializeSnapBackDragging(root: ParentNode = document) {
     initialized.add(element);
 
     const dragLayer = element.closest<HTMLElement>("[data-drag-layer]");
+    // The dock journey viewport clips its contents. Lift the top edge while an
+    // item is held or snapping back so it can pass over the scene above.
     const clipViewport = element.closest<HTMLElement>("[data-dock-viewport]");
+    const release = () => clipViewport?.classList.remove("is-dragging-over");
     addAlphaHitGuard(element);
 
     Draggable.create(element, {
@@ -35,21 +38,16 @@ export function initializeSnapBackDragging(root: ParentNode = document) {
       cursor: "grab",
       activeCursor: "grabbing",
 
-      onPress() {
+      onPress: () => {
         gsap.killTweensOf(element);
-
-        // The dock journey viewport clips its contents while enhanced. Stop
-        // items at its top edge instead of letting them slide under the scene above.
-        if (clipViewport?.closest(".dock-journey.is-enhanced")) {
-          const overTop = element.getBoundingClientRect().top - clipViewport.getBoundingClientRect().top;
-          const y = Number(gsap.getProperty(element, "y"));
-          this.applyBounds({ minX: -1e6, maxX: 1e6, minY: y - Math.max(0, overTop), maxY: 1e6 });
-        }
 
         // Keep only the item being moved above the surrounding collage layers.
         activeDragZIndex += 1;
         if (dragLayer) dragLayer.style.zIndex = String(activeDragZIndex);
+        clipViewport?.classList.add("is-dragging-over");
       },
+
+      onClick: release,
 
       onDragEnd: () => {
         gsap.to(element, {
@@ -58,6 +56,7 @@ export function initializeSnapBackDragging(root: ParentNode = document) {
           duration: 0.55,
           ease: "back.out(1.5)",
           overwrite: true,
+          onComplete: release,
         });
       },
     });
