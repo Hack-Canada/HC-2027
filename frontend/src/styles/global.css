@@ -104,14 +104,13 @@ body {
 }
 
 /*
- * Frames clip vertically (sand / band edges) but allow FAQ answer leaves to
- * extend horizontally past the plant without a hard vertical cut. The sticky
- * viewport still contains any horizontal bleed.
+ * Frames clip on both axes: Desktop-2's sand starts left of its frame and would
+ * otherwise cover the lead-in props. `clip` rather than `hidden` so the frames
+ * are not scroll containers a trackpad swipe can scroll.
  */
 .lead-frame,
 .d2-frame {
-  overflow-x: visible;
-  overflow-y: hidden;
+  overflow: clip;
 }
 
 /* Per-plant stacking: right plant sits above left so its left-opening popups
@@ -231,8 +230,7 @@ body {
   }
   .lead-frame,
   .d2-frame {
-    overflow-x: visible;
-    overflow-y: hidden;
+    overflow: clip;
   }
 
   .faq-section-title {
