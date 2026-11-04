@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import PageLoader from "../components/PageLoader.astro";
 import SiteMetadata from "../components/SiteMetadata.astro";
+import Analytics from "@vercel/analytics/astro";
 
 
 interface Props {
@@ -35,6 +36,7 @@ const {
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 		<SiteMetadata title={title} description={description} />
+		<Analytics />
 		<!-- Fonts: Londrina Solid (display) + Inter (body) from Google Fonts, Switzer from Fontshare -->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
