@@ -11,7 +11,7 @@ import mailIcon from '../assets/hero/mail_open_regular.svg';
 const logo = await getImage({ src: hackCanadaLogo, format: 'webp', quality: 90 });
 ---
 
-{/* Nav bar — frosted glass; a cursor-tracking shine sweeps it on hover (pointer devices only, so mobile keeps the default look). Hides on scroll-down and reappears on scroll-up past the first screen, but stays put on mobile. */}
+{/* The frosted nav and MLH badge hide on scroll-down and reappear on scroll-up. */}
 <nav
 	data-glass-nav
 	aria-label="Main navigation"
@@ -53,6 +53,22 @@ const logo = await getImage({ src: hackCanadaLogo, format: 'webp', quality: 90 }
 	</div>
 </nav>
 
+<a
+	id="mlh-trust-badge"
+	class="transition-[translate] duration-700 ease-in-out motion-reduce:transition-none"
+	href="https://mlh.io/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2027-season&utm_content=white"
+	target="_blank"
+	rel="noopener"
+>
+	<img
+		src="https://logged-assets.s3.amazonaws.com/trust-badge/2027/mlh-trust-badge-2027-white.svg"
+		alt="Major League Hacking 2027 Hackathon Season"
+		width="393"
+		height="688"
+		class="block h-auto w-full"
+	/>
+</a>
+
 <script>
 	const glassNav = document.querySelector<HTMLElement>('[data-glass-nav]');
 	if (glassNav && window.matchMedia('(hover: hover)').matches) {
@@ -71,9 +87,9 @@ const logo = await getImage({ src: hackCanadaLogo, format: 'webp', quality: 90 }
 			() => {
 				const y = window.scrollY;
 				if (y < 40 || y < lastY) {
-					glassNav!.style.setProperty('--nav-y', '0px');
+					glassNav.removeAttribute('data-nav-hidden');
 				} else if (y > lastY) {
-					glassNav!.style.setProperty('--nav-y', 'calc(-100% - 60px)');
+					glassNav.setAttribute('data-nav-hidden', '');
 				}
 				lastY = y;
 			},
@@ -116,6 +132,33 @@ const logo = await getImage({ src: hackCanadaLogo, format: 'webp', quality: 90 }
 </script>
 
 <style>
+	[data-glass-nav][data-nav-hidden] {
+		--nav-y: calc(-100% - 60px);
+	}
+
+	#mlh-trust-badge {
+		--badge-top: 0px;
+		position: fixed;
+		top: var(--badge-top);
+		/* The centered 77.8%-wide nav ends at 88.9% of the viewport. */
+		left: calc(88.9% + clamp(0.375rem, 1.15vw, 1.25rem));
+		z-index: 50;
+		width: clamp(60px, 8vw, 100px);
+		translate: 0 0;
+	}
+
+	[data-glass-nav][data-nav-hidden] + #mlh-trust-badge {
+		translate: 0 calc(-100% - var(--badge-top));
+	}
+
+	@media (max-width: 639px) {
+		#mlh-trust-badge {
+			--badge-top: 4.25rem;
+			right: 1rem;
+			left: auto;
+		}
+	}
+
 	@keyframes fade-in {
 		from {
 			opacity: 0;
