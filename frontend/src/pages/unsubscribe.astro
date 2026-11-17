@@ -6,7 +6,7 @@ import Layout from '../layouts/Layout.astro';
 const endpoint = import.meta.env.PUBLIC_MAILING_LIST_ENDPOINT ?? '';
 ---
 
-<Layout title="Unsubscribe | Hack Canada" description="Stop getting Hack Canada update emails.">
+<Layout fonts={["londrina"]} title="Unsubscribe | Hack Canada" description="Stop getting Hack Canada update emails.">
 	<main class="unsubscribe-page" data-unsubscribe data-endpoint={endpoint} data-fake-submit={import.meta.env.DEV && !endpoint ? '' : undefined}>
 		<a class="back-link" href="/">← Back to Hack Canada</a>
 		<article>

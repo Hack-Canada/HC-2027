@@ -165,6 +165,21 @@ body {
  * viewport height instead — see WATER_BACKDROP_AR in Layout.astro, which must
  * stay in step with this number.
  */
+/*
+ * The band's large CSS backgrounds (the water column below and the .sand-skirt
+ * sea floor) would otherwise download with the first screen. They stay off
+ * until SceneDriver.astro marks the band [data-bg-ready], once the visitor is
+ * within three screens of it. Background colours still paint meanwhile.
+ * [data-js] is set in Layout's <head>, so without JavaScript nothing is held
+ * back.
+ */
+[data-js] .hpin:not([data-bg-ready]) .hpin-sticky,
+[data-js] .hpin:not([data-bg-ready]) .hpin-sticky::before,
+[data-js] .hpin:not([data-bg-ready]) .hpin-sticky::after,
+[data-js] .hpin:not([data-bg-ready]) .sand-skirt {
+  background-image: none !important;
+}
+
 @media (max-aspect-ratio: 5 / 4) {
   .hpin-sticky {
     background-color: #2389e8;
@@ -991,18 +1006,6 @@ body {
     cursor: default !important;
     touch-action: pan-y !important;
   }
-}
-
-.londrina-solid-thin {
-  font-family: "Londrina Solid", sans-serif;
-  font-weight: 100;
-  font-style: normal;
-}
-
-.londrina-solid-light {
-  font-family: "Londrina Solid", sans-serif;
-  font-weight: 300;
-  font-style: normal;
 }
 
 .londrina-solid-regular {

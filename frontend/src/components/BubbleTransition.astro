@@ -1,6 +1,4 @@
 ---
-import { BUBBLES, ART_SRC } from "../lib/bubbleWash.js";
-
 interface Props {
   anchor: string;
   span?: number;
@@ -8,13 +6,14 @@ interface Props {
 const { anchor, span = 1.8 } = Astro.props;
 ---
 
+{/*
+  The bubbles themselves are added by the script below the first time the
+  visitor scrolls near the anchor. Rendering all 86 into the page up front made
+  every visitor download the bubble art and made the page loader wait on it,
+  even for people who never scroll that far.
+*/}
 <div class="bubble-wash" data-anchor={anchor} data-span={span} aria-hidden="true">
   <div class="bubble-wash__veil"></div>
-  {BUBBLES.map((b) => (
-    <div class="bubble-wash__b" data-depth={b.depth} data-foam={b.foam ? "" : undefined}>
-      <img src={ART_SRC[b.art]} alt="" decoding="async" />
-    </div>
-  ))}
 </div>
 
 <style>
@@ -40,33 +39,35 @@ const { anchor, span = 1.8 } = Astro.props;
       linear-gradient(180deg, rgb(222, 243, 253), rgb(196, 230, 250));
   }
 
-  .bubble-wash__b {
+  /* :global() because the bubbles are created by the script below, and
+     Astro's scoped styles only reach elements rendered on the server. */
+  .bubble-wash :global(.bubble-wash__b) {
     position: absolute;
     top: 0;
     left: 0;
     opacity: 0;
   }
 
-  .bubble-wash__b.bw-live {
+  .bubble-wash :global(.bubble-wash__b.bw-live) {
     will-change: transform, opacity;
   }
 
-  .bubble-wash__b > img {
+  .bubble-wash :global(.bubble-wash__b > img) {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
   }
 
-  .bubble-wash__b[data-depth="1"]:not([data-foam]) > img {
+  .bubble-wash :global(.bubble-wash__b[data-depth="1"]:not([data-foam]) > img) {
     filter: blur(2.5px);
   }
-  .bubble-wash__b[data-depth="2"]:not([data-foam]) > img {
+  .bubble-wash :global(.bubble-wash__b[data-depth="2"]:not([data-foam]) > img) {
     filter: blur(0.6px);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .bubble-wash__b > img {
+    .bubble-wash :global(.bubble-wash__b > img) {
       filter: none;
     }
   }
@@ -75,6 +76,7 @@ const { anchor, span = 1.8 } = Astro.props;
 <script>
   import {
     BUBBLES,
+    ART_SRC,
     bubbleState,
     tierFor,
     sizeScaleFrom,
@@ -91,7 +93,26 @@ const { anchor, span = 1.8 } = Astro.props;
     const span = Number(root.dataset.span) || 1.8;
     const veil = root.querySelector<HTMLElement>(".bubble-wash__veil")!;
     if (!anchorEl) continue;
-    const els = [...root.querySelectorAll<HTMLElement>(".bubble-wash__b")];
+    let els: HTMLElement[] = [];
+
+    // Same markup the server used to render, built on first approach.
+    function createBubbles() {
+      const fragment = document.createDocumentFragment();
+      els = BUBBLES.map((b) => {
+        const el = document.createElement("div");
+        el.className = "bubble-wash__b";
+        el.dataset.depth = String(b.depth);
+        if (b.foam) el.dataset.foam = "";
+        const img = document.createElement("img");
+        img.src = ART_SRC[b.art];
+        img.alt = "";
+        img.decoding = "async";
+        el.append(img);
+        fragment.append(el);
+        return el;
+      });
+      root.append(fragment);
+    }
 
     let active: { el: HTMLElement; cfg: (typeof BUBBLES)[number]; wasVisible: boolean }[] = [];
     let sizeScale = 1;
@@ -101,6 +122,7 @@ const { anchor, span = 1.8 } = Astro.props;
 
     function measure() {
       if (innerWidth <= 0 || innerHeight <= 0) return false;
+      if (!els.length) return false;
       measuredW = innerWidth;
       measuredH = innerHeight;
       seamAbs = anchorEl!.getBoundingClientRect().top + scrollY;
@@ -180,14 +202,37 @@ const { anchor, span = 1.8 } = Astro.props;
           }
         }
       }
-      requestAnimationFrame(frame);
+      // Keep going only while the anchor is near. The frame that runs after the
+      // anchor moves out of range still renders, and out of range the wash is
+      // always fully hidden, so the last thing written is "hidden".
+      if (near) requestAnimationFrame(frame);
+      else running = false;
     }
 
-    measure();
+    // The wash can only show while the anchor's top is between ~0.15 and ~1.95
+    // viewport heights below the top of the screen (see `t` in frame()). An
+    // observer reaching 1.5 viewports below the screen covers all of that with
+    // room to spare, so the loop sleeps while the visitor is anywhere else
+    // (e.g. reading the hero) instead of waking the CPU 60 times a second.
+    let near = false;
+    let running = false;
+    new IntersectionObserver(
+      ([entry]) => {
+        near = entry.isIntersecting;
+        if (!near || running) return;
+        if (!els.length) {
+          createBubbles();
+          measure();
+        }
+        running = true;
+        requestAnimationFrame(frame);
+      },
+      { rootMargin: "0px 0px 150% 0px" },
+    ).observe(anchorEl);
+
     addEventListener("resize", measure);
     addEventListener("dock-bridge:layout", measure);
     addEventListener("load", measure, { once: true });
     document.fonts?.ready?.then(measure);
-    requestAnimationFrame(frame);
   }
 </script>

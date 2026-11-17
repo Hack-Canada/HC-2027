@@ -1,4 +1,6 @@
 ---
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import roster from "../data/team.json";
 
 // "Meet the Team" coin spread, rendered inside Desktop-2's frame in D2-LOCAL
@@ -137,8 +139,27 @@ function layout(n: number, region: Region, gap: number, seed: number) {
   return pts.map((p) => ({ ...p, r: (rnd() - 0.5) * 30, s: 0.94 + rnd() * 0.12 }));
 }
 
+// Portrait thumbnails. Each `photo` in team.json names a file in
+// src/assets/team (the path's last segment is what counts). The portraits are
+// drawn about 79 track px wide, so the build makes 176px and 352px WebP copies
+// (1x and 2x screens) instead of sending every visitor the 512px originals.
+// The `sizes` hint below is that 79px at the band's scale: vw/1440 on desktop,
+// up to ~1.7x more on phones (see measurePins in SceneDriver.astro).
+const photoFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/team/*");
+const PHOTO_SIZES = "(max-width: 640px) 9.4vw, 5.6vw";
+async function thumbnail(photo: string) {
+  const file = photoFiles[`../assets/team/${photo.split("/").pop()}`];
+  if (!file) throw new Error(`MeetTheTeam: no file in src/assets/team for ${photo}`);
+  const { default: original } = await file();
+  const [small, large] = await Promise.all(
+    [176, 352].map((width) => getImage({ src: original, width, format: "webp" })),
+  );
+  return { src: small.src, srcset: `${small.src} 176w, ${large.src} 352w` };
+}
+const thumbs = await Promise.all(roster.map((member) => thumbnail(member.photo)));
+
 // Alternate the roster between the two piles so neither is heavier.
-const members = roster.map((member, i) => ({ ...member, i }));
+const members = roster.map((member, i) => ({ ...member, i, thumb: thumbs[i] }));
 const left = members.filter((m) => m.i % 2 === 0);
 const right = members.filter((m) => m.i % 2 === 1);
 const clumped = layout(members.length, clump, CLUMP_GAP, 13);
@@ -173,7 +194,7 @@ const coins = [
             data-member={c.member.i}
           >
             <span class="mtt-portrait" style={`--tint:${c.member.tint};`}>
-              <img class="mtt-photo" loading="lazy" decoding="async" src={c.member.photo} alt={c.member.name} />
+              <img class="mtt-photo" loading="lazy" decoding="async" src={c.member.thumb.src} srcset={c.member.thumb.srcset} sizes={PHOTO_SIZES} alt={c.member.name} />
             </span>
             <img class="mtt-ring" loading="lazy" decoding="async" src={`${A}/coin-cutout.webp`} alt="" />
             <br />

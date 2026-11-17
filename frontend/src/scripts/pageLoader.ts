@@ -32,18 +32,28 @@ export function setupPageLoader(): void {
     if (img.naturalWidth) await img.decode().catch(() => {});
   };
 
-  // Do not download all offscreen lazy artwork just to dismiss the loader.
-  // Include visible lazy images for refreshes partway down the page.
-  const images = Array.from(document.images).filter((img) => {
-    if (img.loading !== 'lazy') return true;
-    const rect = img.getBoundingClientRect();
+  const onScreen = (el: Element) => {
+    const rect = el.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
-  });
-  const pageLoaded = new Promise<void>((resolve) => {
-    if (document.readyState === 'complete') resolve();
-    else window.addEventListener('load', () => resolve(), { once: true });
-  });
-  const tasks = [...images.map(imageReady), document.fonts.ready, pageLoaded];
+  };
+  // Wait only for artwork on the first screen. Everything further down keeps
+  // loading after the loader is gone, so visitors can read the event details and
+  // reach "Apply now" without waiting for the whole page (the old version also
+  // waited for the window `load` event, i.e. every eager image and script).
+  // Checking position also covers refreshes partway down the page.
+  const images = Array.from(document.images).filter(onScreen);
+  // Some first-screen art is a CSS background set inline (the hero's ocean, the
+  // Apply button's wood grain). Load those too so they don't pop in late.
+  const backgrounds = Array.from(document.querySelectorAll<HTMLElement>('[style*="url("]'))
+    .filter(onScreen)
+    .flatMap((el) => Array.from(el.getAttribute('style')!.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g), (m) => m[1]))
+    .filter((src, index, all) => all.indexOf(src) === index)
+    .map((src) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
+  const tasks = [...images.map(imageReady), ...backgrounds.map(imageReady), document.fonts.ready];
   let completed = 0;
 
   void Promise.allSettled(tasks.map(async (task) => {
@@ -57,7 +67,8 @@ export function setupPageLoader(): void {
     window.dispatchEvent(new Event('resize'));
     await nextFrame();
     await nextFrame();
-    await wait(Math.max(0, 600 - (performance.now() - started)));
+    // A short floor so a fast (cached) visit doesn't flash the loader for one frame.
+    await wait(Math.max(0, 300 - (performance.now() - started)));
     setProgress(100);
     await wait(reducedMotion ? 0 : 150);
     loader.classList.add('is-ready');

@@ -38,6 +38,15 @@ const BATCH_SIZE = 20;
 // A row left in "sending" this long belongs to a run that crashed, so it is queued again.
 const STALE_SENDING_MS = 10 * 60 * 1000;
 
+// processPending runs every minute, but most minutes nobody has signed up. Instead of reading
+// the whole Sheet each time, sign-ups raise this Script Property flag and processPending only
+// scans when it is set. It is cleared, under the lock, once a scan finds nothing left to send.
+const QUEUE_FLAG = 'QUEUE_HAS_WORK';
+// Scan anyway at least this often, so rows set back to "pending" by hand in the Sheet (which
+// doesn't raise the flag) still go out.
+const FULL_SCAN_EVERY_MS = 60 * 60 * 1000;
+const LAST_FULL_SCAN = 'LAST_FULL_SCAN_AT';
+
 // Requiring a letter or digit first also keeps formula-looking input (=, +, -, @) out of the Sheet.
 const EMAIL_PATTERN = /^[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
 
@@ -65,6 +74,7 @@ function doPost(e) {
     } else {
       sheet.appendRow([new Date(), email, String(params.source || '').slice(0, 100), 'pending', '']);
     }
+    PropertiesService.getScriptProperties().setProperty(QUEUE_FLAG, '1');
   } finally {
     lock.releaseLock();
   }
@@ -76,26 +86,48 @@ function doPost(e) {
  * the lock, then sends outside it so sign-ups never wait on Resend.
  */
 function processPending() {
+  const props = PropertiesService.getScriptProperties();
+  const now = Date.now();
+  const fullScanDue = now - Number(props.getProperty(LAST_FULL_SCAN) || 0) > FULL_SCAN_EVERY_MS;
+  // The cheap idle path: one property read, no Sheet access.
+  if (!props.getProperty(QUEUE_FLAG) && !fullScanDue) return;
+
   const claimed = [];
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
+    if (fullScanDue) props.setProperty(LAST_FULL_SCAN, String(now));
     const sheet = getSheet();
     const lastRow = sheet.getLastRow();
-    if (lastRow < 2) return;
+    if (lastRow < 2) {
+      props.deleteProperty(QUEUE_FLAG);
+      return;
+    }
     const rows = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
-    const now = Date.now();
-    for (let i = 0; i < rows.length && claimed.length < BATCH_SIZE; i++) {
+    // True when something is still queued that this run isn't sending: rows past the batch
+    // limit, or rows another run is sending right now.
+    let outstanding = false;
+    for (let i = 0; i < rows.length; i++) {
       const status = String(rows[i][COL.STATUS - 1]);
-      const stale = status.startsWith('sending ') && now - Number(status.slice(8)) > STALE_SENDING_MS;
+      const sending = status.startsWith('sending ');
+      const stale = sending && now - Number(status.slice(8)) > STALE_SENDING_MS;
+      if (sending && !stale) outstanding = true;
       if (!status.startsWith('pending') && !stale) continue;
       if (rows[i][COL.UNSUBSCRIBED - 1]) {
         sheet.getRange(i + 2, COL.STATUS).setValue('skipped: unsubscribed');
         continue;
       }
+      if (claimed.length >= BATCH_SIZE) {
+        outstanding = true;
+        break;
+      }
       sheet.getRange(i + 2, COL.STATUS).setValue('sending ' + now);
       claimed.push({ row: i + 2, email: String(rows[i][COL.EMAIL - 1]) });
     }
+    // Nothing claimed and nothing left: the queue is empty, so idle runs can stop scanning.
+    // When rows were claimed the flag stays up, and the next run confirms they all went out
+    // (or picks up any that came back as "pending: …" retries) before clearing it.
+    if (!claimed.length && !outstanding) props.deleteProperty(QUEUE_FLAG);
   } finally {
     lock.releaseLock();
   }
@@ -291,6 +323,7 @@ function setup() {
   }
   ScriptApp.newTrigger('processPending').timeBased().everyMinutes(1).create();
 
+  PropertiesService.getScriptProperties().setProperty(QUEUE_FLAG, '1');
   processPending();
 }
 
