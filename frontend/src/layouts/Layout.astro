@@ -23,12 +23,7 @@ const {
 	description = "Join Hack Canada on January 8–10, 2027 for an in-person hackathon. Build, learn, and connect with student hackers from across Canada.",
 } = Astro.props;
 
-// Londrina Solid ships only the weights the site uses: 400 and 900 (bold text
-// such as `font-bold` falls through to 900, as it did before).
-const googleFonts = [
-	"family=Inter:opsz,wght@14..32,100..900",
-	...(fonts.includes("londrina") ? ["family=Londrina+Solid:wght@400;900"] : []),
-].join("&");
+const useLondrina = fonts.includes("londrina");
 const useSwitzer = fonts.includes("switzer");
 ---
 
@@ -56,7 +51,17 @@ const useSwitzer = fonts.includes("switzer");
 		<!-- Fonts: Londrina Solid (display) + Inter (body) from Google Fonts, Switzer from Fontshare -->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link href={`https://fonts.googleapis.com/css2?${googleFonts}&display=swap`} rel="stylesheet" />
+		{/*
+			Keep these hrefs as literal strings, not `href={...}`. Astro escapes a
+			dynamic attribute's `&` to `&amp;`; browsers decode that, but Cloudflare's
+			font optimisation (which inlines Google Fonts as /cf-fonts) does not, so
+			it kept only the first family and dropped Londrina Solid from the site.
+			Londrina ships only the weights the site uses: 400 and 900 (bold text
+			such as `font-bold` falls through to 900).
+		*/}
+		{useLondrina
+			? <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=Londrina+Solid:wght@400;900&display=swap" rel="stylesheet" />
+			: <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet" />}
 		{useSwitzer && <link rel="preconnect" href="https://api.fontshare.com" />}
 		{useSwitzer && <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />}
 		{useSwitzer && <link href="https://api.fontshare.com/v2/css?f[]=switzer@700&display=swap" rel="stylesheet" />}
