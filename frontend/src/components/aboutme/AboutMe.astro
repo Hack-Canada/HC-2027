@@ -42,6 +42,7 @@ const trailThree = [
 	data-about-section
 	data-beaver-trail-root
 	class="relative isolate z-10 -mt-[clamp(5rem,24vw,31rem)] h-auto w-full overflow-x-clip"
+	style={`--about-sand: url("${sandBackground.src}");`}
 >
     <!--background -->
 	<img width={sandBackground.width} height={sandBackground.height} loading="lazy" decoding="async"
@@ -334,12 +335,23 @@ const trailThree = [
 	/* Let copy and photos reserve their own space on phones. The desktop
 	   artwork keeps its original coordinate system above this breakpoint. */
 	@media (max-width: 699px) {
-		#about { margin-top: -2rem; padding-top: 2rem; background: #f8dfc7; }
-		#about .about-background {
+		#about {
+			--shore-overlap: 24vw;
+			margin-top: calc(-1 * var(--shore-overlap));
+			padding-top: var(--shore-overlap);
+			background: linear-gradient(transparent var(--shore-overlap), #f8dfc7 var(--shore-overlap));
+		}
+		#about .about-background { display: none; }
+		#about::before {
+			content: "";
 			position: absolute;
 			inset: 0;
-			height: 100%;
-			object-fit: cover;
+			z-index: -1;
+			pointer-events: none;
+			/* Scale the 346px shoreline with the artwork's width. The solid
+			   sand below can stretch to the height of the mobile content. */
+			border-top: var(--shore-overlap) solid transparent;
+			border-image: var(--about-sand) 346 0 0 0 fill stretch;
 		}
 		#about .about-content { position: relative; inset: auto; height: auto; }
 		#about .about-wave,

@@ -2,6 +2,7 @@
 // Dev-only preview: renders the FAQ / Meet the Team band on its own short page so
 // the 3884×893 frame can be compared against the Figma export without fighting the
 // 14,000px-tall real page. Not linked from anywhere; delete when done.
+// Only exists in `npm run dev`: astro.config.mjs drops it from production builds.
 //
 // The visible slice is driven by the URL hash so it survives viewport resizes
 // (taking a screenshot resizes the window, which would otherwise reset the zoom):
@@ -10,12 +11,13 @@
 //   /faq-preview#2200,1684  → track x 2200…3884
 import Layout from "../layouts/Layout.astro";
 import FaqTeam from "../components/FaqTeam.astro";
+import SceneDriver from "../components/SceneDriver.astro";
 ---
 
 <Layout title="FAQ / Team preview">
 	<FaqTeam />
 	<script is:inline>
-		// Runs before Layout's pin driver (slot content precedes it in <body>), so
+		// Runs before SceneDriver's pin driver (included just below), so
 		// renaming the class hides this section from the driver entirely — otherwise
 		// it rewrites .hpin-track's inline transform every frame and fights us.
 		(function () {
@@ -43,4 +45,5 @@ import FaqTeam from "../components/FaqTeam.astro";
 			addEventListener("hashchange", fit);
 		})();
 	</script>
+	<SceneDriver />
 </Layout>

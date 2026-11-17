@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import skyBackground from '../../assets/hero/sky-background.webp';
 import ocean from '../../assets/hero/ocean.webp';
 import cloudOne from '../../assets/hero/cloud-1.webp';
@@ -27,6 +28,16 @@ import boatBack from '../../assets/hero/boat-back.webp';
 import boatFront from '../../assets/hero/boat-front.webp';
 import ripples from '../../assets/hero/ripples.webp';
 import applyWood from '../../assets/hero/apply-wood.webp';
+import mapBottle from '../../assets/hero/map-bottle.png';
+
+// Smaller lighthouse copies generated at build time, so phones and laptops don't
+// download the 2116px original. Same breakpoints as the hand-made cloud/grass
+// variants above; the original stays as the largest option for big 2x screens.
+const [lighthouseSmall, lighthouseMedium] = await Promise.all(
+	[768, 1536].map((width) => getImage({ src: lighthouse, width, format: 'webp' })),
+);
+// The message bottle as WebP at its original size (the PNG was 83 KB; this is ~10 KB).
+const bottle = await getImage({ src: mapBottle, format: 'webp' });
 ---
 
 <section
@@ -94,7 +105,7 @@ import applyWood from '../../assets/hero/apply-wood.webp';
 
 	{/* Lighthouse island. The inner crop values mirror the exported Figma layers. */}
 	<div class="pointer-events-none absolute top-[19%] right-[3.1%] z-10 h-[75.5%] w-[32.4%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_200ms_both]">
-		<img width={lighthouse.width} height={lighthouse.height} src={lighthouse.src} alt="Lighthouse on the coast" class="absolute top-0 left-[22.45%] h-[74.12%] w-[102.45%] max-w-none" />
+		<img width={lighthouse.width} height={lighthouse.height} src={lighthouse.src} srcset={`${lighthouseSmall.src} 768w, ${lighthouseMedium.src} 1536w, ${lighthouse.src} ${lighthouse.width}w`} sizes="33.2vw" alt="Lighthouse on the coast" class="absolute top-0 left-[22.45%] h-[74.12%] w-[102.45%] max-w-none" />
 	</div>
 	<div class="pointer-events-none absolute top-[43%] right-[-0.6%] z-[11] h-[52.1%] w-[41.1%] overflow-hidden animate-[fade-in-up_0.8s_ease-out_250ms_both]">
 		<img width={grass.width} height={grass.height} src={grass.src} srcset={`${grassSmall.src} 768w, ${grassMedium.src} 1536w, ${grass.src} 3000w`} sizes="87.47vw" alt="" class="absolute top-[-109.21%] left-[-112.81%] h-[204.5%] w-[212.81%] max-w-none" />
@@ -137,7 +148,7 @@ import applyWood from '../../assets/hero/apply-wood.webp';
 		class="ctf-message-bottle absolute top-[68%] left-[11%] z-50 border-0 bg-transparent p-0"
 	>
 		<span class="ctf-bottle-aura" aria-hidden="true"></span>
-		<img class="ctf-bottle-art" src="/figma/map_bottle.png" alt="" width="346" height="277" draggable="false" />
+		<img class="ctf-bottle-art" src={bottle.src} alt="" width={mapBottle.width} height={mapBottle.height} draggable="false" />
 	</button>
 </section>
 
