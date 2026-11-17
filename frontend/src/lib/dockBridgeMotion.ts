@@ -15,6 +15,7 @@ export type DockBridgeGeometry = {
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const CLOSE_UP_BLUR_PX = 5;
 
 export function createDockBridgeMotion(g: DockBridgeGeometry) {
   const center = { x: g.width / 2, y: Math.min(g.height * 0.52, g.dockFocus.y * 0.8) };
@@ -58,12 +59,13 @@ export function createDockBridgeMotion(g: DockBridgeGeometry) {
     const s = clamp(distance, 0, travel);
     if (s <= approach) {
       const camera = { scale: 1, x: 0, y: -s, opacity: 1 };
-      return { phase: 'approach', outgoing: camera, incoming: { ...camera } };
+      return { phase: 'approach', blurPx: 0, outgoing: camera, incoming: { ...camera } };
     }
     if (s <= zoomEnd) {
       const p = smooth((s - approach) / (zoomEnd - approach));
       return {
         phase: 'zoom-in',
+        blurPx: mix(0, CLOSE_UP_BLUR_PX, p),
         outgoing: outgoingCamera(zoomBetween(1, zoom, p)),
         incoming: { ...incomingCamera(zoom, g.bridgeFocus), opacity: 0 },
       };
@@ -72,6 +74,7 @@ export function createDockBridgeMotion(g: DockBridgeGeometry) {
       const p = smooth((s - zoomEnd) / (dissolveEnd - zoomEnd));
       return {
         phase: 'handoff',
+        blurPx: CLOSE_UP_BLUR_PX,
         outgoing: { ...outgoingCamera(zoom), opacity: 1 - p },
         incoming: incomingCamera(zoom, g.bridgeFocus),
       };
@@ -80,6 +83,7 @@ export function createDockBridgeMotion(g: DockBridgeGeometry) {
       const p = smooth((s - dissolveEnd) / (pullbackEnd - dissolveEnd));
       return {
         phase: 'pullback',
+        blurPx: mix(CLOSE_UP_BLUR_PX, 0, p),
         outgoing: { ...outgoingCamera(zoom), opacity: 0 },
         incoming: incomingCamera(zoomBetween(zoom, 1, p), {
           x: mix(g.bridgeFocus.x, center.x, p),
@@ -90,6 +94,7 @@ export function createDockBridgeMotion(g: DockBridgeGeometry) {
     const y = -(exitTravel + s - pullbackEnd);
     return {
       phase: 'continue',
+      blurPx: 0,
       outgoing: { scale: 1, x: 0, y, opacity: 0 },
       incoming: { scale: 1, x: 0, y, opacity: 1 },
     };

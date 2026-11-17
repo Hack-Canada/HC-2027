@@ -12,6 +12,7 @@ export function initializeDockBridgeJourney(section: HTMLElement) {
   const dockScene = root?.querySelector<HTMLElement>('[data-ending-dock-scene]');
   const dock = root?.querySelector<HTMLImageElement>('[data-ending-dock]');
   const bridge = root?.querySelector<HTMLElement>('[data-bridge-art]');
+  const bridgeImage = bridge?.querySelector<HTMLImageElement>(':scope > img');
   const gap = root?.querySelector<HTMLElement>('[data-dock-sand-gap]');
   if (!root || !viewport || !outgoing || !incoming || !dockScene || !dock || !bridge || !gap) {
     return () => {};
@@ -38,6 +39,8 @@ export function initializeDockBridgeJourney(section: HTMLElement) {
       layer.style.removeProperty('transform');
       layer.style.removeProperty('opacity');
     }
+    dock.style.removeProperty('filter');
+    bridgeImage?.style.removeProperty('filter');
   };
 
   const build = () => {
@@ -88,9 +91,16 @@ export function initializeDockBridgeJourney(section: HTMLElement) {
       const frame = motion.frameAt(progress.distance);
       root.dataset.journeyPhase = frame.phase;
       root.dataset.journeyProgress = (progress.distance / motion.travel).toFixed(4);
-      for (const [element, camera] of [[outgoing, frame.outgoing], [incoming, frame.incoming]] as const) {
+      for (const [element, camera, image] of [
+        [outgoing, frame.outgoing, dock],
+        [incoming, frame.incoming, bridgeImage],
+      ] as const) {
         element.style.transform = `matrix(${camera.scale}, 0, 0, ${camera.scale}, ${camera.x}, ${camera.y})`;
         element.style.opacity = String(camera.opacity);
+        if (image) {
+          // The camera scales the image and its filter together. Keep blur in screen pixels.
+          image.style.filter = frame.blurPx ? `blur(${frame.blurPx / camera.scale}px)` : '';
+        }
       }
     };
 

@@ -20,17 +20,24 @@ for (const [width, height] of [[1497, 806], [820, 1180], [390, 844], [3440, 1440
   assert.equal(first.outgoing.scale, 1);
   assert.ok(first.outgoing.x === 0 && first.outgoing.y === 0);
   assert.equal(first.outgoing.opacity, 1);
+  assert.equal(motion.frameAt(motion.approach).blurPx, 0);
   assert.ok(outgoingHeight - motion.approach > height, 'bridge stays below the locked dock');
 
+  let previousBlur = 0;
   for (let i = 1; i <= 20; i++) {
     const at = motion.approach + (motion.zoomEnd - motion.approach) * i / 20;
-    const camera = motion.frameAt(at).outgoing;
+    const { outgoing: camera, blurPx } = motion.frameAt(at);
     assert.ok(Math.abs(dockFocus.x * camera.scale + camera.x - dockFocus.x) < 0.001, 'zoom holds the same horizontal point');
     assert.ok(Math.abs(dockFocus.y * camera.scale + camera.y - centerY) < 0.001, 'zoom holds the last plank vertically');
+    assert.ok(blurPx > previousBlur, 'the dock softens throughout the zoom');
+    previousBlur = blurPx;
   }
+  assert.equal(motion.frameAt((motion.zoomEnd + motion.dissolveEnd) / 2).blurPx, previousBlur);
+  assert.equal(motion.frameAt(motion.dissolveEnd).blurPx, previousBlur);
   for (const boundary of [motion.approach, motion.zoomEnd, motion.dissolveEnd, motion.pullbackEnd]) {
     const before = motion.frameAt(boundary - 0.001);
     const after = motion.frameAt(boundary + 0.001);
+    assert.ok(Math.abs(before.blurPx - after.blurPx) < 0.001, `no visible blur jump at ${boundary}`);
     for (const key of ['outgoing', 'incoming']) {
       if (Math.min(before[key].opacity, after[key].opacity) < 0.01) continue;
       // Incoming is uncovered beneath the outgoing layer at the dissolve start.
@@ -44,17 +51,21 @@ for (const [width, height] of [[1497, 806], [820, 1180], [390, 844], [3440, 1440
   let previousFocusY = -Infinity;
   for (let i = 0; i <= 100; i++) {
     const distance = motion.dissolveEnd + 0.001 + (motion.pullbackEnd - motion.dissolveEnd - 0.002) * i / 100;
-    const { incoming } = motion.frameAt(distance);
+    const { incoming, blurPx } = motion.frameAt(distance);
     const focusY = (centerY - outgoingHeight - incoming.y) / incoming.scale;
     assert.ok(incoming.scale <= previousScale + 0.0001, 'pullback continuously zooms out');
     assert.ok(focusY >= previousFocusY - 0.0001, 'camera continues down the bridge');
+    assert.ok(blurPx < previousBlur, 'the bridge sharpens throughout the pullback');
     previousScale = incoming.scale;
     previousFocusY = focusY;
+    previousBlur = blurPx;
   }
+  assert.equal(motion.frameAt(motion.pullbackEnd).blurPx, 0);
   const last = motion.frameAt(motion.travel);
+  assert.equal(last.blurPx, 0);
   assert.ok(Math.abs(last.incoming.scale - 1) < 0.0001);
   assert.ok(Math.abs(last.incoming.x) < 0.0001);
   assert.ok(Math.abs(last.incoming.y + motion.naturalTravel) < 0.0001, 'exit matches natural document flow');
   assert.ok(Math.abs(outgoingHeight + incomingHeight + last.incoming.y - height) < 0.0001, 'no gap at the following section');
-  console.log(`PASS ${width}×${height}: fixed focal point, continuous handoffs, descending pullback, seamless exit`);
+  console.log(`PASS ${width}×${height}: fixed focal point, continuous blur and handoffs, descending pullback, seamless exit`);
 }

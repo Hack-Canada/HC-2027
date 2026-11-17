@@ -947,9 +947,49 @@ function faqQVars(f: (typeof faqs)[number]) {
 
 <script>
   const faqHoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+  // Keep in step with the `max-width: 639px` phone rules in global.css.
+  const faqPhoneQuery = window.matchMedia("(max-width: 639px)");
 
-  document.querySelectorAll<HTMLElement>("[data-faq-root]").forEach((root) => {
+  // The section and its Desktop-2 frame are both marked data-faq-root, so the
+  // inner one's leaves used to get a second, independent set of listeners. The
+  // outermost root already covers every leaf, so only wire that one.
+  Array.from(document.querySelectorAll<HTMLElement>("[data-faq-root]"))
+    .filter((root) => !root.parentElement?.closest("[data-faq-root]"))
+    .forEach((root) => {
     const items = Array.from(root.querySelectorAll<HTMLElement>(".faq-item"));
+
+    // Phones: rather than opening beside its leaf (where the scaled-down band
+    // left it tiny and half off-screen), the answer is shown in one large,
+    // full-width leaf across the open water at the top of the pinned view. It
+    // lives on .hpin-sticky, outside the scaled track and its clipping frames,
+    // so it sizes in real screen pixels and scrolls away with the section. It
+    // is a visual copy only: the in-leaf .faq-answer stays the accessible one.
+    const phoneHost = root.querySelector<HTMLElement>(".hpin-sticky");
+    const phoneArt = root.querySelector<HTMLElement>(".faq-answer-art");
+    let phoneAnswer: HTMLElement | null = null;
+    let phoneText: HTMLElement | null = null;
+    if (phoneHost && phoneArt) {
+      phoneAnswer = document.createElement("div");
+      phoneAnswer.className = "faq-phone-answer";
+      phoneAnswer.setAttribute("aria-hidden", "true");
+      const inner = document.createElement("div");
+      inner.className = "faq-answer-inner";
+      const art = phoneArt.cloneNode(true) as HTMLElement;
+      art.querySelector("img")?.setAttribute("loading", "eager");
+      phoneText = document.createElement("p");
+      phoneText.className = "faq-answer-text";
+      inner.append(art, phoneText);
+      phoneAnswer.append(inner);
+      phoneHost.append(phoneAnswer);
+    }
+
+    const showPhoneAnswer = (answer: HTMLElement | null) => {
+      if (!phoneAnswer || !phoneText) return;
+      const open = !!answer && faqPhoneQuery.matches;
+      // Leave the last text in place while closing so it fades out intact.
+      if (open) phoneText.textContent = answer.querySelector(".faq-answer-text")?.textContent ?? "";
+      phoneAnswer.classList.toggle("is-open", open);
+    };
     let pinnedItem: HTMLElement | null = null;
     let hoveredItem: HTMLElement | null = null;
     let focusedItem: HTMLElement | null = null;
@@ -966,6 +1006,7 @@ function faqQVars(f: (typeof faqs)[number]) {
 
     const render = () => {
       const visible = visibleItem();
+      let visibleAnswer: HTMLElement | null = null;
 
       items.forEach((item) => {
         const trigger = item.querySelector<HTMLButtonElement>("[data-faq-trigger]");
@@ -974,36 +1015,14 @@ function faqQVars(f: (typeof faqs)[number]) {
         item.classList.toggle("is-active", isActive);
         trigger?.setAttribute("aria-expanded", String(isActive));
         answer?.setAttribute("aria-hidden", String(!isActive));
-        if (answer && isActive) keepOnScreen(answer);
+        if (isActive) visibleAnswer = answer;
       });
+
+      showPhoneAnswer(visibleAnswer);
     };
 
-    // On a phone the band is far wider than the screen, so a panel opened from a
-    // leaf near the edge hung off it. Work out where the panel will SETTLE (its
-    // layout box, ignoring the entrance transform still in flight, then grown
-    // about its centre by the phone-only `scale`) and slide it back inside.
-    const keepOnScreen = (answer: HTMLElement) => {
-      answer.style.translate = "";
-      const parent = answer.offsetParent as HTMLElement | null;
-      if (!parent || window.innerWidth >= 640) return;
-      const box = parent.getBoundingClientRect();
-      const k = box.width / parent.offsetWidth;
-      const grow = Number(getComputedStyle(answer).scale) || 1;
-      const margin = 8;
-      const fit = (center: number, half: number, limit: number) =>
-        Math.max(0, margin - (center - half)) - Math.max(0, center + half - (limit - margin));
-      const dx = fit(
-        box.left + (answer.offsetLeft + answer.offsetWidth / 2) * k,
-        (answer.offsetWidth * k * grow) / 2,
-        window.innerWidth,
-      );
-      const dy = fit(
-        box.top + (answer.offsetTop + answer.offsetHeight / 2) * k,
-        (answer.offsetHeight * k * grow) / 2,
-        window.innerHeight,
-      );
-      if (dx || dy) answer.style.translate = `${dx / k}px ${dy / k}px`;
-    };
+    // Crossing the phone breakpoint with an answer open swaps which panel shows.
+    faqPhoneQuery.addEventListener("change", render);
 
     items.forEach((item) => {
       const trigger = item.querySelector<HTMLButtonElement>("[data-faq-trigger]");
