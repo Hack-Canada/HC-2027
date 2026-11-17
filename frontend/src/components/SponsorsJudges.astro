@@ -30,9 +30,8 @@ const BAND_TOP = 9800;
     <!-- A plain deep-water base sits behind the transition and Judge reef. The
          cave artwork itself is rendered only once, continuing from LastYear. -->
     <div
-      class="pointer-events-none absolute inset-0"
+      class="sponsor-water-base pointer-events-none absolute inset-0"
       aria-hidden="true"
-      style="background:linear-gradient(180deg,rgb(29,130,237) 0%,rgb(25,104,190) 48%,rgb(20,70,132) 100%);"
     >
     </div>
 
@@ -44,11 +43,6 @@ const BAND_TOP = 9800;
       class="sponsor-transition-water pointer-events-none absolute inset-x-0 top-0 z-0"
       style={`background-image:url("${underseaBackground.src}");background-position:center -8541px;background-repeat:no-repeat;background-size:100% 11241px;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,rgba(0,0,0,.82) 82%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 70%,rgba(0,0,0,.82) 82%,transparent 100%);`}
     ></div>
-    <div
-      class="sponsor-transition-mobile-cap pointer-events-none absolute inset-x-0 top-0 z-0 hidden h-[680px]"
-      aria-hidden="true"
-    ></div>
-
     <!-- Judges begin farther down in the existing reef artwork. Its surface
          cave is deliberately cropped out so this reads as a deeper location,
          not a second pass through the transition image. -->
@@ -109,6 +103,10 @@ const BAND_TOP = 9800;
     position: relative;
   }
 
+  .sponsor-water-base {
+    background: linear-gradient(180deg, rgb(29, 130, 237) 0%, rgb(25, 104, 190) 48%, rgb(20, 70, 132) 100%);
+  }
+
   .sponsor-transition-water {
     height: calc(2700px - var(--sponsor-space-reduction));
   }
@@ -147,19 +145,10 @@ const BAND_TOP = 9800;
       --canvas-ar: 1440 / 7700;
       --canvas-h: 7700px;
       --faq-seam-image-top: calc(4878.08px - var(--sponsor-space-reduction));
+      background-color: var(--mobile-sea-blue);
     }
-  }
 
-  @media (max-width: 399px) {
-    .sponsor-transition-mobile-cap {
-      display: block;
-      background: linear-gradient(
-        to bottom,
-        rgb(29, 130, 237) 0%,
-        rgba(29, 130, 237, 0.98) 12%,
-        rgba(29, 130, 237, 0.78) 38%,
-        rgba(29, 130, 237, 0) 100%
-      );
-    }
+    .sponsor-water-base,
+    .sponsor-transition-water { display: none; }
   }
 </style>

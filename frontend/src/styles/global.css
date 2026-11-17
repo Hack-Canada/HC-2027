@@ -55,6 +55,10 @@ body {
   background: #85b7f1;
 }
 
+@media (max-width: 699px) {
+  :root { --mobile-sea-blue: #328aca; }
+}
+
 /*
  * Fixed 1440px-wide Figma canvas that scales down proportionally on
  * narrower viewports (chosen behaviour: "scale the whole canvas").
