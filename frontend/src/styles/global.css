@@ -609,12 +609,59 @@ body {
     inset: var(--faq-q-inset-mobile, 26% 6% 14% 6%);
     font-size: clamp(26px, 10.5cqw, 34px);
   }
-  /* Keep phone answers readable without covering neighbouring leaves. */
+  /* Phones show the answer in .faq-phone-answer instead (see below). The
+     in-leaf panel stays in the accessibility tree, just never painted. */
   .faq-answer {
-    scale: 1.15;
+    visibility: hidden;
   }
-  .faq-answer-text {
-    font-size: 16px;
+}
+
+/*
+ * Phone answer panel: one full-width leaf across the open water at the top of
+ * the pinned FAQ view, created by the script in FaqTeam.astro. It sits on
+ * .hpin-sticky, outside the scaled track, so everything here is real screen
+ * pixels. The leaf art is drawn ~1.4x taller than its 411x216 Figma crop to
+ * give the larger copy room; it is an organic blade, so the stretch reads fine.
+ */
+.faq-phone-answer {
+  display: none;
+}
+@media (max-width: 639px) {
+  .faq-phone-answer {
+    display: block;
+    position: absolute;
+    top: max(16px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    aspect-ratio: 411 / 300;
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, -24px, 0) scale(0.9);
+    transform-origin: top center;
+    transition:
+      opacity 0.26s ease,
+      transform 0.3s cubic-bezier(0.4, 0, 0.7, 1);
+  }
+  .faq-phone-answer.is-open {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.34s ease 0.04s,
+      transform 0.62s cubic-bezier(0.18, 0.9, 0.28, 1.16);
+  }
+  .faq-phone-answer .faq-answer-text {
+    left: 16%;
+    top: 24%;
+    width: 68%;
+    max-width: 68%;
+    height: 54%;
+    padding: 0 3%;
+    font-size: clamp(14px, 4.4vw, 19px);
+    line-height: 1.2;
+    /* There is room to wrap at spaces now; auto hyphens split the URL. */
+    hyphens: manual;
+    word-break: normal;
   }
 }
 
@@ -689,7 +736,8 @@ body {
   position: absolute;
   inset: 0;
 }
-.faq-item.is-active .faq-answer-inner {
+.faq-item.is-active .faq-answer-inner,
+.faq-phone-answer.is-open .faq-answer-inner {
   animation: faq-float 4.4s ease-in-out 0.62s infinite;
 }
 @keyframes faq-float {
@@ -777,8 +825,14 @@ body {
   .faq-item.is-active .faq-answer[data-popup-nudge="attend"] {
     transform: translate3d(64px, calc(-50% - 40px), 0);
   }
-  .faq-item.is-active .faq-answer-inner {
+  .faq-item.is-active .faq-answer-inner,
+  .faq-phone-answer.is-open .faq-answer-inner {
     animation: none;
+  }
+  .faq-phone-answer,
+  .faq-phone-answer.is-open {
+    transform: none;
+    transition: opacity 0.2s ease;
   }
 }
 
