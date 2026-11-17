@@ -9,7 +9,7 @@ To get started with the HackCanada project, follow the instructions below.
 
 ### Prerequisites
 
-Make sure you have Node.js **22.12 or newer** installed. We recommend using [nvm](https://github.com/nvm-sh/nvm) to manage Node versions.
+Make sure you have Node.js **22.23.4 or newer** installed. We recommend using [nvm](https://github.com/nvm-sh/nvm) to manage Node versions.
 
 ### Installation
 
