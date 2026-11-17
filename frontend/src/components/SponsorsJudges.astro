@@ -94,11 +94,10 @@ const BAND_TOP = 9800;
 
 <style>
   .sponsors-judges-band {
-    /* Close the space left by the removed sponsor tiers, and shift the Judge
-       reef and FAQ continuation by the same amount to preserve their seam. */
-    --sponsor-space-reduction: 800px;
-    --canvas-ar: 1440 / 3100;
-    --canvas-h: 3100px;
+    /* Move the Judges, reef, and FAQ continuation together when tiers wrap. */
+    --sponsor-space-reduction: 290px;
+    --canvas-ar: 1440 / 3610;
+    --canvas-h: 3610px;
     --faq-seam-image-top: calc(678.08px - var(--sponsor-space-reduction));
     position: relative;
   }
@@ -133,17 +132,17 @@ const BAND_TOP = 9800;
      those layouts enough canvas height instead of compressing their cards. */
   @media (max-width: 1099px) {
     .sponsors-judges-band {
-      --canvas-ar: 1440 / 4200;
-      --canvas-h: 4200px;
+      --canvas-ar: 1440 / 4710;
+      --canvas-h: 4710px;
       --faq-seam-image-top: calc(1778.08px - var(--sponsor-space-reduction));
     }
   }
 
   @media (max-width: 699px) {
     .sponsors-judges-band {
-      --sponsor-space-reduction: 400px;
-      --canvas-ar: 1440 / 7700;
-      --canvas-h: 7700px;
+      --sponsor-space-reduction: -140px;
+      --canvas-ar: 1440 / 8240;
+      --canvas-h: 8240px;
       --faq-seam-image-top: calc(4878.08px - var(--sponsor-space-reduction));
       background-color: var(--mobile-sea-blue);
     }

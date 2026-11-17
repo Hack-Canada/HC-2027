@@ -40,6 +40,22 @@ textarea,
   --font-display: "Londrina Solid", "Inter", cursive;
   --font-sans: "Inter", system-ui, sans-serif;
   --font-switzer: "Switzer", "Inter", system-ui, sans-serif;
+
+  /* Sponsors "More to come...": each letter hops once, staggered by an inline
+     animation-delay, so a wave runs across the line and then rests. Only
+     `transform` animates, so it runs on the compositor with no layout or paint. */
+  --animate-letter-wave: letter-wave 2.4s ease-in-out infinite;
+
+  @keyframes letter-wave {
+    0%,
+    30%,
+    100% {
+      transform: translateY(0);
+    }
+    15% {
+      transform: translateY(-0.22em);
+    }
+  }
 }
 
 html,
