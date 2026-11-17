@@ -1,40 +1,131 @@
-<section class="sponsor-wall" aria-labelledby="sponsors">
-  <h2 id="sponsors" class="sponsor-title font-display">Sponsors</h2>
+---
+// Per-tier Tailwind classes are written out in full (never built from pieces)
+// so Tailwind's scanner can find them.
+//
+// Tile heights: Gold grows by as much as Bronze's two rows shrink, so the
+// section's total height — and the Judges band positioned below it — stays put.
+// Tile widths: one, two, or three per row, minus the row gap (30px, or 36px on
+// narrow screens). Leftover tiles keep that width and sit centered.
+// Logo sizes: logos are sized by height (a share of the tile), not width, so a
+// tier's logos read at a similar size whatever their shape. `logoClass` on a
+// sponsor replaces its tier's height for logos whose visible mark is small
+// relative to the file (e.g. Squarepoint's thin lines span the full height).
+const tiers = [
+  {
+    name: "Gold",
+    titleClass: "text-[#ffe19b]",
+    itemClass: "basis-full",
+    logoClass: "h-[56%]",
+    plaqueClass: "h-[180px] max-[699px]:h-[240px] border-[#ffe19b]",
+    sponsors: [
+      { name: "Huawei", logo: "huawei.svg", url: "https://www.huawei.com/en/" },
+    ],
+  },
+  {
+    name: "Silver",
+    titleClass: "text-[#e4efff]",
+    itemClass: "basis-[calc((100%-30px)/2)] max-[699px]:basis-[calc((100%-36px)/2)]",
+    logoClass: "h-[50%]",
+    plaqueClass: "h-[140px] max-[699px]:h-[196px] border-[#e4efff]",
+    sponsors: [
+      { name: "Squarepoint Capital", logo: "squarepoint-capital.svg", url: "https://www.squarepoint-capital.com/", logoClass: "h-[86%]" },
+      { name: "Tailscale", logo: "tailscale.svg", url: "https://tailscale.com/" },
+      { name: "Photon", logo: "photon.svg", url: "https://photon.codes/" },
+    ],
+  },
+  {
+    name: "Bronze",
+    titleClass: "text-[#ffc294]",
+    itemClass: "basis-[calc((100%-60px)/3)] max-[699px]:basis-[calc((100%-72px)/3)]",
+    logoClass: "h-[46%]",
+    plaqueClass: "h-[120px] max-[699px]:h-[174px] border-[#ffc294]",
+    sponsors: [
+      { name: "Reality Defender", logo: "reality-defender.svg", url: "https://www.realitydefender.com/", logoClass: "h-[64%]" },
+      { name: "Taste Labs", logo: "taste-labs.svg", url: "https://tastelabs.com/" },
+      { name: "ElevenLabs", logo: "elevenlabs.svg", url: "https://elevenlabs.io/" },
+      { name: "Render", logo: "render.svg", url: "https://render.com/" },
+    ],
+  },
+];
 
-  <p class="sponsor-coming-soon font-switzer">Coming soon</p>
+const moreToCome = "More to come...";
+---
+
+<section
+  class="absolute top-[10311px] left-[70px] z-1 w-[1300px] text-center"
+  aria-labelledby="sponsors"
+>
+  <h2
+    id="sponsors"
+    class="m-0 h-[212px] scroll-mt-24 font-display text-[140px] leading-[normal] text-[#d3f9ff] text-shadow-[0px_4px_6.4px_rgba(0,0,0,0.25)]"
+  >
+    Sponsors
+  </h2>
+
+  <div class="mt-8 grid gap-9 max-[699px]:gap-[45px]">
+    {tiers.map(({ name, titleClass, itemClass, plaqueClass, logoClass, sponsors }) => {
+      const tier = name.toLowerCase();
+
+      return (
+        <section aria-labelledby={`sponsor-tier-${tier}`}>
+          <h3
+            id={`sponsor-tier-${tier}`}
+            class:list={[
+              "m-0 mb-[18px] font-display text-[58px] leading-[1.1] text-shadow-[0px_3px_8px_rgba(0,0,0,0.45)] max-[699px]:mb-[22px] max-[699px]:text-[76px]",
+              titleClass,
+            ]}
+          >
+            {name}
+          </h3>
+          <ul class="m-0 flex list-none flex-wrap justify-center gap-[30px] p-0 max-[699px]:gap-9">
+            {sponsors.map((sponsor) => (
+              <li class:list={["min-w-0 shrink-0 grow-0", itemClass]}>
+                <a
+                  class:list={[
+                    // One shared white backdrop so every logo keeps its original brand colors.
+                    "box-border grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center rounded-2xl border-3 bg-white shadow-[0px_8px_12px_rgba(7,32,65,0.25)] transition-transform duration-200 ease-out hover:scale-[1.04] focus-visible:scale-[1.04] motion-reduce:transition-none max-[699px]:rounded-[26px] max-[699px]:border-5",
+                    plaqueClass,
+                  ]}
+                  href={sponsor.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {/* Height-driven: width follows the logo's shape, capped so very
+                      wide wordmarks still fit inside the tile. */}
+                  <img
+                    class:list={["w-auto max-w-[86%] object-contain", sponsor.logoClass ?? logoClass]}
+                    src={`/sponsors/${sponsor.logo}`}
+                    alt={sponsor.name}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+
+  <p
+    class="mt-11 mb-0 font-switzer text-[58px] leading-[1.1] text-[#d3f9ff] text-shadow-[0px_3px_8px_rgba(0,0,0,0.35)] max-[699px]:mt-[55px] max-[699px]:text-[76px]"
+  >
+    {/* Screen readers get the plain sentence; the per-letter spans are visual only. */}
+    <span class="sr-only">{moreToCome}</span>
+    <span aria-hidden="true">
+      {[...moreToCome].map((char, i) =>
+        char === " " ? (
+          " "
+        ) : (
+          <span
+            class="inline-block animate-letter-wave motion-reduce:animate-none"
+            style={`animation-delay:${i * 70}ms`}
+          >
+            {char}
+          </span>
+        ),
+      )}
+    </span>
+  </p>
 </section>
-
-<style>
-  .sponsor-wall {
-    position: absolute;
-    top: 10311px;
-    left: 70px;
-    width: 1300px;
-    text-align: center;
-  }
-
-  .sponsor-title {
-    height: 212px;
-    margin: 0;
-    color: #d3f9ff;
-    font-size: 140px;
-    line-height: normal;
-    scroll-margin-top: 96px;
-    text-shadow: 0 4px 6.4px rgb(0 0 0 / 25%);
-  }
-
-  .sponsor-coming-soon {
-    margin: 56px 0 0;
-    color: #d3f9ff;
-    font-size: 40px;
-    line-height: 1.25;
-    text-shadow: 0 3px 8px rgb(0 0 0 / 35%);
-  }
-
-  @media (max-width: 699px) {
-    .sponsor-coming-soon {
-      margin-top: 64px;
-      font-size: 60px;
-    }
-  }
-</style>

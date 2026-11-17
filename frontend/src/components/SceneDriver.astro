@@ -1,0 +1,281 @@
+---
+// Layout driver for the homepage's illustrated scenes:
+//   - .canvas-viewport: scales each fixed 1440px-wide canvas to the viewport
+//     width and reserves its scaled height.
+//   - .hpin: the pinned FAQ / Meet the Team band that vertical scroll pans
+//     sideways.
+// This used to live in Layout.astro and so shipped on every page, including
+// Privacy and Unsubscribe, which have neither. Pages with these sections
+// include <SceneDriver /> after their content.
+//
+// It stays an inline script on purpose: it must run synchronously once the
+// markup above it is parsed and before the deferred component modules, which
+// assume the canvases are already sized (faq-preview.astro also relies on
+// running its own inline script just before this one).
+---
+
+<script is:inline>
+	// Scale each fixed 1440px canvas down to fit the viewport and reserve
+	// the correct (scaled) height. A ResizeObserver keeps it correct even
+	// when the element gains its size after first paint (e.g. hidden pane).
+
+	function fitCanvas(vp) {
+		const canvas = vp.querySelector(".canvas");
+		if (!canvas) return;
+		const w = vp.clientWidth;
+		if (w <= 0) return; // don't collapse to scale 0 while hidden
+		const scale = w / 1440; // fill full viewport width (may scale up past 1)
+		canvas.style.setProperty("--canvas-scale", String(scale));
+		vp.style.height = canvas.offsetHeight * scale + "px";
+	}
+	const ro = new ResizeObserver((entries) => {
+		for (const e of entries) fitCanvas(e.target);
+	});
+	for (const vp of document.querySelectorAll(".canvas-viewport")) {
+		fitCanvas(vp);
+		ro.observe(vp);
+	}
+
+	// Horizontal-scroll ("pinned") sections: while pinned, vertical scroll
+	// pans the wide track left→right. Section height (the pin distance) is
+	// the horizontal travel, so scrolling that far pans the whole band.
+	const pins = [...document.querySelectorAll(".hpin")].map((section) => {
+		const sticky = section.querySelector(".hpin-sticky");
+		const track = section.querySelector(".hpin-track");
+		const trackW = Number(section.dataset.trackW) || 2800;
+		const trackH = Number(section.dataset.trackH) || 900;
+		// data-scale-w: reference width of the canvas this track continues.
+		// When set, the track scales by vw/scaleW — the same formula
+		// fitCanvas() uses — so the artwork meets the section above it at
+		// identical magnification and the seam is invisible. Fitting to
+		// height instead (the fallback) only lines up at one aspect ratio.
+		const scaleW = Number(section.dataset.scaleW) || 0;
+		// data-reveal-x: track x of the content that must stay off-screen until
+		// the pan starts; data-reveal-max caps how far it may be pushed. See
+		// --reveal-shift in measurePins().
+		const revealX = Number(section.dataset.revealX) || 0;
+		const revealMax = Number(section.dataset.revealMax) || Infinity;
+		// data-mobile-end-anchor: on a phone, stop the pan with this element
+		// centred instead of running on to the track's right edge — the phone's
+		// boosted scale makes the band wider than the screen, so the very end
+		// would cut the last scene off on the left.
+		const mobileEndAnchor = section.dataset.mobileEndAnchor
+			? section.querySelector(section.dataset.mobileEndAnchor)
+			: null;
+		return { section, sticky, track, trackW, trackH, scaleW, revealX, revealMax, mobileEndAnchor, scale: 1, shift: 0, panTravel: 0, travel: 0 };
+	});
+
+	function measurePins() {
+		const vh = window.innerHeight;
+		const MOBILE_BP = 640;
+		// Cap on how far the illustrated band may stretch. Only applies where the
+		// sticky paints its own water backdrop (see WATER_BACKDROP_AR): there the
+		// band covers the bottom of the viewport and the backdrop fills above it,
+		// so the band does not have to reach all the way up.
+		const BAND_MAX = 1500;
+		// Below this aspect the sticky paints the water itself and .faq-water-tile
+		// is hidden (see the matching @media in global.css). Set at 5/4 so it takes
+		// in every portrait phone and tablet while staying clear of 16:10 laptops
+		// (1.6) — flipping those to the backdrop treatment would change what most
+		// people see for the sake of a few stray pixels.
+		const WATER_BACKDROP_AR = 5 / 4;
+		for (const p of pins) {
+			const vw = p.sticky.clientWidth;
+			if (vw <= 0 || vh <= 0) continue;
+			const isMobile = vw < MOBILE_BP;
+			// Match the canvas above exactly: vw/scaleW is the same formula that
+			// fitCanvas() uses, so the water texture crosses the join at identical
+			// magnification and the seam is invisible at EVERY viewport. Do not clamp
+			// this to fit the viewport height — scaling the band down to avoid cropping
+			// is exactly what breaks the seam, and it breaks it only in fullscreen
+			// (aspect > scaleW/trackH = 1.61:1), where the join is most obvious. Past
+			// that aspect the band is taller than the viewport, so its bottom clips;
+			// what is down there is flat sea floor, which the sticky's sand backdrop
+			// carries on below the cut.
+			const widthScale = p.scaleW ? vw / p.scaleW : vh / p.trackH;
+			// A strict 1440px-to-phone scale makes the interactive leaves and
+			// treasure chest too small to read. Smoothly boost the pin between
+			// 320px and 640px, reaching 1.7× at 320px and returning to the normal
+			// canvas scale at the breakpoint without a responsive jump.
+			const mobileBoost = isMobile
+				? 1 + 0.7 * Math.min(1, Math.max(0, (MOBILE_BP - vw) / 320))
+				: 1;
+			p.scale = widthScale * mobileBoost;
+			// Preserve the Figma frame's 1440 × 893 proportions. The previous
+			// unrestricted expansion changed the artwork's height and made the
+			// FAQ feel much larger on tall viewports. Mobile gets a bounded
+			// extension so its illustrated floor can still reach the bottom of a
+			// tall phone without exposing the page background beneath the pin.
+			const naturalBandH = vh / p.scale;
+			// The band fails to fill the viewport whenever the viewport is taller
+			// than the 1440x893 Figma frame scales to. That is a question of ASPECT,
+			// not width: phones were caught only because they are narrow AND tall,
+			// so a portrait tablet (820x1180 -> 672px of bare page background under
+			// the pin) fell through to the desktop branch and reopened the very gap
+			// issue #23 closed for phones. Gate on the shortfall itself.
+			const isTall = naturalBandH > p.trackH;
+			// Where the sticky paints its own water, cap the stretch and let the
+			// backdrop cover what the band no longer reaches. Where the band still
+			// carries the water itself (.faq-water-tile), it has to span the whole
+			// viewport — those tiles take their height from --mobile-sand-push
+			// against a fixed width, so every extra pixel of band stretches the
+			// texture, and stopping short would expose the page background again.
+			const usesWaterBackdrop = vw / vh < WATER_BACKDROP_AR;
+			const bandH = isTall
+				? usesWaterBackdrop
+					? Math.min(naturalBandH, BAND_MAX)
+					: naturalBandH
+				: p.trackH;
+			const frameH = Math.min(vh, p.trackH * p.scale);
+			const stickyH = isTall ? vh : frameH;
+			p.track.style.setProperty("--band-h", bandH + "px");
+			// Anchor the band to the BOTTOM of the viewport, so the sea floor lands
+			// on the bottom edge and any shortfall opens at the top, where the
+			// water backdrop is there to cover it.
+			p.track.style.top = isTall
+				? Math.max(0, vh - bandH * p.scale) + "px"
+				: "0px";
+			// Named for the phones it was introduced for; it now drives every
+			// viewport tall enough to need it. Pushes the sea floor down the band
+			// by however far the band was extended.
+			p.track.style.setProperty(
+				"--mobile-sand-push",
+				(isTall ? Math.max(0, bandH - p.trackH) : 0) + "px",
+			);
+			// Where the band is capped short of the screen, the water backdrop
+			// fills the rest above it. Publish that headroom (in band px) so phone
+			// layouts can move titles up into it instead of leaving it empty.
+			p.track.style.setProperty(
+				"--band-headroom",
+				(isTall && usesWaterBackdrop ? naturalBandH - bandH : 0) + "px",
+			);
+			p.sticky.style.height = stickyH + "px";
+			// At rest the track shows vw/scale of itself. Anything past data-reveal-x
+			// would already be on screen before the pan begins, so push that content
+			// right until its left edge lands exactly on the right edge of the resting
+			// view — the FAQs title enters on the first pixel of pan instead of
+			// hanging there while the water above still scrolls. The gap this opens is
+			// covered by the lead-in art, which is why the shift is capped.
+			p.shift = p.revealX
+				? Math.min(Math.max(0, vw / p.scale - p.revealX), p.revealMax)
+				: 0;
+			// Past 1.61:1 the viewport cuts the band's bottom off (see the scale note
+			// above). Publish how much, so content resting on the sea floor can be
+			// lifted clear of the cut and keep the framing the Figma frame intended
+			// rather than sliding out of view as the aspect widens.
+			p.track.style.setProperty(
+				"--clip-lift",
+				Math.max(0, p.trackH - vh / p.scale) + "px",
+			);
+			// The same shortfall as a unitless ratio: how much of the band's height is
+			// actually on screen, 1 when all of it is. Art sized for the full frame reads
+			// as oversized once the viewport shows only part of that frame, so anything
+			// that must stay in proportion to the VISIBLE band scales by this.
+			p.track.style.setProperty(
+				"--fit",
+				String(Math.min(1, vh / p.scale / p.trackH)),
+			);
+			p.track.style.setProperty("--reveal-shift", p.shift + "px");
+			p.panTravel = Math.max(0, (p.trackW + p.shift) * p.scale - vw);
+			if (isMobile && p.mobileEndAnchor) {
+				// Read the anchor's track x from live rects, divided by the scale
+				// the track is CURRENTLY drawn at (renderPins has not applied the
+				// new one yet), so it is right whatever the pan position.
+				const t = p.track.getBoundingClientRect();
+				const a = p.mobileEndAnchor.getBoundingClientRect();
+				const drawn = t.width / p.track.offsetWidth;
+				const anchorX = (a.left + a.width / 2 - t.left) / drawn;
+				p.panTravel = Math.min(p.panTravel, Math.max(0, anchorX * p.scale - vw / 2));
+			}
+			// A phone does not need the desktop's long 1:1 scroll cadence. Keep
+			// the complete horizontal journey, but cover it in a more compact
+			// vertical distance so the FAQ does not feel stretched out.
+			const scrollRatio = isMobile ? 0.68 : 1;
+			p.travel = p.panTravel * scrollRatio;
+			p.section.dataset.pinScrollRatio = String(scrollRatio);
+			p.section.style.height = stickyH + p.travel + "px";
+			// Cached rather than read via getBoundingClientRect() every rAF
+			// frame in renderPins() (a forced synchronous layout) — the
+			// section's own top only moves when content ABOVE it reflows,
+			// not on every scroll tick, and measurePins() (called here, on
+			// resize, and via ResizeObserver) is the right place to refresh
+			// it. Setting the section's own height just above does not
+			// affect its own top.
+			p.sectionTopAbs = p.section.getBoundingClientRect().top + window.scrollY;
+		}
+		renderPins();
+	}
+
+	function renderPins() {
+		for (const p of pins) {
+			const top = p.sectionTopAbs - window.scrollY;
+			const scrolled = Math.min(Math.max(-top, 0), p.travel);
+			const progress = p.travel > 0 ? scrolled / p.travel : 0;
+			const transform = `translateX(${-progress * p.panTravel}px) scale(${p.scale})`;
+			if (transform !== p.lastTransform) {
+				p.track.style.transform = transform;
+				p.lastTransform = transform;
+			}
+		}
+	}
+
+	if (pins.length) {
+		measurePins();
+		addEventListener("resize", measurePins);
+		addEventListener("dock-bridge:layout", measurePins);
+		// sectionTopAbs can drift if layout above a pin shifts without a
+		// resize (web fonts swapping, lazy images settling) — re-measure
+		// once more after those settle so the cached value doesn't go stale.
+		addEventListener("load", measurePins, { once: true });
+		document.fonts?.ready?.then(measurePins);
+		const pinRo = new ResizeObserver(() => measurePins());
+		for (const p of pins) pinRo.observe(p.sticky);
+		// Drive the horizontal pan from a rAF loop (reads scroll position each
+		// frame) rather than a scroll listener: the in-app preview pane
+		// suppresses scroll events, which would otherwise freeze the pan.
+		//
+		// The loop only runs while a pin is within a screen of the viewport.
+		// Elsewhere (e.g. while someone reads the hero) it sleeps instead of
+		// waking the CPU every frame. The frame that notices nothing is near any
+		// more still renders, and out there progress is clamped to exactly 0 or
+		// 1, so the band is always left at its correct resting position.
+		const nearPins = new Set();
+		let pinLoopRunning = false;
+		function pinLoop() {
+			renderPins();
+			if (nearPins.size) requestAnimationFrame(pinLoop);
+			else pinLoopRunning = false;
+		}
+		const pinIo = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (e.isIntersecting) nearPins.add(e.target);
+					else nearPins.delete(e.target);
+				}
+				if (nearPins.size && !pinLoopRunning) {
+					pinLoopRunning = true;
+					requestAnimationFrame(pinLoop);
+				}
+			},
+			{ rootMargin: "100% 0px 100% 0px" },
+		);
+		for (const p of pins) pinIo.observe(p.section);
+
+		// The band's water column and sea floor are CSS backgrounds, which a
+		// browser downloads as soon as the page opens, wherever they sit. On a
+		// phone that put ~330 KB of FAQ art in the way of the first screen.
+		// global.css holds them back until the band is marked [data-bg-ready],
+		// which happens once the visitor is within three screens of it.
+		const bgIo = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (!e.isIntersecting) continue;
+					e.target.setAttribute("data-bg-ready", "");
+					bgIo.unobserve(e.target);
+				}
+			},
+			{ rootMargin: "300% 0px 300% 0px" },
+		);
+		for (const p of pins) bgIo.observe(p.section);
+	}
+</script>

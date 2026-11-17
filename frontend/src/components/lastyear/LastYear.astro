@@ -511,7 +511,7 @@ const hackerProjectTwo = [
 			src={underseaBackground.src}
 			alt=""
 			aria-hidden="true"
-			class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-top"
+			class="bridge-water-backdrop pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-top"
 		/>
 
 		<div
@@ -611,6 +611,12 @@ const hackerProjectTwo = [
 		clip-path: inset(-100vh 0 0 0);
 	}
 	.dock-journey:has(.is-dragging-over) { z-index: 50; }
+
+	@media (max-width: 699px) {
+		[data-bridge-stage],
+		.dock-journey.is-enhanced .dock-journey-viewport { background-color: var(--mobile-sea-blue); }
+		.bridge-water-backdrop { display: none; }
+	}
 
 	@media (min-width: 701px) {
 		[data-beaver-trail-root]:not([data-beaver-trail-ready]) [data-beaver-walker] {

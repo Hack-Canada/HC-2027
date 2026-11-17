@@ -1,9 +1,11 @@
 ---
-import frame1 from '../assets/loader/loader_img1.svg?url';
-import frame2 from '../assets/loader/loader_img2.svg?url';
-import frame3 from '../assets/loader/loader_img3.svg?url';
-import frame4 from '../assets/loader/loader_img4.svg?url';
-const frames = [frame1, frame2, frame3, frame4];
+// Plain WebP frames. These used to be SVG files that only wrapped a base64 PNG,
+// which made each one 45-55 KB; as WebP sized for 2x screens they are 5-8 KB.
+import frame1 from '../assets/loader/loader-1.webp';
+import frame2 from '../assets/loader/loader-2.webp';
+import frame3 from '../assets/loader/loader-3.webp';
+import frame4 from '../assets/loader/loader-4.webp';
+const frames = [frame1, frame2, frame3, frame4].map((frame) => frame.src);
 ---
 
 <div class="page-loader" data-page-loader role="status" aria-live="polite" aria-label="Loading Hack Canada">

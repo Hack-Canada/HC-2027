@@ -1,5 +1,4 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Hero from '../components/hero/Hero.astro';
 import Nav from '../components/Nav.astro';
 import Layout from '../layouts/Layout.astro';
@@ -10,11 +9,11 @@ import BubbleTransition from '../components/BubbleTransition.astro';
 import FishCursor from '../components/FishCursor.astro';
 import FaqTeam from '../components/FaqTeam.astro';
 import CtfIntro from '../components/CtfIntro.astro';
+import SceneDriver from '../components/SceneDriver.astro';
 ---
 
 <Layout showLoader>
 	<Hero />
-	<Welcome />
 	<AboutMeAstroComponent></AboutMeAstroComponent>
 	<LastYearAstroComponent></LastYearAstroComponent>
 	<SponsorsJudges />
@@ -55,4 +54,7 @@ import CtfIntro from '../components/CtfIntro.astro';
 	  for the full diagnosis.
 	*/}
 	<Nav />
+	{/* Sizes the canvases and drives the FAQ pan. Last, so it runs once all the
+	    markup above exists and before any component's deferred script. */}
+	<SceneDriver />
 </Layout>
