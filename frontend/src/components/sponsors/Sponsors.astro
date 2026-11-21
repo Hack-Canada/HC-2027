@@ -2,8 +2,6 @@
 // Per-tier Tailwind classes are written out in full (never built from pieces)
 // so Tailwind's scanner can find them.
 //
-// Tile heights: Gold grows by as much as Bronze's two rows shrink, so the
-// section's total height — and the Judges band positioned below it — stays put.
 // Tile widths: one, two, or three per row, minus the row gap (30px, or 36px on
 // narrow screens). Leftover tiles keep that width and sit centered.
 // Logo sizes: logos are sized by height (a share of the tile), not width, so a
@@ -11,16 +9,6 @@
 // sponsor replaces its tier's height for logos whose visible mark is small
 // relative to the file (e.g. Squarepoint's thin lines span the full height).
 const tiers = [
-  {
-    name: "Gold",
-    titleClass: "text-[#ffe19b]",
-    itemClass: "basis-full",
-    logoClass: "h-[56%]",
-    plaqueClass: "h-[180px] max-[699px]:h-[240px] border-[#ffe19b]",
-    sponsors: [
-      { name: "Huawei", logo: "huawei.svg", url: "https://www.huawei.com/en/" },
-    ],
-  },
   {
     name: "Silver",
     titleClass: "text-[#e4efff]",
