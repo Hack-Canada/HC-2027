@@ -2,6 +2,9 @@
 // Per-tier Tailwind classes are written out in full (never built from pieces)
 // so Tailwind's scanner can find them.
 //
+// Tile heights: the Judges band below sits at a fixed offset set by
+// `--sponsor-space-reduction` in SponsorsJudges.astro. Adding or removing a row
+// here means changing that offset and the canvas height there too.
 // Tile widths: one, two, or three per row, minus the row gap (30px, or 36px on
 // narrow screens). Leftover tiles keep that width and sit centered.
 // Logo sizes: logos are sized by height (a share of the tile), not width, so a
@@ -9,6 +12,16 @@
 // sponsor replaces its tier's height for logos whose visible mark is small
 // relative to the file (e.g. Squarepoint's thin lines span the full height).
 const tiers = [
+  {
+    name: "Gold",
+    titleClass: "text-[#ffe19b]",
+    itemClass: "basis-full",
+    logoClass: "h-[56%]",
+    plaqueClass: "h-[180px] max-[699px]:h-[240px] border-[#ffe19b]",
+    sponsors: [
+      { name: "Yugabyte", logo: "yugabyte.svg", url: "https://www.yugabyte.com/" },
+    ],
+  },
   {
     name: "Silver",
     titleClass: "text-[#e4efff]",
@@ -19,6 +32,8 @@ const tiers = [
       { name: "Squarepoint Capital", logo: "squarepoint-capital.svg", url: "https://www.squarepoint-capital.com/", logoClass: "h-[86%]" },
       { name: "Tailscale", logo: "tailscale.svg", url: "https://tailscale.com/" },
       { name: "Photon", logo: "photon.svg", url: "https://photon.codes/" },
+      { name: "Cloudinary", logo: "cloudinary.svg", url: "https://cloudinary.com/" },
+      { name: "Typesense", logo: "typesense.svg", url: "https://typesense.org/" },
     ],
   },
   {
@@ -32,6 +47,8 @@ const tiers = [
       { name: "Taste Labs", logo: "taste-labs.svg", url: "https://tastelabs.com/" },
       { name: "ElevenLabs", logo: "elevenlabs.svg", url: "https://elevenlabs.io/" },
       { name: "Render", logo: "render.svg", url: "https://render.com/" },
+      { name: "Massive", logo: "massive.svg", url: "https://www.joinmassive.com/" },
+      { name: "Jane Street", logo: "jane-street.svg", url: "https://www.janestreet.com/", logoClass: "h-[64%]" },
     ],
   },
 ];
