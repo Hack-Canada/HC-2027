@@ -97,10 +97,11 @@ const BAND_TOP = 9800;
     /* Move the Judges, reef, and FAQ continuation together when tiers wrap.
        Change the canvas height by the same amount, in the opposite direction.
        Each extra Silver row adds 170px here (140px tile + 30px gap) and 232px
-       on mobile (196px + 36px). */
-    --sponsor-space-reduction: 120px;
-    --canvas-ar: 1440 / 3780;
-    --canvas-h: 3780px;
+       on mobile (196px + 36px). Each extra Gold row adds 210px (180px + 30px)
+       and 276px on mobile (240px + 36px). */
+    --sponsor-space-reduction: -90px;
+    --canvas-ar: 1440 / 3990;
+    --canvas-h: 3990px;
     --faq-seam-image-top: calc(678.08px - var(--sponsor-space-reduction));
     position: relative;
   }
@@ -135,17 +136,17 @@ const BAND_TOP = 9800;
      those layouts enough canvas height instead of compressing their cards. */
   @media (max-width: 1099px) {
     .sponsors-judges-band {
-      --canvas-ar: 1440 / 4880;
-      --canvas-h: 4880px;
+      --canvas-ar: 1440 / 5090;
+      --canvas-h: 5090px;
       --faq-seam-image-top: calc(1778.08px - var(--sponsor-space-reduction));
     }
   }
 
   @media (max-width: 699px) {
     .sponsors-judges-band {
-      --sponsor-space-reduction: -372px;
-      --canvas-ar: 1440 / 8472;
-      --canvas-h: 8472px;
+      --sponsor-space-reduction: -648px;
+      --canvas-ar: 1440 / 8748;
+      --canvas-h: 8748px;
       --faq-seam-image-top: calc(4878.08px - var(--sponsor-space-reduction));
       background-color: var(--mobile-sea-blue);
     }
