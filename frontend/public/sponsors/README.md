@@ -14,6 +14,6 @@
 - `typesense.svg`: `typesense-logo.svg` from the [Typesense homepage](https://typesense.org/), the all-black version for light backgrounds. The navbar version's lime `#C0FF58` spark would be nearly invisible on white. The viewBox is trimmed to the artwork and the fixed size removed.
 - `jane-street.svg`: [Jane Street homepage](https://www.janestreet.com/) header logo, with the fixed size removed.
 - `nutanix.svg`: [Nutanix homepage](https://www.nutanix.com/) header logo (`#131313`). The viewBox (`0 0 385 47`) is trimmed to the artwork and the fixed `width`/`height` removed.
-- `altera.png`: Altera's 2024 two-color logo for light backgrounds ([`Altera-tm-logo-2c-alterablue-sparkblue-3000.png`](https://commons.wikimedia.org/wiki/File:Altera-tm-logo-2c-alterablue-sparkblue-3000.png) on Wikimedia Commons). altera.com blocks scripted downloads and only serves a white raster logo. The "An Intel Company" line is cropped off to match the current site logo, and the image is trimmed to the artwork and resized to 1200px wide.
+- `altera.png`: Altera single-color navy (`#001E50`) wordmark with ® supplied by the sponsor/team. Converted from JPEG on white to a transparent PNG, trimmed to the artwork, and resized to 1200px wide.
 
 The current sponsor logos come from the linked navigation bars. Their page-specific sizing and styles are omitted from the standalone files.
