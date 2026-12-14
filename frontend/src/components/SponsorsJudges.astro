@@ -10,20 +10,19 @@
 //
 // Sponsors.astro and Judges.astro still position everything in **raw Figma canvas
 // coordinates** (Sponsors from Y 10311, Judges from 12146) — that 1:1
-// correspondence with the artboard is worth keeping, so rather than rewriting
-// their coordinate tables, the whole group is shifted up by BAND_TOP. The band
-// begins 1500px before the old Sponsors-only crop so the dock can descend through
-// open water before the Sponsors title, as in the Figma sequence.
+// correspondence lets us trim the open water above Sponsors while moving
+// the plaques, swimmers and Judges together.
 import Sponsors from "./sponsors/Sponsors.astro";
 import Judges from "./judges/Judges.astro";
 import underseaBackground from "../assets/undersea-background-1.webp";
 
-const BAND_TOP = 9800;
+const BAND_TOP = 10160; // Leave 151px above the Sponsors heading.
 ---
 
 <section
   id="sponsors-judges"
   class="canvas-viewport sponsors-judges-band"
+  style={`--lead-trim: ${BAND_TOP - 9800}px;`}
   data-water-env
 >
   <div class="canvas">
@@ -41,14 +40,14 @@ const BAND_TOP = 9800;
     <div
       aria-hidden="true"
       class="sponsor-transition-water pointer-events-none absolute inset-x-0 top-0 z-0"
-      style={`background-image:url("${underseaBackground.src}");background-position:center -8541px;background-repeat:no-repeat;background-size:100% 11241px;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,rgba(0,0,0,.82) 82%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 70%,rgba(0,0,0,.82) 82%,transparent 100%);`}
+      style={`background-image:url("${underseaBackground.src}");`}
     ></div>
     <!-- Judges begin farther down in the existing reef artwork. Its surface
          cave is deliberately cropped out so this reads as a deeper location,
          not a second pass through the transition image. -->
     <div
       class="pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden"
-      style="top:calc(2050px - var(--sponsor-space-reduction));-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.74) 13%,#000 25%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.74) 13%,#000 25%);"
+      style="top:calc(2050px + var(--water-offset));-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.74) 13%,#000 25%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.74) 13%,#000 25%);"
       aria-hidden="true"
     >
       <img loading="lazy"
@@ -101,9 +100,10 @@ const BAND_TOP = 9800;
        and 276px on mobile (240px + 36px). Each extra Bronze row adds 150px
        (120px + 30px) and 210px on mobile (174px + 36px). */
     --sponsor-space-reduction: -660px;
-    --canvas-ar: 1440 / 4560;
-    --canvas-h: 4560px;
-    --faq-seam-image-top: calc(678.08px - var(--sponsor-space-reduction));
+    --water-offset: calc(0px - var(--sponsor-space-reduction) - var(--lead-trim));
+    --canvas-ar: 1440 / 4200;
+    --canvas-h: 4200px;
+    --faq-seam-image-top: calc(678.08px + var(--water-offset));
     position: relative;
   }
 
@@ -119,7 +119,13 @@ const BAND_TOP = 9800;
   }
 
   .sponsor-transition-water {
-    height: calc(2700px - var(--sponsor-space-reduction));
+    height: calc(2700px + var(--water-offset));
+    /* Preserve the original bottom 2700px of the 11241px image. Scale that
+       crop with the mask so the artwork never ends mid-fade. */
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-size: 100% calc(100% * 11241 / 2700);
+    mask-image: linear-gradient(to bottom, #000 70%, rgba(0, 0, 0, .82) 82%, transparent);
   }
 
   .faq-seam-continuation {
@@ -144,18 +150,18 @@ const BAND_TOP = 9800;
      those layouts enough canvas height instead of compressing their cards. */
   @media (max-width: 1099px) {
     .sponsors-judges-band {
-      --canvas-ar: 1440 / 5660;
-      --canvas-h: 5660px;
-      --faq-seam-image-top: calc(1778.08px - var(--sponsor-space-reduction));
+      --canvas-ar: 1440 / 5300;
+      --canvas-h: 5300px;
+      --faq-seam-image-top: calc(1778.08px + var(--water-offset));
     }
   }
 
   @media (max-width: 699px) {
     .sponsors-judges-band {
       --sponsor-space-reduction: -1410px;
-      --canvas-ar: 1440 / 9510;
-      --canvas-h: 9510px;
-      --faq-seam-image-top: calc(4878.08px - var(--sponsor-space-reduction));
+      --canvas-ar: 1440 / 9150;
+      --canvas-h: 9150px;
+      --faq-seam-image-top: calc(4878.08px + var(--water-offset));
       background-color: var(--mobile-sea-blue);
     }
 
