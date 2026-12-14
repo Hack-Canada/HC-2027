@@ -98,10 +98,11 @@ const BAND_TOP = 9800;
        Change the canvas height by the same amount, in the opposite direction.
        Each extra Silver row adds 170px here (140px tile + 30px gap) and 232px
        on mobile (196px + 36px). Each extra Gold row adds 210px (180px + 30px)
-       and 276px on mobile (240px + 36px). */
-    --sponsor-space-reduction: -300px;
-    --canvas-ar: 1440 / 4200;
-    --canvas-h: 4200px;
+       and 276px on mobile (240px + 36px). Each extra Bronze row adds 150px
+       (120px + 30px) and 210px on mobile (174px + 36px). */
+    --sponsor-space-reduction: -660px;
+    --canvas-ar: 1440 / 4560;
+    --canvas-h: 4560px;
     --faq-seam-image-top: calc(678.08px - var(--sponsor-space-reduction));
     position: relative;
   }
@@ -110,7 +111,7 @@ const BAND_TOP = 9800;
      Bronze row and beside "More to come...". Sponsor rows that move the Judges
      band move this spot by the same amount. */
   .sponsor-jelly {
-    top: 12240px;
+    top: 12600px;
   }
 
   .sponsor-water-base {
@@ -143,23 +144,23 @@ const BAND_TOP = 9800;
      those layouts enough canvas height instead of compressing their cards. */
   @media (max-width: 1099px) {
     .sponsors-judges-band {
-      --canvas-ar: 1440 / 5300;
-      --canvas-h: 5300px;
+      --canvas-ar: 1440 / 5660;
+      --canvas-h: 5660px;
       --faq-seam-image-top: calc(1778.08px - var(--sponsor-space-reduction));
     }
   }
 
   @media (max-width: 699px) {
     .sponsors-judges-band {
-      --sponsor-space-reduction: -924px;
-      --canvas-ar: 1440 / 9024;
-      --canvas-h: 9024px;
+      --sponsor-space-reduction: -1410px;
+      --canvas-ar: 1440 / 9510;
+      --canvas-h: 9510px;
       --faq-seam-image-top: calc(4878.08px - var(--sponsor-space-reduction));
       background-color: var(--mobile-sea-blue);
     }
 
     .sponsor-jelly {
-      top: 12820px;
+      top: 13306px;
     }
 
     .sponsor-water-base,
