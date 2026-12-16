@@ -91,12 +91,13 @@ const bottle = await getImage({ src: mapBottle, format: 'webp' });
 	<div class="hero-headline pointer-events-none absolute top-[27%] left-[7.5%] z-40 text-white animate-[fade-in-up_0.8s_ease-out_500ms_both]">
 		<h1 class="selectable-text pointer-events-auto londrina-solid-regular whitespace-nowrap text-[11.1vw] leading-[0.84]">Hack Canada</h1>
 		<p class="selectable-text pointer-events-auto londrina-solid-regular mt-[1.5vw] whitespace-nowrap text-[2.22vw] font-bold"><span>January 8-10, 2027</span><span class="hero-date-separator"> | </span><span class="hero-location">Myhal Centre @Uoft</span><span class="hero-date-separator"> | </span><span class="hero-event-type">In-person event</span></p>
+		<p class="selectable-text pointer-events-auto hero-apps-closed">Hacker applications are closed.</p>
 		<a
 			href="https://app.hackcanada.org/apply"
 			class="hero-apply hero-apply--wood pointer-events-auto"
 			style={`--wood: url("${applyWood.src}");`}
 		>
-			<span>Apply now</span>
+			<span>Apply as Volunteer</span>
 			<span class="hero-apply-arrow" aria-hidden="true">
 				<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 			</span>
@@ -292,11 +293,19 @@ const bottle = await getImage({ src: mapBottle, format: 'webp' });
 		animation-delay: 0s, 450ms;
 	}
 
+	.hero-apps-closed {
+		margin-top: 1.1vw;
+		font-family: var(--font-sans);
+		font-size: max(13px, 1.15vw);
+		font-weight: 600;
+		line-height: 1.3;
+	}
+
 	.hero-apply {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.6vw;
-		margin-top: 2vw;
+		margin-top: 1vw;
 		padding: 1vw 1.7vw 1vw 2.1vw;
 		border-radius: 999px;
 		font-family: var(--font-sans);
@@ -366,9 +375,13 @@ const bottle = await getImage({ src: mapBottle, format: 'webp' });
 			aspect-ratio: 1;
 		}
 
+		.hero-apps-closed {
+			margin-top: 8px;
+		}
+
 		.hero-apply {
 			gap: 6px;
-			margin-top: 12px;
+			margin-top: 10px;
 			padding: 10px 16px 10px 20px;
 		}
 
