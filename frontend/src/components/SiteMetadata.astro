@@ -1,15 +1,18 @@
 ---
+import { ogImagePath, sitePhaseCopy, type HackathonPhase } from '../lib/phase-copy';
+
 interface Props {
   title: string;
   description: string;
+  phase: HackathonPhase;
 }
 
-const { title, description } = Astro.props;
+const { title, description, phase } = Astro.props;
 const site = Astro.site!;
 const canonicalUrl = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site);
 const logoUrl = new URL('/favicon.png', site);
-const socialImageUrl = new URL('/social-preview.png', site);
-const imageAlt = 'Hack Canada beaver logo with a blue circular border';
+const socialImageUrl = new URL(ogImagePath(phase), site);
+const imageAlt = sitePhaseCopy[phase].imageAlt;
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -52,12 +55,11 @@ const structuredData = {
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:image" content={socialImageUrl} />
 <meta property="og:image:type" content="image/png" />
-<meta property="og:image:width" content="300" />
-<meta property="og:image:height" content="300" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content={imageAlt} />
 
-<!-- A summary card preserves the existing square logo without a banner crop. -->
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:site" content="@hack_canada_" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />

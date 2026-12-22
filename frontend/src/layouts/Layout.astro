@@ -3,6 +3,8 @@ import "../styles/global.css";
 import PageLoader from "../components/PageLoader.astro";
 import SiteMetadata from "../components/SiteMetadata.astro";
 import Analytics from "@vercel/analytics/astro";
+import { loadBuildPhase } from "../lib/phase";
+import { sitePhaseCopy } from "../lib/phase-copy";
 
 
 interface Props {
@@ -16,11 +18,14 @@ interface Props {
 	fonts?: ("londrina" | "switzer")[];
 }
 
+const phase = await loadBuildPhase();
+const phaseCopy = sitePhaseCopy[phase];
+
 const {
 	showLoader = false,
 	fonts = ["londrina", "switzer"],
-	title = "Hack Canada 2027",
-	description = "Join Hack Canada on January 8–10, 2027 for an in-person hackathon. Build, learn, and connect with student hackers from across Canada.",
+	title = phaseCopy.title,
+	description = phaseCopy.description,
 } = Astro.props;
 
 const useLondrina = fonts.includes("londrina");
@@ -46,7 +51,7 @@ const useSwitzer = fonts.includes("switzer");
 		</script>}
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
-		<SiteMetadata title={title} description={description} />
+		<SiteMetadata title={title} description={description} phase={phase} />
 		<Analytics />
 		<script is:inline>
 			(function(c,l,a,r,i,t,y){
