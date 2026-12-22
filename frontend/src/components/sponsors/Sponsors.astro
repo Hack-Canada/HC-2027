@@ -17,7 +17,7 @@ const tiers = [
     titleClass: "text-[#ffe19b]",
     itemClass: "basis-full",
     logoClass: "h-[56%]",
-    plaqueClass: "h-[180px] max-[699px]:h-[240px] border-[#ffe19b]",
+    plaqueClass: "h-[180px] max-[700px]:h-[240px] border-[#ffe19b]",
     sponsors: [
       { name: "Huawei", logo: "huawei.svg", url: "https://www.huawei.com/en/", logoClass: "h-[66%]" },
       { name: "Yugabyte", logo: "yugabyte.svg", url: "https://www.yugabyte.com/", logoClass: "h-[46%]" },
@@ -28,9 +28,9 @@ const tiers = [
   {
     name: "Silver",
     titleClass: "text-[#e4efff]",
-    itemClass: "basis-[calc((100%-30px)/2)] max-[699px]:basis-[calc((100%-36px)/2)]",
+    itemClass: "basis-[calc((100%-30px)/2)] max-[700px]:basis-[calc((100%-36px)/2)]",
     logoClass: "h-[50%]",
-    plaqueClass: "h-[140px] max-[699px]:h-[196px] border-[#e4efff]",
+    plaqueClass: "h-[140px] max-[700px]:h-[196px] border-[#e4efff]",
     sponsors: [
       { name: "Squarepoint Capital", logo: "squarepoint-capital.svg", url: "https://www.squarepoint-capital.com/", logoClass: "h-[86%]" },
       { name: "Tailscale", logo: "tailscale.svg", url: "https://tailscale.com/" },
@@ -38,14 +38,15 @@ const tiers = [
       { name: "Cloudinary", logo: "cloudinary.svg", url: "https://cloudinary.com/" },
       { name: "Typesense", logo: "typesense.svg", url: "https://typesense.org/" },
       { name: "Nutanix", logo: "nutanix.svg", url: "https://www.nutanix.com/", logoClass: "h-[32%]" },
+      { name: "One", logo: "one.svg", url: "https://withone.ai/" },
     ],
   },
   {
     name: "Bronze",
     titleClass: "text-[#ffc294]",
-    itemClass: "basis-[calc((100%-60px)/3)] max-[699px]:basis-[calc((100%-72px)/3)]",
+    itemClass: "basis-[calc((100%-60px)/3)] max-[700px]:basis-[calc((100%-72px)/3)]",
     logoClass: "h-[46%]",
-    plaqueClass: "h-[120px] max-[699px]:h-[174px] border-[#ffc294]",
+    plaqueClass: "h-[120px] max-[700px]:h-[174px] border-[#ffc294]",
     sponsors: [
       { name: "Reality Defender", logo: "reality-defender.svg", url: "https://www.realitydefender.com/", logoClass: "h-[64%]" },
       { name: "Taste Labs", logo: "taste-labs.svg", url: "https://tastelabs.com/" },
@@ -58,6 +59,8 @@ const tiers = [
   },
 ];
 
+const headingClass = "m-0 mb-[18px] font-display text-[58px] leading-[1.1] text-shadow-[0px_3px_8px_rgba(0,0,0,0.45)] max-[700px]:mb-[22px] max-[700px]:text-[76px]";
+const plaqueBase = "box-border grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center rounded-2xl border-3 bg-white shadow-[0px_8px_12px_rgba(7,32,65,0.25)] transition-transform duration-200 ease-out hover:scale-[1.04] focus-visible:scale-[1.04] motion-reduce:transition-none max-[700px]:rounded-[26px] max-[700px]:border-5";
 const moreToCome = "More to come...";
 ---
 
@@ -72,7 +75,42 @@ const moreToCome = "More to come...";
     Sponsors
   </h2>
 
-  <div class="mt-8 grid gap-9 max-[699px]:gap-[45px]">
+  <div class="mt-8 grid gap-9 max-[700px]:gap-[45px]">
+    <section aria-labelledby="sponsor-tier-partner">
+      <h3 id="sponsor-tier-partner" class:list={[headingClass, "text-[#d3f9ff]"]}>
+        Partner
+      </h3>
+      <div class="grid grid-cols-2 items-center gap-[72px] max-[700px]:grid-cols-1 max-[700px]:gap-[45px]">
+        <a
+          class:list={[plaqueBase, "z-10 h-[420px] border-[#d3f9ff] max-[700px]:h-[360px]"]}
+          href="https://inworld.ai/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img class="w-[70%]" src="/sponsors/inworld.svg" alt="Inworld" loading="lazy" decoding="async" />
+        </a>
+        <div class="selectable-text relative isolate grid gap-6 text-left font-sans text-[28px] leading-[1.4] text-white before:pointer-events-none before:absolute before:-inset-10 before:-z-10 before:bg-[#063771]/40 before:blur-2xl max-[700px]:gap-9 max-[700px]:text-[52px]">
+          <p>
+            Inworld AI is a realtime AI research lab and model provider, providing
+            Voice AI built for realtime conversation that feels as human as it sounds.
+          </p>
+          <p>
+            Offering the #1 ranked text-to-speech and speech-to-speech, as well as
+            user-aware LLM routing and speech recognition that also understands
+            user context and emotions.
+          </p>
+          <a
+            class="w-fit font-bold underline underline-offset-4 hover:text-[#d3f9ff]"
+            href="https://inworld.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Learn more at inworld.ai <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     {tiers.map(({ name, titleClass, itemClass, plaqueClass, logoClass, sponsors }) => {
       const tier = name.toLowerCase();
 
@@ -80,22 +118,15 @@ const moreToCome = "More to come...";
         <section aria-labelledby={`sponsor-tier-${tier}`}>
           <h3
             id={`sponsor-tier-${tier}`}
-            class:list={[
-              "m-0 mb-[18px] font-display text-[58px] leading-[1.1] text-shadow-[0px_3px_8px_rgba(0,0,0,0.45)] max-[699px]:mb-[22px] max-[699px]:text-[76px]",
-              titleClass,
-            ]}
+            class:list={[headingClass, titleClass]}
           >
             {name}
           </h3>
-          <ul class="m-0 flex list-none flex-wrap justify-center gap-[30px] p-0 max-[699px]:gap-9">
+          <ul class="m-0 flex list-none flex-wrap justify-center gap-[30px] p-0 max-[700px]:gap-9">
             {sponsors.map((sponsor) => (
               <li class:list={["min-w-0 shrink-0 grow-0", itemClass]}>
                 <a
-                  class:list={[
-                    // One shared white backdrop so every logo keeps its original brand colors.
-                    "box-border grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center rounded-2xl border-3 bg-white shadow-[0px_8px_12px_rgba(7,32,65,0.25)] transition-transform duration-200 ease-out hover:scale-[1.04] focus-visible:scale-[1.04] motion-reduce:transition-none max-[699px]:rounded-[26px] max-[699px]:border-5",
-                    plaqueClass,
-                  ]}
+                  class:list={[plaqueBase, plaqueClass]}
                   href={sponsor.url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -119,7 +150,7 @@ const moreToCome = "More to come...";
   </div>
 
   <p
-    class="mt-11 mb-0 font-switzer text-[58px] leading-[1.1] text-[#d3f9ff] text-shadow-[0px_3px_8px_rgba(0,0,0,0.35)] max-[699px]:mt-[55px] max-[699px]:text-[76px]"
+    class="mt-11 mb-0 font-switzer text-[58px] leading-[1.1] text-[#d3f9ff] text-shadow-[0px_3px_8px_rgba(0,0,0,0.35)] max-[700px]:mt-[55px] max-[700px]:text-[76px]"
   >
     {/* Screen readers get the plain sentence; the per-letter spans are visual only. */}
     <span class="sr-only">{moreToCome}</span>
