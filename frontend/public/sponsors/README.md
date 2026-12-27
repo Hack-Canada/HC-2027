@@ -19,5 +19,6 @@
 - `altera.png`: Altera single-color navy (`#001E50`) wordmark with ® supplied by the sponsor/team. Converted from JPEG on white to a transparent PNG, trimmed to the artwork, and resized to 1200px wide.
 - `tencent.png`: Tencent's English-only wordmark in brand blue `#0052D9`, cropped from the PNG embedded in [`Tencent logo 2017.svg`](https://commons.wikimedia.org/wiki/File:Tencent_logo_2017.svg) on Wikimedia Commons (`1531×290`, transparent background, tight to the artwork).
 - `walletwallet.svg`: Wallet icon and “WalletWallet API” wordmark from the [WalletWallet homepage](https://www.walletwallet.dev/) header. The Geist lettering is saved as vector paths.
+- `spacex.svg`: [SpaceX homepage](https://www.spacex.com/) header wordmark in solid black for the white sponsor plaque.
 
 The current sponsor logos come from the linked navigation bars. Their page-specific sizing and styles are omitted from the standalone files.

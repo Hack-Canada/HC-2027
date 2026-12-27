@@ -99,10 +99,10 @@ const BAND_TOP = 10160; // Leave 151px above the Sponsors heading.
        on mobile (196px + 36px). Each extra Gold row adds 210px (180px + 30px)
        and 276px on mobile (240px + 36px). Each extra Bronze row adds 150px
        (120px + 30px) and 210px on mobile (174px + 36px). */
-    --sponsor-space-reduction: -1370px;
+    --sponsor-space-reduction: -1220px;
     --water-offset: calc(0px - var(--sponsor-space-reduction) - var(--lead-trim));
-    --canvas-ar: 1440 / 4910;
-    --canvas-h: 4910px;
+    --canvas-ar: 1440 / 4760;
+    --canvas-h: 4760px;
     --faq-seam-image-top: calc(678.08px + var(--water-offset));
     position: relative;
   }
@@ -111,7 +111,7 @@ const BAND_TOP = 10160; // Leave 151px above the Sponsors heading.
      Bronze row and beside "More to come...". Sponsor rows that move the Judges
      band move this spot by the same amount. */
   .sponsor-jelly {
-    top: 13310px;
+    top: 13160px;
   }
 
   .sponsor-water-base {
@@ -150,23 +150,23 @@ const BAND_TOP = 10160; // Leave 151px above the Sponsors heading.
      those layouts enough canvas height instead of compressing their cards. */
   @media (max-width: 1099px) {
     .sponsors-judges-band {
-      --canvas-ar: 1440 / 6010;
-      --canvas-h: 6010px;
+      --canvas-ar: 1440 / 5860;
+      --canvas-h: 5860px;
       --faq-seam-image-top: calc(1778.08px + var(--water-offset));
     }
   }
 
   @media (width < 700px) {
     .sponsors-judges-band {
-      --sponsor-space-reduction: -2860px;
-      --canvas-ar: 1440 / 10600;
-      --canvas-h: 10600px;
+      --sponsor-space-reduction: -2650px;
+      --canvas-ar: 1440 / 10390;
+      --canvas-h: 10390px;
       --faq-seam-image-top: calc(4878.08px + var(--water-offset));
       background-color: var(--mobile-sea-blue);
     }
 
     .sponsor-jelly {
-      top: 14756px;
+      top: 14546px;
     }
 
     .sponsor-water-base,
