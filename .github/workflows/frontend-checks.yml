@@ -28,4 +28,4 @@ jobs:
       - run: npm run build
       - run: npm run check:bubbles
       - run: npm run check:dock-bridge
-      - run: npm run check:ctf
+      - run: npm run check:drag

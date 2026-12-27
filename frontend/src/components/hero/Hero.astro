@@ -28,7 +28,6 @@ import boatBack from '../../assets/hero/boat-back.webp';
 import boatFront from '../../assets/hero/boat-front.webp';
 import ripples from '../../assets/hero/ripples.webp';
 import applyWood from '../../assets/hero/apply-wood.webp';
-import mapBottle from '../../assets/hero/map-bottle.png';
 
 // Smaller lighthouse copies generated at build time, so phones and laptops don't
 // download the 2116px original. Same breakpoints as the hand-made cloud/grass
@@ -36,8 +35,6 @@ import mapBottle from '../../assets/hero/map-bottle.png';
 const [lighthouseSmall, lighthouseMedium] = await Promise.all(
 	[768, 1536].map((width) => getImage({ src: lighthouse, width, format: 'webp' })),
 );
-// The message bottle as WebP at its original size (the PNG was 83 KB; this is ~10 KB).
-const bottle = await getImage({ src: mapBottle, format: 'webp' });
 ---
 
 <section
@@ -115,42 +112,22 @@ const bottle = await getImage({ src: mapBottle, format: 'webp' });
 	</div>
 
 	{/* Boat hull + ripples, floating beneath the beaver. */}
-	<div data-ctf-boat-part class="boat-bob pointer-events-none absolute top-[62%] left-[6.5%] z-20 h-[25.2%] w-[42.9%] overflow-hidden">
+	<div class="boat-bob pointer-events-none absolute top-[62%] left-[6.5%] z-20 h-[25.2%] w-[42.9%] overflow-hidden">
 		<img width={ripples.width} height={ripples.height} src={ripples.src} alt="" class="absolute top-[-321.53%] left-[0.16%] h-[474.4%] w-[213.13%] max-w-none" />
 		<img width={boatBack.width} height={boatBack.height} src={boatBack.src} alt="" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
 	</div>
 
 	{/* Beaver and flag, kept as separate artwork layers for crisp scaling. */}
-	<div data-ctf-boat-part class="boat-bob pointer-events-none absolute top-[45%] left-[19.6%] z-20 h-[32.7%] w-[32.6%] overflow-hidden">
+	<div class="boat-bob pointer-events-none absolute top-[45%] left-[19.6%] z-20 h-[32.7%] w-[32.6%] overflow-hidden">
 		<img width={beaverStance.width} height={beaverStance.height} src={beaverStance.src} alt="Hack Canada beaver holding a flag" class="absolute top-[-41.29%] left-0 h-[141.36%] w-[139.82%] max-w-none" />
 		<img width={beaverPole.width} height={beaverPole.height} src={beaverPole.src} alt="" class="absolute top-[-41.98%] -left-[0.07%] h-[141.98%] w-[139.97%] max-w-none" />
 		<img width={beaverFlag.width} height={beaverFlag.height} src={beaverFlag.src} alt="" class="absolute top-[-41.55%] -left-[0.59%] h-[142.23%] w-[140.21%] max-w-none -rotate-[3.66deg]" />
 	</div>
 
 	{/* Boat bow, drawn above the beaver so it reads as standing inside the boat. */}
-	<div data-ctf-boat-part class="boat-bob-front pointer-events-none absolute top-[62%] left-[6.5%] z-30 h-[25.2%] w-[42.9%] overflow-hidden">
+	<div class="boat-bob-front pointer-events-none absolute top-[62%] left-[6.5%] z-30 h-[25.2%] w-[42.9%] overflow-hidden">
 		<img width={boatFront.width} height={boatFront.height} src={boatFront.src} alt="Wooden boat floating on the water" class="absolute top-[-66.64%] left-0 h-[166.73%] w-full max-w-none" />
 	</div>
-
-	<button
-		type="button"
-		data-ctf-boat-target
-		hidden
-		aria-label="Use the paddle to launch the beaver's boat"
-		class="absolute top-[57%] left-[5%] z-50 h-[31%] w-[46%] cursor-pointer rounded-[50%] border-0 bg-transparent outline-none focus-visible:ring-4 focus-visible:ring-[#fff2a8]"
-	>
-	</button>
-
-	<button
-		type="button"
-		data-ctf-shipwrecked
-		hidden
-		aria-label="Open the message in a bottle"
-		class="ctf-message-bottle absolute top-[68%] left-[11%] z-50 border-0 bg-transparent p-0"
-	>
-		<span class="ctf-bottle-aura" aria-hidden="true"></span>
-		<img class="ctf-bottle-art" src={bottle.src} alt="" width={mapBottle.width} height={mapBottle.height} draggable="false" />
-	</button>
 </section>
 
 <style>
