@@ -20,5 +20,6 @@
 - `tencent.png`: Tencent's English-only wordmark in brand blue `#0052D9`, cropped from the PNG embedded in [`Tencent logo 2017.svg`](https://commons.wikimedia.org/wiki/File:Tencent_logo_2017.svg) on Wikimedia Commons (`1531×290`, transparent background, tight to the artwork).
 - `walletwallet.svg`: Wallet icon and “WalletWallet API” wordmark from the [WalletWallet homepage](https://www.walletwallet.dev/) header. The Geist lettering is saved as vector paths.
 - `spacex.svg`: [SpaceX homepage](https://www.spacex.com/) header wordmark in solid black for the white sponsor plaque.
+- `ravl.svg`: [RAVL header wordmark](https://ravl.io/wp-content/uploads/2026/08/Logo_Dark.svg) in purple `#5900BF` with the fixed width and height removed.
 
 The current sponsor logos come from the linked navigation bars. Their page-specific sizing and styles are omitted from the standalone files.
