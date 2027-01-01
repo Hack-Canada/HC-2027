@@ -17,7 +17,7 @@
 - `nutanix.svg`: [Nutanix homepage](https://www.nutanix.com/) header logo (`#131313`). The viewBox (`0 0 385 47`) is trimmed to the artwork and the fixed `width`/`height` removed.
 - `one.svg`: [One homepage](https://withone.ai/) header symbol and wordmark, combined from the two inline SVG paths.
 - `altera.png`: Altera single-color navy (`#001E50`) wordmark with ® supplied by the sponsor/team. Converted from JPEG on white to a transparent PNG, trimmed to the artwork, and resized to 1200px wide.
-- `tencent.png`: Tencent's English-only wordmark in brand blue `#0052D9`, cropped from the PNG embedded in [`Tencent logo 2017.svg`](https://commons.wikimedia.org/wiki/File:Tencent_logo_2017.svg) on Wikimedia Commons (`1531×290`, transparent background, tight to the artwork).
+- `tencent.png`: [Tencent Cloud’s horizontal English logo](https://drive.google.com/file/d/1hFtk4O6NbY2TIxU5PrJMS1hsqW4ZEZQ-/view) supplied by the sponsor (`01_Tcloud_logo_Eng.png`, RGB, 927×138, transparent).
 - `walletwallet.svg`: Wallet icon and “WalletWallet API” wordmark from the [WalletWallet homepage](https://www.walletwallet.dev/) header. The Geist lettering is saved as vector paths.
 - `spacex.svg`: [SpaceX homepage](https://www.spacex.com/) header wordmark in solid black for the white sponsor plaque.
 - `ravl.svg`: [RAVL header wordmark](https://ravl.io/wp-content/uploads/2026/08/Logo_Dark.svg) in purple `#5900BF` with the fixed width and height removed.
